@@ -15,25 +15,13 @@ jobs:
           set -e
           mkdir -p album
           curl -fsSL "https://aka.doubaocdn.com/s/OsrppuCRNI" -o album/index.html
-          curl -fsSL "https://aka.doubaocdn.com/s/behuwhd8Wk" -o album/bridge.js
+          curl -fsSL "https://aka.doubaocdn.com/s/JsvJwiVfXr" -o album/bridge.js
           if ! grep -q "slAlbumBridgeLoader" sl-search-plus.js; then
-            cat >> sl-search-plus.js <<'JS'
-
-/* 相册仓库桥接：独立文件夹 album/，不修改主页面结构 */
-(function () {
-  if (window.__slAlbumBridgeLoader) return;
-  window.__slAlbumBridgeLoader = true;
-  var s = document.createElement('script');
-  s.src = 'album/bridge.js?v=20261203';
-  s.defer = true;
-  s.onerror = function () { try { console.warn('[album] bridge load failed'); } catch (e) {} };
-  document.body.appendChild(s);
-})();
-JS
+            printf '%s\n' "" "/* 相册仓库桥接：独立文件夹 album/，不改主页面结构 */" "(function(){" "  if (window.__slAlbumBridgeLoader) return;" "  window.__slAlbumBridgeLoader = true;" "  var s = document.createElement('script');" "  s.src = 'album/bridge.js?v=20261203';" "  s.defer = true;" "  document.body.appendChild(s);" "})();" >> sl-search-plus.js
           fi
           git config user.name "Silong"
           git config user.email "xz35238345yun@163.com"
           git add album/index.html album/bridge.js sl-search-plus.js
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "相册三：独立相册页与主站相册搜索"
+          git commit -m "相册三：独立相册页与站内图片分区"
           git push
