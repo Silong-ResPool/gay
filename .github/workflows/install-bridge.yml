@@ -1,0 +1,22 @@
+name: install-bridge
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/install-bridge.yml'
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download bridge
+        run: curl -fsSL 'https://aka.doubaocdn.com/s/gI7MTLmUzp' -o album/bridge.js
+      - name: Commit
+        run: |
+          git config user.name 'Silong-ResPool'
+          git config user.email 'xz35238345yun@163.com'
+          git add album/bridge.js
+          git commit -m '安装站内图片分区桥接'
+          git push
