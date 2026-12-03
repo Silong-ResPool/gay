@@ -521,3 +521,13 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+/* 相册仓库桥接：独立文件夹 album/，不改主页面结构 */
+(function(){
+  if (window.__slAlbumBridgeLoader) return;
+  window.__slAlbumBridgeLoader = true;
+  var s = document.createElement('script');
+  s.src = 'album/bridge.js?v=20261203';
+  s.defer = true;
+  document.body.appendChild(s);
+})();
