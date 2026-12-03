@@ -9,22 +9,28 @@
   var MANIFEST = 'https://silong-respool.github.io/Image/albums.json';
   var RAW_BASE = 'https://raw.githubusercontent.com/Silong-ResPool/Image/main/';
   var ALBUM_PAGE = './album/';
+  var PAGE_V = '20261203';
   var ROOT = 'mrxc';
   var TTL = 60 * 1000;
   var MAX = 60;
 
   var cache = { ts: 0, albums: [] };
   var loading = null;
-  var seq = 0;
+  var reqSeq = 0;
   var lastKw = '';
   var siteCat = 'web';
-  var siteImgTotal = 0;
+  var lastSiteHtml = '';
+  var lastSiteStat = '';
+  var renderingImages = false;
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function albumUrl(extra) {
+    return ALBUM_PAGE + '?v=' + PAGE_V + (extra ? '&' + extra : '');
   }
   function encodePath(path) {
     return String(path || '').split('/').map(function (x) { return encodeURIComponent(x); }).join('/');
@@ -100,7 +106,7 @@
     if (!b || $('albumC')) return;
     var a = b.cloneNode(false);
     a.id = 'albumC';
-    a.href = ALBUM_PAGE;
+    a.href = albumUrl();
     a.textContent = '相册三';
     b.parentNode.appendChild(a);
   }
@@ -153,7 +159,7 @@
   /* ---------- 图片结果 ---------- */
   function imageCard(it) {
     var a = it.album, f = it.file;
-    var link = ALBUM_PAGE + '?album=' + encodeURIComponent(a.key);
+    var link = albumUrl('album=' + encodeURIComponent(a.key));
     return '<a class="slAbImg" href="' + esc(link) + '" data-full="' + esc(imageUrl(f.p)) + '"' +
       ' data-name="' + esc(f.name) + '" data-album="' + esc(a.name === '散图' ? a.cat + ' · 散图' : a.name) + '"' +
       ' data-key="' + esc(a.key) + '" title="' + esc(f.name) + '">' +
@@ -166,12 +172,12 @@
     var shown = res.items.slice(0, MAX);
     var more = res.total > shown.length
       ? '<div class="slAbMore">已显示前 ' + shown.length + ' 张，共 ' + res.total + ' 张命中 · <a href="' +
-        esc(ALBUM_PAGE + '?q=' + encodeURIComponent(q)) + '" target="_blank" rel="noopener">在相册集里继续筛选</a></div>'
+        esc(albumUrl('q=' + encodeURIComponent(q))) + '" target="_blank" rel="noopener">在相册集里继续筛选</a></div>'
       : '';
     return '<div class="slAbHead">' +
         '<span class="slAbTitle"><i class="fa-solid fa-images"></i> 图片结果</span>' +
         '<span class="slAbSub">' + res.total + ' 张命中 · ' + res.albums + ' 个相册</span>' +
-        '<a class="slAbAll" href="' + esc(ALBUM_PAGE + (q ? '?q=' + encodeURIComponent(q) : '')) + '" target="_blank" rel="noopener">打开相册集 <i class="fa-solid fa-arrow-right"></i></a>' +
+        '<a class="slAbAll" href="' + esc(albumUrl(q ? 'q=' + encodeURIComponent(q) : '')) + '" target="_blank" rel="noopener">打开相册集 <i class="fa-solid fa-arrow-right"></i></a>' +
       '</div>' +
       '<div class="slAbImgs">' + shown.map(imageCard).join('') + '</div>' + more;
   }
@@ -181,27 +187,36 @@
     if (st) st.textContent = text;
   }
 
+  function currentQ() {
+    var k = $('kw');
+    if (k && String(k.value || '').trim()) return String(k.value).trim();
+    var sk = $('srKw');
+    if (sk && String(sk.value || '').trim()) return String(sk.value).trim();
+    return lastKw;
+  }
+
   function renderImages(q) {
-    q = String(q || lastKw || '').trim();
+    q = String(q || currentQ() || '').trim();
     if (!q) return;
     var box = $('srBody');
     if (!box) return;
-    var my = ++seq;
+    var my = ++reqSeq;
+    siteCat = 'album';
+    renderingImages = true;
+    setActive('album');
     setStat('站内 · 图片 · 正在读取相册…');
     box.innerHTML = '<div class="sr-load"><span class="spin"></span>正在检索相册图片…</div>';
     fetchAlbums().then(function (albums) {
-      if (my !== seq) return;
-      siteCat = 'album';
-      setActive('album');
+      if (my !== reqSeq) return;
       if (!albums.length) {
-        siteImgTotal = 0;
+        renderingImages = false;
         setStat('站内 · 图片 · 相册索引不可用');
         box.innerHTML = '<div class="sr-empty">相册索引暂时读取不到<br>稍后再试，或直接打开「相册集」</div>';
         return;
       }
       var res = collect(q, albums);
-      siteImgTotal = res.total;
       if (!res.items.length) {
+        renderingImages = false;
         setStat('站内 · 图片 · 0 张命中');
         box.innerHTML = '<div class="sr-empty">「' + esc(q) + '」没有找到相关图片<br>换个关键词，或去「网页」看看站点结果</div>';
         return;
@@ -209,26 +224,33 @@
       setStat('站内 · 图片 · ' + res.total + ' 张命中 · ' + res.albums + ' 个相册');
       box.innerHTML = '<div id="slAlbumBlock" class="full">' + blockHtml(q, res) + '</div>';
       box.scrollTop = 0;
+      renderingImages = false;
     });
   }
 
-  function normalizeSiteStat() {
-    var st = $('srStat');
-    if (!st) return;
-    var t = String(st.textContent || '');
-    if (!/^站内 · 网页/.test(t)) st.textContent = t.replace(/^站内 · /, '站内 · 网页 · ');
-  }
-
-  function renderWeb(kw) {
+  function restoreWeb() {
+    var box = $('srBody');
+    if (!box) return;
     siteCat = 'web';
     setActive('web');
-    if (typeof window.__slSiteSearchOriginal === 'function') {
-      window.__slSiteSearchOriginal(kw);
-      normalizeSiteStat();
+    if (lastSiteHtml) {
+      renderingImages = true;
+      box.innerHTML = lastSiteHtml;
+      if (lastSiteStat) setStat(lastSiteStat);
+      else normalizeSiteStat();
+      renderingImages = false;
+      return;
     }
+    var go = $('goSearch');
+    if (go) go.click();
   }
 
   /* ---------- 站内搜索的分区标签 ---------- */
+  function isSiteMode() {
+    var b = document.querySelector('#mSwitch [data-m="site"]');
+    return !!(b && b.classList.contains('on'));
+  }
+
   function siteTab() {
     var tabs = $('srTabs');
     if (!tabs) return null;
@@ -264,62 +286,79 @@
       else b.style.display = 'none';
     });
     if (t) t.style.display = '';
-    if (siteCat === 'album') setActive('album');
-    else setActive('web');
+    setActive(siteCat);
   }
 
-  function patchTabs() {
+  function hideAlbumTab() {
+    var t = $('slSiteImgTab');
+    if (t) t.style.display = 'none';
+  }
+
+  function normalizeSiteStat() {
+    var st = $('srStat');
+    if (!st) return;
+    var t = String(st.textContent || '');
+    if (!/^站内 · 网页/.test(t)) st.textContent = t.replace(/^站内 · /, '站内 · 网页 · ');
+  }
+
+  function syncTabs() {
+    if (!isSiteMode()) { hideAlbumTab(); return; }
+    showSiteTabs();
+  }
+
+  /* 站内结果出现时缓存「网页」这一页，供切回来时秒还原 */
+  function onBodyChange() {
+    if (!isSiteMode()) { hideAlbumTab(); return; }
+    showSiteTabs();
+    if (renderingImages) return;
+    var box = $('srBody');
+    if (!box) return;
+    var html = box.innerHTML || '';
+    if (!html.trim() || html.indexOf('sr-load') >= 0 || html.indexOf('slAlbumBlock') >= 0) return;
+    lastKw = currentQ();
+    lastSiteHtml = html;
+    lastSiteStat = ($('srStat') || {}).textContent || '';
+    siteCat = 'web';
+    setActive('web');
+    normalizeSiteStat();
+  }
+
+  function onTabsClick(e) {
+    if (!isSiteMode()) return;
+    var b = e.target && e.target.closest ? e.target.closest('.sr-tab') : null;
+    if (!b) return;
+    var c = b.getAttribute('data-c');
+    if (c !== 'web' && c !== 'album') return;
+    e.preventDefault();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    else e.stopPropagation();
+    if (c === 'album') renderImages(currentQ());
+    else restoreWeb();
+  }
+
+  function initSiteSearch() {
     var tabs = $('srTabs');
-    if (!tabs || tabs.__slAbTabs) return;
-    tabs.__slAbTabs = true;
+    if (!tabs) return;
     siteTab();
-    var origShow = window.showCatTabs;
-    if (typeof origShow === 'function' && !origShow.__slAb) {
-      window.showCatTabs = function (on) {
-        var r = origShow.apply(this, arguments);
-        if (on) {
-          var t = $('slSiteImgTab');
-          if (t) t.style.display = 'none';
-        } else {
-          showSiteTabs();
-        }
-        return r;
-      };
-      window.showCatTabs.__slAb = true;
+    if (!tabs.__slAbCapture) {
+      tabs.addEventListener('click', onTabsClick, true);
+      tabs.__slAbCapture = true;
     }
-    var origClick = tabs.onclick;
-    tabs.onclick = function (e) {
-      var b = e.target && e.target.closest ? e.target.closest('.sr-tab') : null;
-      if (!b) return origClick ? origClick.call(this, e) : undefined;
-      var isSite = false;
-      try { isSite = !!(window.SEARCH && SEARCH.mode === 'site'); } catch (err) {}
-      if (!isSite) {
-        siteCat = 'web';
-        return origClick ? origClick.call(this, e) : undefined;
-      }
-      var c = b.getAttribute('data-c');
-      if (c !== 'album' && c !== 'web') return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (c === 'album') renderImages(lastKw);
-      else renderWeb(lastKw);
-    };
-  }
-
-  /* ---------- 拦截站内搜索 ---------- */
-  function patchSiteSearch() {
-    if (typeof window.siteSearch !== 'function' || window.siteSearch.__slAb) return;
-    window.__slSiteSearchOriginal = window.siteSearch;
-    window.siteSearch = function (kw) {
-      var q = String(kw || '').trim();
-      lastKw = q;
-      siteCat = 'web';
-      var r = window.__slSiteSearchOriginal.apply(this, arguments);
-      showSiteTabs();
-      normalizeSiteStat();
-      return r;
-    };
-    window.siteSearch.__slAb = true;
+    var box = $('srBody');
+    if (box && !box.__slAbObs) {
+      var mo = new MutationObserver(function () {
+        setTimeout(onBodyChange, 60);
+      });
+      mo.observe(box, { childList: true, subtree: true });
+      box.__slAbObs = true;
+    }
+    /* 模式切换按钮不是全局函数，只能听 DOM 状态 */
+    var ms = $('mSwitch');
+    if (ms && !ms.__slAbMode) {
+      ms.addEventListener('click', function () { setTimeout(syncTabs, 40); }, true);
+      ms.__slAbMode = true;
+    }
+    syncTabs();
   }
 
   /* ---------- 图片灯箱 ---------- */
@@ -349,7 +388,7 @@
     $('slAbLightName').textContent = el.getAttribute('data-name') || '';
     $('slAbLightAlbum').textContent = el.getAttribute('data-album') || '';
     var key = el.getAttribute('data-key') || '';
-    $('slAbLightLink').href = ALBUM_PAGE + '?album=' + encodeURIComponent(key);
+    $('slAbLightLink').href = albumUrl('album=' + encodeURIComponent(key));
     ov.classList.add('on');
   }
 
@@ -396,10 +435,12 @@
   function init() {
     style();
     addAlbumEntry();
-    patchTabs();
-    patchSiteSearch();
-    setTimeout(function () { patchTabs(); patchSiteSearch(); }, 300);
-    var mo = new MutationObserver(function () { if (!$('albumC')) addAlbumEntry(); });
+    initSiteSearch();
+    setTimeout(initSiteSearch, 300);
+    var mo = new MutationObserver(function () {
+      if (!$('albumC')) addAlbumEntry();
+      if (!$('slSiteImgTab')) initSiteSearch();
+    });
     try { mo.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
     document.addEventListener('click', function (e) {
       var a = e.target && e.target.closest ? e.target.closest('#slAlbumBlock .slAbImg') : null;
