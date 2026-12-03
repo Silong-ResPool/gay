@@ -276,6 +276,22 @@
     });
   }
 
+  function fitBody() {
+    var view = $('srView');
+    var body = $('srBody');
+    if (!view || !body) return;
+    if (view.classList.contains('inline')) {
+      body.style.top = ''; body.style.height = ''; body.style.bottom = '';
+      return;
+    }
+    var top = view.querySelector('.sr-top');
+    var h = top ? top.offsetHeight : 0;
+    if (!h) return;
+    body.style.top = h + 'px';
+    body.style.bottom = 'auto';
+    body.style.height = Math.max(0, view.clientHeight - h) + 'px';
+  }
+
   function showSiteTabs() {
     var tabs = $('srTabs');
     if (!tabs) return;
@@ -287,6 +303,7 @@
     });
     if (t) t.style.display = '';
     setActive(siteCat);
+    fitBody();
   }
 
   function hideAlbumTab() {
@@ -302,13 +319,13 @@
   }
 
   function syncTabs() {
-    if (!isSiteMode()) { hideAlbumTab(); return; }
+    if (!isSiteMode()) { hideAlbumTab(); fitBody(); return; }
     showSiteTabs();
   }
 
   /* 站内结果出现时缓存「网页」这一页，供切回来时秒还原 */
   function onBodyChange() {
-    if (!isSiteMode()) { hideAlbumTab(); return; }
+    if (!isSiteMode()) { hideAlbumTab(); fitBody(); return; }
     showSiteTabs();
     if (renderingImages) return;
     var box = $('srBody');
@@ -359,6 +376,7 @@
       ms.__slAbMode = true;
     }
     syncTabs();
+    window.addEventListener('resize', fitBody, { passive: true });
   }
 
   /* ---------- 图片灯箱 ---------- */
