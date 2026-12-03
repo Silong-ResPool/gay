@@ -195,11 +195,19 @@
     return lastKw;
   }
 
+  function closeTopSearch() {
+    var panel = $('slTopSearch');
+    if (!panel || !panel.classList.contains('on')) return;
+    var x = $('slTopX');
+    if (x) x.click();
+  }
+
   function renderImages(q) {
     q = String(q || currentQ() || '').trim();
     if (!q) return;
     var box = $('srBody');
     if (!box) return;
+    closeTopSearch();
     var my = ++reqSeq;
     siteCat = 'album';
     renderingImages = true;
@@ -332,6 +340,7 @@
     if (!box) return;
     var html = box.innerHTML || '';
     if (!html.trim() || html.indexOf('sr-load') >= 0 || html.indexOf('slAlbumBlock') >= 0) return;
+    closeTopSearch();
     lastKw = currentQ();
     lastSiteHtml = html;
     lastSiteStat = ($('srStat') || {}).textContent || '';
