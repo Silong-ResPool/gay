@@ -1,0 +1,27 @@
+name: deploy-index3
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-index3.yml'
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch and replace index
+        run: |
+          curl -L --fail 'https://aka.doubaocdn.com/s/EkRfJbaJ4i' -o /tmp/index.zip
+          unzip -o /tmp/index.zip -d /tmp/idx
+          cp /tmp/idx/index.html index.html
+      - name: Commit and push
+        run: |
+          git config user.name 'Silong-ResPool'
+          git config user.email 'silong-respool@users.noreply.github.com'
+          git add index.html
+          git diff --cached --quiet && exit 0
+          git commit -m 'Compact top bar, sidebar and hero; unify search bar layout [skip ci]'
+          git push origin HEAD:main
