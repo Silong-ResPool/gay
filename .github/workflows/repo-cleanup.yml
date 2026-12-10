@@ -1,0 +1,79 @@
+name: 仓库清理（一次性）
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 删除 B 组与清空 C 组
+        run: |
+          python3 - <<'PY'
+          import os, shutil
+          from pathlib import Path
+
+          # B1：根目录下所有文件名含反斜杠的副本
+          removed = 0
+          for name in os.listdir('.'):
+              p = Path(name)
+              if p.is_file() and '\\' in name:
+                  p.unlink()
+                  removed += 1
+          print(f'删除反斜杠副本：{removed}')
+
+          # B2–B15：根目录旧页面 / 旧资源
+          old_files = [
+              'zyku.html',
+              'yilu.html',
+              'yxj.html',
+              'dysj.html',
+              'yidu.html',
+              'yany.html',
+              'comic.html',
+              'novel.html',
+              'aitsci.html',
+              'zjgx.html',
+              'yxgx.html',
+              'spjc2778.mp4',
+              'sl-search-plus.js',
+              'sl-search-plus.css',
+              'logo_opt.png',
+              '巳泷资源库.java',
+              'tmp-delete-me.txt',
+          ]
+          for name in old_files:
+              p = Path(name)
+              if p.exists():
+                  p.unlink()
+                  print(f'删除：{name}')
+
+          # C1 / C3 / C6 / C12：清空板块文件夹，用 .gitkeep 保留空目录
+          for folder in ['video', 'music', 'live2d', 'computer']:
+              p = Path(folder)
+              if p.exists():
+                  shutil.rmtree(p)
+                  print(f'清空：{folder}/')
+              p.mkdir(parents=True, exist_ok=True)
+              (p / '.gitkeep').write_text('', encoding='utf-8')
+          PY
+
+      - name: 提交并推送
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "没有需要提交的改动"
+            exit 0
+          fi
+          git commit -m "chore: 清理 208 个反斜杠副本 / 旧根页面，清空 video、music、live2d、computer"
+          git push
