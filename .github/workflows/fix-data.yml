@@ -1,0 +1,30 @@
+name: fix-data
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/fix-data.yml'
+permissions:
+  contents: write
+concurrency:
+  group: fix-data
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Download bundle
+        run: |
+          curl -L --fail --retry 2 -o /tmp/fix.zip "https://aka.doubaocdn.com/s/dl4x2Cw7Dv"
+          unzip -o /tmp/fix.zip -d .
+      - name: Commit bundle
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html data/categories
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "fix: 恢复完整 4900 条数据，收窄侧栏并压低顶栏"
+          git push
