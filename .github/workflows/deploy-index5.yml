@@ -1,0 +1,25 @@
+name: Deploy index v5
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/deploy-index5.yml'
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and unzip
+        run: |
+          curl -fsSL -o /tmp/i.zip "https://aka.doubaocdn.com/s/cQKV2GFA3J"
+          unzip -o /tmp/i.zip -d .
+          ls -l index.html
+          sha256sum index.html
+      - name: Commit
+        run: |
+          git config user.name "silong-deploy"
+          git config user.email "deploy@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "Retry failed data chunks so all 4900 entries load [skip ci]" && git push; fi
