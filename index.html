@@ -1610,7 +1610,7 @@ html[data-density="compact"] .card--sk.card--feature { min-height: 58px; }
 /* 功能板块：上面 4 个、下面 4 个 */
 #cat-feature .grid { --cols: 4; }
 @media (max-width: 720px) { #cat-feature .grid { --cols: 2; } }
-@media (max-width: 420px) { #cat-feature .grid { --cols: 1; } }
+@media (max-width: 420px) { #cat-feature .grid { --cols: 2; } }
 
 /* 星流：自定义图片 / GIF / 视频层，粒子漂浮在其上 */
 .art__media { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
@@ -2283,7 +2283,7 @@ html.dock-open .fstack { display: none; }
    ═══════════════════════════════════════════════════════════════ */
 
 /* ───────── 卡片列数 ───────── */
-.main { --cols: 1; --cols-inline: 1; }
+.main { --cols: 2; --cols-inline: 2; }
 @media (min-width: 600px) { .main { --cols: 2; --cols-inline: 2; } }
 @media (min-width: 1100px) { .main { --cols: 3; --cols-inline: 3; } html[data-side="closed"] .main { --cols: 4; --cols-inline: 4; } }
 @media (min-width: 1440px) { .main { --cols: 4; --cols-inline: 4; } html[data-side="closed"] .main { --cols: 5; --cols-inline: 5; } }
@@ -3326,6 +3326,64 @@ body .hsearch button.hsearch__go { border-radius: 15px !important; height: 46px 
 body .quick__label { font-size: .78rem !important; font-weight: 600 !important; letter-spacing: .01em !important; text-transform: none !important; color: var(--text-2) !important; }
 body .quick__item { border-radius: 12px !important; background: var(--surface-2) !important; padding: 0 .85rem !important; min-height: 44px !important; font-size: .84rem !important; }
 body .quick__item .ico { width: 1.05rem !important; height: 1.05rem !important; color: var(--text-3) !important; }</style>
+
+<style id="sl-mobile-v2">
+/* ───────── 手机两列队列 + 主视觉收拢 ───────── */
+@media (max-width: 599px) {
+  .main { --cols: 2 !important; --cols-inline: 2 !important; }
+  #cat-feature .grid { --cols: 2 !important; }
+  .card { --pad: 10px; gap: 8px; border-radius: 14px; }
+  .card__icon { width: 34px; height: 34px; border-radius: 10px; }
+  .card__icon .ico { width: 1.05rem; height: 1.05rem; }
+  .card__title { font-size: .83rem; line-height: 1.36; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card__desc { font-size: .71rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card__flag { display: none; }
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .hero__text { order: 1; }
+  .hero__visual { order: 2; min-height: 148px; }
+  .hero__title { font-size: clamp(1.34rem, 7vw, 1.8rem); }
+  .hero__desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 10px; }
+  .stat { justify-content: flex-start; }
+  .sec { margin-top: 26px; }
+  .sec__head { gap: 6px; }
+  .sec__desc { display: none; }
+  .sec--h .grid > .card { width: min(76vw, 300px); }
+}
+@media (max-width: 359px) {
+  .main { --cols: 2 !important; }
+  .card { --pad: 8px; gap: 6px; }
+  .card__icon { width: 30px; height: 30px; }
+  .card__title { font-size: .79rem; }
+  .card__desc { font-size: .68rem; }
+}
+/* 提示条：统一水平居中，修复 412px 断点下 left+right 与 -50% 叠加导致的偏屏 */
+.toasts { left: 50% !important; right: auto !important; width: min(460px, calc(100vw - 24px)) !important; transform: translateX(-50%) !important; }
+/* 手机端恢复翻页按钮：同一套“置顶 / 上翻 / 下翻 / 置底”，改为底部横排，避免压住两列卡片 */
+@media (max-width: 640px) {
+  .fnav { display: flex !important; flex-direction: row !important; position: fixed !important; left: 50% !important; right: auto !important; bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; transform: translateX(-50%); z-index: 61; padding: 5px 7px !important; }
+  .fnav__list { flex-direction: row !important; }
+  .fnav .fnav__btn { width: 40px; height: 40px; }
+  .fnav__fold { width: 28px; height: 40px; }
+}
+/* 顶部问候横幅：横向滚动，播完即收 */
+.greet.is-hidden { display: none !important; }
+.greet { justify-content: stretch; }
+.greet__banner { position: relative; display: flex; align-items: center; gap: .6rem; width: 100%; overflow: hidden; padding: .4rem .9rem; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--inner); color: var(--text-2); }
+.greet__banner .greet__deco, .greet__banner .greet__time { flex: none; }
+.greet__track { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+.greet__text { display: inline-block; min-width: 100%; padding-left: 100%; animation: greet-scroll var(--greet-dur, 9s) linear forwards; }
+@keyframes greet-scroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes greet-scroll-short { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+.greet.is-leaving { animation: greet-out .55s var(--ease) forwards; }
+@keyframes greet-out { to { opacity: 0; transform: translateY(-12px); max-height: 0; margin-bottom: 0; padding: 0; } }
+.greet { overflow: hidden; transition: opacity .4s, transform .4s, max-height .4s, margin .4s, padding .4s; max-height: 72px; }
+@media (prefers-reduced-motion: reduce) {
+  .greet__text { animation: none; padding-left: 0; }
+  .greet.is-leaving { animation: none; display: none; }
+}
+</style>
+
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -5439,6 +5497,222 @@ window.SL_I18N_TEXT = {
   "打开几个站点，这里就会记下来。": { en: "Open a few sites and they'll show up here.", ja: "いくつかサイトを開くと、ここに記録されます。", ko: "사이트를 몇 개 열면 여기에 기록돼요." },
   "打赏♡": { en: "Tip", ja: "お礼", ko: "후원" },
   "最近访问": { en: "Recent", ja: "最近のアクセス", ko: "최근 방문" },
+  "项": { en: "items", ja: "件", ko: "개" },
+  "剩": { en: "left", ja: "残り", ko: "남음" },
+  "展开全部": { en: "Show all", ja: "すべて表示", ko: "전체 보기" },
+  "次": { en: "times", ja: "回", ko: "회" },
+  "汇成一条": { en: "gathered into one ", ja: "ひとつの", ko: "하나의" },
+  "星河": { en: "galaxy", ja: "銀河へ", ko: "은하로" },
+  "拉一下关灯": { en: "Pull the lamp cord", ja: "照明の紐を引く", ko: "조명 줄 당기기" },
+  "回到顶部": { en: "Back to top", ja: "トップへ戻る", ko: "맨 위로" },
+  "向上翻一页": { en: "Page up", ja: "1ページ上へ", ko: "한 페이지 위로" },
+  "向下翻一页": { en: "Page down", ja: "1ページ下へ", ko: "한 페이지 아래로" },
+  "到达底部": { en: "Go to bottom", ja: "一番下へ", ko: "맨 아래로" },
+  "朗读回复": { en: "Read the reply aloud", ja: "返信を読み上げ", ko: "답변 읽어주기" },
+  "提示音": { en: "Sound", ja: "通知音", ko: "알림음" },
+  "巳泷资源库 首页": { en: "Silong Library home", ja: "巳泷ライブラリ ホーム", ko: "시롱 라이브러리 홈" },
+  "快速搜索关键词": { en: "Quick search keywords", ja: "キーワード検索", ko: "빠른 검색어" },
+  "选择引擎": { en: "Choose engine", ja: "エンジン選択", ko: "엔진 선택" },
+  "关闭快速搜索条": { en: "Close quick search", ja: "クイック検索を閉じる", ko: "빠른 검색 닫기" },
+  "关闭提示": { en: "Close tip", ja: "ヒントを閉じる", ko: "알림 닫기" },
+  "快捷菜单": { en: "Quick menu", ja: "クイックメニュー", ko: "빠른 메뉴" },
+  "页面翻动": { en: "Page navigation", ja: "ページ移動", ko: "페이지 이동" },
+  "收起翻页按钮": { en: "Collapse page buttons", ja: "ページボタンを畳む", ko: "페이지 버튼 접기" },
+  "收起聊天坞": { en: "Collapse chat dock", ja: "チャットドックを畳む", ko: "채팅 독 접기" },
+  "聊天坞分页": { en: "Chat dock tabs", ja: "チャットドックのタブ", ko: "채팅 독 탭" },
+  "常用指令": { en: "Common commands", ja: "よく使うコマンド", ko: "자주 쓰는 명령" },
+  "快速搜索，回车提交": { en: "Quick search, press Enter", ja: "クイック検索、Enterで送信", ko: "빠른 검색, Enter로 제출" },
+  "本机记录最近打开过的站点，点开就能继续逛": { en: "Remembers recently opened sites on this device so you can pick up where you left off", ja: "この端末で最近開いたサイトを記録し、続きから閲覧できます", ko: "이 기기에서 최근 연 사이트를 기록해 이어서 둘러볼 수 있습니다" },
+  "图像处理": { en: "Image editing", ja: "画像処理", ko: "이미지 편집" },
+  "PS 级开源编辑器 miniPaint：图层、蒙版、滤镜、调色、文字、动画，全部本地完成": { en: "miniPaint, a PS-grade open-source editor: layers, masks, filters, color grading, text and animation — all locally", ja: "PS級オープンソースエディタ miniPaint：レイヤー・マスク・フィルター・調色・文字・アニメをすべてローカルで", ko: "PS급 오픈소스 편집기 miniPaint: 레이어·마스크·필터·색보정·텍스트·애니메이션을 모두 로컬에서" },
+  "L2D": { en: "L2D", ja: "L2D", ko: "L2D" },
+  "Live2DViewerEX 官方 Web：页面内直接打开，模型切换与设置齐全，不再安装独立包": { en: "Live2DViewerEX official web: open models right in the page, with full switching and settings — no separate install", ja: "Live2DViewerEX 公式Web：ページ内で直接開き、モデル切替と設定も完備。独立パッケージ不要", ko: "Live2DViewerEX 공식 웹: 페이지에서 바로 열고 모델 전환과 설정까지 지원, 별도 설치 불필요" },
+  "游戏机": { en: "Arcade", ja: "ゲーム機", ko: "게임기" },
+  "全类型游戏合并为一个 SWF / 模拟器舞台：游戏菜单内切换，不再分标签": { en: "All game types merged into one SWF/emulator stage: switch inside the game menu, no more tabs", ja: "全ジャンルのゲームを1つのSWF/エミュレータ舞台に統合。ゲーム内メニューで切替、タブ分けなし", ko: "모든 게임 장르를 하나의 SWF/에뮬레이터 무대로 통합. 게임 메뉴에서 전환, 탭 구분 없음" },
+  "音律": { en: "Music", ja: "音律", ko: "음률" },
+  "Mineradio 粒子舞台 × Folia 歌词动画 + 多源在线音乐": { en: "Mineradio particle stage × Folia lyric animation + multi-source online music", ja: "Mineradio 粒子ステージ × Folia 歌詞アニメ＋複数ソースのオンライン音楽", ko: "Mineradio 파티클 무대 × Folia 가사 애니메이션 + 다중 소스 온라인 음악" },
+  "影视乐园": { en: "Cinema", ja: "映像楽園", ko: "영상乐园" },
+  "TVBox 全接口融合：综合 / 成人 / 动漫 / 自定义，单页最多 100 条懒加载": { en: "All TVBox sources in one: general / adult / anime / custom, up to 100 lazy-loaded items per page", ja: "TVBox全インターフェース統合：総合／成人／アニメ／カスタム、1ページ最大100件の遅延読み込み", ko: "TVBox 전체 인터페이스 통합: 종합/성인/애니/커스텀, 페이지당 최대 100개 지연 로딩" },
+  "独立收藏界面：收藏的网址统一管理，可直接跳转或删除": { en: "Standalone favorites view: manage saved links in one place, jump or delete directly", ja: "独立したお気に入り画面：保存したURLを一元管理し、直接移動・削除できます", ko: "독립 즐겨찾기 화면: 저장한 주소를 한곳에서 관리하고 바로 이동·삭제" },
+  "AI 文游": { en: "AI Story", ja: "AI文遊", ko: "AI 스토리" },
+  "上传小说 TXT 或粘贴设定，AI 构建世界，选择推进剧情，存档全在本机": { en: "Upload a novel TXT or paste a setting; AI builds the world, you choose how the story unfolds, saves stay on this device", ja: "小説TXTのアップロードや設定の貼り付けでAIが世界を構築。選択で物語を進め、セーブは端末内に", ko: "소설 TXT 업로드나 설정 붙여넣기로 AI가 세계를 구축. 선택으로 이야기를 진행하고 저장은 기기에" },
+  "<p class=\"noscript\">这个页面需要开启 JavaScript 才能读取数据文件并显示内容。</p>": { en: "<p class=\"noscript\">This page needs JavaScript to load its data files and show content.</p>", ja: "<p class=\"noscript\">このページはデータファイルを読み込んで表示するため、JavaScript を有効にしてください。</p>", ko: "<p class=\"noscript\">이 페이지는 데이터 파일을 읽고 표시하려면 JavaScript가 필요합니다.</p>" },
+  "巳泷资源库": { en: "Silong Library", ja: "巳泷ライブラリ", ko: "시롱 라이브러리" },
+  "© 2026 巳泷资源库": { en: "© 2026 Silong Library", ja: "© 2026 巳泷ライブラリ", ko: "© 2026 시롱 라이브러리" },
+  "站内功能": { en: "On-site features", ja: "サイト内機能", ko: "사이트 기능" },
+  "功能板块": { en: "Feature sections", ja: "機能セクション", ko: "기능 섹션" },
+  "资源导航": { en: "Resource navigation", ja: "リソースナビ", ko: "리소스 내비게이션" },
+  "磁力资源": { en: "Magnet resources", ja: "マグネット資源", ko: "마그넷 리소스" },
+  "漫画资源": { en: "Comic resources", ja: "漫画リソース", ko: "만화 리소스" },
+  "影视资源": { en: "Film & TV resources", ja: "映像リソース", ko: "영상 리소스" },
+  "小说资源": { en: "Novel resources", ja: "小説リソース", ko: "소설 리소스" },
+  "游戏资源": { en: "Game resources", ja: "ゲームリソース", ko: "게임 리소스" },
+  "设计资源": { en: "Design resources", ja: "デザインリソース", ko: "디자인 리소스" },
+  "图集资源": { en: "Image galleries", ja: "画像ギャラリー", ko: "이미지 갤러리" },
+  "星幕速览": { en: "Star preview", ja: "スタープレビュー", ko: "스타 프리뷰" },
+  "福瑞资源": { en: "Furry resources", ja: "ファーリーリソース", ko: "퍼리 리소스" },
+  "AI工具": { en: "AI tools", ja: "AIツール", ko: "AI 도구" },
+  "建模资源": { en: "3D modeling", ja: "3Dモデリング", ko: "3D 모델링" },
+  "源码分享": { en: "Source code", ja: "ソースコード", ko: "소스 코드" },
+  "实用工具": { en: "Utilities", ja: "便利ツール", ko: "유틸리티" },
+  "云盘资源": { en: "Cloud drives", ja: "クラウドドライブ", ko: "클라우드 드라이브" },
+  "最新更新": { en: "Latest updates", ja: "最新更新", ko: "최신 업데이트" },
+  "学习资源": { en: "Learning resources", ja: "学習リソース", ko: "학습 리소스" },
+  "生活服务": { en: "Life services", ja: "生活サービス", ko: "생활 서비스" },
+  "男同资源": { en: "Gay resources", ja: "ゲイリソース", ko: "게이 리소스" },
+  "学科索引": { en: "Subject index", ja: "学問索引", ko: "학문 색인" },
+  "宇宙自然": { en: "Universe & nature", ja: "宇宙と自然", ko: "우주와 자연" },
+  "生命演化": { en: "Life evolution", ja: "生命の進化", ko: "생명 진화" },
+  "历史文明": { en: "History & civilization", ja: "歴史と文明", ko: "역사와 문명" },
+  "语言文字": { en: "Language & writing", ja: "言語と文字", ko: "언어와 문자" },
+  "社会制度": { en: "Society & systems", ja: "社会と制度", ko: "사회와 제도" },
+  "经济产业": { en: "Economy & industry", ja: "経済と産業", ko: "경제와 산업" },
+  "科技工程": { en: "Sci-tech & engineering", ja: "科学技術と工学", ko: "과학기술과 공학" },
+  "文学出版": { en: "Literature & publishing", ja: "文学と出版", ko: "문학과 출판" },
+  "漫画动画": { en: "Comics & anime", ja: "漫画とアニメ", ko: "만화와 애니메이션" },
+  "影视音像": { en: "Film & audio", ja: "映像と音響", ko: "영상과 음향" },
+  "游戏互动": { en: "Games & interaction", ja: "ゲームと交流", ko: "게임과 인터랙션" },
+  "音乐表演": { en: "Music & performance", ja: "音楽と演奏", ko: "음악과 공연" },
+  "网络娱乐": { en: "Online entertainment", ja: "ネットエンタメ", ko: "온라인 엔터테인먼트" },
+  "艺术设计": { en: "Art & design", ja: "アートとデザイン", ko: "예술과 디자인" },
+  "生活健康": { en: "Life & health", ja: "生活と健康", ko: "생활과 건강" },
+  "教育学术": { en: "Education & academia", ja: "教育と学術", ko: "교육과 학술" },
+  "传媒营销": { en: "Media & marketing", ja: "メディアとマーケティング", ko: "미디어와 마케팅" },
+  "信息情报": { en: "Information & intel", ja: "情報とインテリジェンス", ko: "정보와 인텔리전스" },
+  "数字资源": { en: "Digital resources", ja: "デジタルリソース", ko: "디지털 리소스" },
+  "文博档案": { en: "Museums & archives", ja: "博物館とアーカイブ", ko: "박물관과 기록물" },
+  "体育竞技": { en: "Sports", ja: "スポーツ", ko: "스포츠" },
+  "旅游地理": { en: "Travel & geography", ja: "旅行と地理", ko: "여행과 지리" },
+  "交通建筑": { en: "Transport & architecture", ja: "交通と建築", ko: "교통과 건축" },
+  "军事安全": { en: "Military & security", ja: "軍事と安全保障", ko: "군사와 안보" },
+  "未来科幻": { en: "Future & sci-fi", ja: "未来とSF", ko: "미래와 SF" },
+  "标签工具": { en: "Tags & tools", ja: "タグとツール", ko: "태그와 도구" },
+  "梦境意识": { en: "Dreams & mind", ja: "夢と意識", ko: "꿈과 의식" },
+  "哲学思想": { en: "Philosophy", ja: "哲学", ko: "철학" },
+  "交叉学科": { en: "Interdisciplinary", ja: "学際", ko: "학제간" },
+  "汇成一条*星河*": { en: "gathered into one *galaxy*", ja: "ひとつの*銀河*へ", ko: "하나의 *은하*로" },
+  "已读取条目": { en: "items loaded", ja: "読み込み済み", ko: "불러온 항목" },
+  "8 项": { en: "8 items", ja: "8件", ko: "8개" },
+  "100 项": { en: "100 items", ja: "100件", ko: "100개" },
+  "剩 88": { en: "88 left", ja: "残り88", ko: "88개 남음" },
+  "展开全部 100 项": { en: "Show all 100", ja: "100件すべて表示", ko: "100개 모두 보기" },
+  "1 次": { en: "1 time", ja: "1回", ko: "1회" },
+  "站内自带的功能入口，两行四个": { en: "Built-in feature entries, four per row", ja: "サイト内蔵の機能入口、2行4列", ko: "사이트 내장 기능 입구, 2행 4열" },
+  "磁力搜索与资源索引": { en: "Magnet search & resource index", ja: "マグネット検索とリソース索引", ko: "마그넷 검색과 리소스 색인" },
+  "漫画、条漫与在线阅读": { en: "Comics, webtoons & online reading", ja: "漫画・ウェブトゥーン・オンライン閲覧", ko: "만화·웹툰·온라인 열람" },
+  "影视站点、在线播放与资料": { en: "Film sites, streaming & info", ja: "映像サイト・配信・資料", ko: "영상 사이트·스트리밍·자료" },
+  "小说、文学与连载站点": { en: "Novels, literature & serial sites", ja: "小説・文学・連載サイト", ko: "소설·문학·연재 사이트" },
+  "游戏资讯、下载与社区": { en: "Game news, downloads & community", ja: "ゲーム情報・DL・コミュニティ", ko: "게임 뉴스·다운로드·커뮤니티" },
+  "设计素材、教程与社区": { en: "Design assets, tutorials & community", ja: "デザイン素材・チュートリアル・コミュニティ", ko: "디자인 소재·튜토리얼·커뮤니티" },
+  "图集、写真与图片站": { en: "Galleries, photos & image sites", ja: "画像集・写真・画像サイト", ko: "화보·사진·이미지 사이트" },
+  "旧版首页轮播的六个入口，带封面图": { en: "Six legacy home carousel entries with covers", ja: "旧ホームのカルーセル6入口（カバー付き）", ko: "구버전 홈 캐러셀 6개 입구, 커버 포함" },
+  "福瑞相关站点合集": { en: "Furry site collection", ja: "ファーリー関連サイト集", ko: "퍼리 사이트 모음" },
+  "AI 对话、绘图与写作工具": { en: "AI chat, art & writing tools", ja: "AI対話・画像生成・執筆ツール", ko: "AI 채팅·드로잉·글쓰기 도구" },
+  "3D 模型、材质与资源": { en: "3D models, materials & resources", ja: "3Dモデル・マテリアル・リソース", ko: "3D 모델·재질·리소스" },
+  "源码、模板与开源项目": { en: "Source code, templates & open source", ja: "ソース・テンプレート・OSS", ko: "소스·템플릿·오픈소스" },
+  "在线小工具与效率站点": { en: "Online utilities & productivity", ja: "オンラインツールと効率化", ko: "온라인 도구와 생산성" },
+  "网盘搜索与资源聚合": { en: "Cloud drive search & aggregation", ja: "クラウド検索とリソース集約", ko: "클라우드 검색과 리소스 집계" },
+  "近期新收录的站点": { en: "Recently added sites", ja: "最近追加されたサイト", ko: "최근 추가된 사이트" },
+  "公开课、教材与学习平台": { en: "Open courses, textbooks & learning", ja: "公開講座・教材・学習", ko: "공개 강의·교재·학습" },
+  "缴费、办事与日常服务": { en: "Payments, errands & daily services", ja: "支払い・手続き・日常サービス", ko: "납부·민원·일상 서비스" },
+  "男同相关综合站点合集": { en: "Gay-related site collection", ja: "ゲイ関連総合サイト集", ko: "게이 관련 종합 사이트 모음" },
+  "巳泷小坞": { en: "Silong Dock", ja: "巳泷ドック", ko: "시롱 도크" },
+  "本机在线": { en: "Online on this device", ja: "この端末でオンライン", ko: "이 기기에서 온라인" },
+  "管家": { en: "Butler", ja: "執事", ko: "버틀러" },
+  "快捷": { en: "Quick", ja: "クイック", ko: "빠른" },
+  "资源管家已独立成页": { en: "The resource butler now has its own page", ja: "リソース執事は独立ページになりました", ko: "리소스 버틀러가 별도 페이지로 분리되었습니다" },
+  "AI 聊天、群聊、语音朗读与成员资料都在独立界面里，内置密钥已经接好，主站不再重复造一套。": { en: "AI chat, group chat, voice reading and member profiles now live in a separate interface; the built-in key is already connected, so the main site no longer duplicates it.", ja: "AIチャット・グループチャット・音声読み上げ・メンバー情報は独立画面に移しました。内蔵キーは接続済みで、本体サイトでは重複実装しません。", ko: "AI 채팅·그룹 채팅·음성 낭독·멤버 정보는 별도 화면으로 옮겼습니다. 내장 키가 연결되어 있어 메인 사이트는 중복 구현하지 않습니다." },
+  "打开独立聊天界面": { en: "Open the standalone chat", ja: "独立チャットを開く", ko: "독립 채팅 열기" },
+  "不再主动提示": { en: "Don't remind me again", ja: "今後は通知しない", ko: "다시 알리지 않기" },
+  "换主题": { en: "Change theme", ja: "テーマ変更", ko: "테마 변경" },
+  "随便逛": { en: "Browse randomly", ja: "ランダムに巡る", ko: "무작위로 둘러보기" },
+  "收藏夹": { en: "Favorites", ja: "お気に入り", ko: "즐겨찾기" },
+  "聊天坞已连接资源管家独立聊天界面，消息保存在这台设备上。": { en: "The chat dock is connected to the separate resource butler; messages are stored on this device.", ja: "チャットドックは独立したリソース執事に接続済み。メッセージはこの端末に保存されます。", ko: "채팅 독은 독립 리소스 버틀러에 연결되었습니다. 메시지는 이 기기에 저장됩니다." },
+  "本站只是一份个人兴趣整理的公开资源导航：收录的全是互联网上免费、公开、可访问的网站与资源入口，内容均由原作者自行发布并自行负责，本站不参与内容的制作、存储与分发，也不从中获取任何收益。这里是入口，不是资源本身；遇到侵权、争议或违规问题，请直接找该资源的原作者或发布平台处理，本站会及时移除对应入口。请在下载或使用后 24 小时内自行清理相关内容。未成年人请勿访问成人内容。": { en: "This site is a personal-interest directory of public resources: it only collects free, public and accessible website and resource entries on the internet. All content is published and owned by its original authors; this site does not create, store, distribute or profit from it. We provide entrances, not the resources themselves. For infringement, disputes or violations, please contact the original author or platform directly; we will remove the corresponding entry promptly. Please delete any downloaded or used material within 24 hours. Minors must not access adult content.", ja: "当サイトは個人の趣味で整理した公開リソースのナビです。掲載しているのはインターネット上で無料・公開・アクセス可能なサイトやリソースの入口のみで、内容はすべて原著作者が公開し責任を負うものです。当サイトは内容の制作・保存・配布・収益化に関与しません。ここは入口であり、リソースそのものではありません。権利侵害・紛争・違反があれば原著作者または配布元へ直接ご連絡ください。該当入口は速やかに削除します。ダウンロード・利用後24時間以内に自主的に削除してください。未成年者は成人向けコンテンツにアクセスしないでください。", ko: "이 사이트는 개인 관심으로 정리한 공개 리소스 안내입니다. 인터넷에서 무료·공개·접근 가능한 사이트와 리소스 입구만 모았으며, 모든 내용은 원작자가 직접 게시하고 책임집니다. 본 사이트는 내용 제작·저장·배포·수익에 관여하지 않습니다. 여기는 입구일 뿐 리소스 자체가 아닙니다. 권리 침해·분쟁·위반이 있으면 원작자나 배포 플랫폼에 직접 연락해 주세요. 해당 입구는 신속히 삭제합니다. 다운로드·사용 후 24시간 이내에 자발적으로 정리해 주세요. 미성년자는 성인 콘텐츠에 접근하지 마세요." },
+  "全球男同网": { en: "Global gay sites", ja: "世界のゲイサイト", ko: "글로벌 게이 사이트" },
+  "小蓝视频": { en: "Xiaolan Video", ja: "シャオラン動画", ko: "샤오란 비디오" },
+  "男同网": { en: "Gay sites", ja: "ゲイサイト", ko: "게이 사이트" },
+  "搜同网": { en: "Sotong Net", ja: "搜同ネット", ko: "서우퉁넷" },
+  "每日黑料": { en: "Daily Gossip", ja: "毎日ゴシップ", ko: "데일리 스캔들" },
+  "匿名访问 X": { en: "Anonymous X", ja: "X匿名アクセス", ko: "익명 X 접속" },
+  "更多网站": { en: "More sites", ja: "もっと見る", ko: "더 많은 사이트" },
+  "漫蛙": { en: "Manwa", ja: "漫蛙", ko: "만와" },
+  "R18 搜索": { en: "R18 Search", ja: "R18検索", ko: "R18 검색" },
+  "游戏网": { en: "Game sites", ja: "ゲームサイト", ko: "게임 사이트" },
+  "图搜": { en: "Image search", ja: "画像検索", ko: "이미지 검색" },
+  "AI 绘图": { en: "AI art", ja: "AI画像生成", ko: "AI 드로잉" },
+  "AI 绘图站": { en: "AI art sites", ja: "AI画像サイト", ko: "AI 드로잉 사이트" },
+  "聊天室": { en: "Chatroom", ja: "チャットルーム", ko: "채팅방" },
+  "AI 聊天": { en: "AI chat", ja: "AIチャット", ko: "AI 채팅" },
+  "空域网": { en: "Airspace", ja: "空域ネット", ko: "공역넷" },
+  "AI 大全": { en: "AI directory", ja: "AI大全", ko: "AI 모음" },
+  "硬核网": { en: "Hardcore", ja: "ハードコア", ko: "하드코어" },
+  "工具箱": { en: "Toolbox", ja: "ツールボックス", ko: "도구함" },
+  "卡通游戏": { en: "Cartoon games", ja: "カートゥーンゲーム", ko: "카툰 게임" },
+  "音乐接口": { en: "Music API", ja: "音楽API", ko: "음악 API" },
+  "ROM 仓库": { en: "ROM archive", ja: "ROM倉庫", ko: "ROM 저장소" },
+  "小蓝 AI 视频": { en: "Xiaolan AI video", ja: "シャオランAI動画", ko: "샤오란 AI 비디오" },
+  "百度（新标签页）": { en: "Baidu (new tab)", ja: "Baidu（新しいタブ）", ko: "Baidu(새 탭)" },
+  "必应（新标签页）": { en: "Bing (new tab)", ja: "Bing（新しいタブ）", ko: "Bing(새 탭)" },
+  "谷歌（新标签页）": { en: "Google (new tab)", ja: "Google（新しいタブ）", ko: "Google(새 탭)" },
+  "搜狗（新标签页）": { en: "Sogou (new tab)", ja: "Sogou（新しいタブ）", ko: "Sogou(새 탭)" },
+  "360 搜索（新标签页）": { en: "360 Search (new tab)", ja: "360 Search（新しいタブ）", ko: "360 Search(새 탭)" },
+  "Yandex（新标签页）": { en: "Yandex (new tab)", ja: "Yandex（新しいタブ）", ko: "Yandex(새 탭)" },
+  "DuckDuckGo（新标签页）": { en: "DuckDuckGo (new tab)", ja: "DuckDuckGo（新しいタブ）", ko: "DuckDuckGo(새 탭)" },
+  "Yahoo（新标签页）": { en: "Yahoo (new tab)", ja: "Yahoo（新しいタブ）", ko: "Yahoo(새 탭)" },
+  "夸克（新标签页）": { en: "Quark (new tab)", ja: "Quark（新しいタブ）", ko: "Quark(새 탭)" },
+  "头条搜索（新标签页）": { en: "Toutiao Search (new tab)", ja: "Toutiao Search（新しいタブ）", ko: "Toutiao Search(새 탭)" },
+  "Brave（新标签页）": { en: "Brave (new tab)", ja: "Brave（新しいタブ）", ko: "Brave(새 탭)" },
+  "Startpage（新标签页）": { en: "Startpage (new tab)", ja: "Startpage（新しいタブ）", ko: "Startpage(새 탭)" },
+  "Ecosia（新标签页）": { en: "Ecosia (new tab)", ja: "Ecosia（新しいタブ）", ko: "Ecosia(새 탭)" },
+  "Naver（新标签页）": { en: "Naver (new tab)", ja: "Naver（新しいタブ）", ko: "Naver(새 탭)" },
+  "秘塔 AI（新标签页）": { en: "Mita AI (new tab)", ja: "Mita AI（新しいタブ）", ko: "Mita AI(새 탭)" },
+  "Mojeek（新标签页）": { en: "Mojeek (new tab)", ja: "Mojeek（新しいタブ）", ko: "Mojeek(새 탭)" },
+  "Yep（新标签页）": { en: "Yep (new tab)", ja: "Yep（新しいタブ）", ko: "Yep(새 탭)" },
+  "Qwant（新标签页）": { en: "Qwant (new tab)", ja: "Qwant（新しいタブ）", ko: "Qwant(새 탭)" },
+  "SearXNG（新标签页）": { en: "SearXNG (new tab)", ja: "SearXNG（新しいタブ）", ko: "SearXNG(새 탭)" },
+  "Ask.com（新标签页）": { en: "Ask.com (new tab)", ja: "Ask.com（新しいタブ）", ko: "Ask.com(새 탭)" },
+  "Marginalia（新标签页）": { en: "Marginalia (new tab)", ja: "Marginalia（新しいタブ）", ko: "Marginalia(새 탭)" },
+  "知乎（新标签页）": { en: "Zhihu (new tab)", ja: "Zhihu（新しいタブ）", ko: "Zhihu(새 탭)" },
+  "微博（新标签页）": { en: "Weibo (new tab)", ja: "Weibo（新しいタブ）", ko: "Weibo(새 탭)" },
+  "小红书（新标签页）": { en: "Xiaohongshu (new tab)", ja: "Xiaohongshu（新しいタブ）", ko: "Xiaohongshu(새 탭)" },
+  "微信文章（新标签页）": { en: "WeChat Articles (new tab)", ja: "WeChat Articles（新しいタブ）", ko: "WeChat Articles(새 탭)" },
+  "豆瓣（新标签页）": { en: "Douban (new tab)", ja: "Douban（新しいタブ）", ko: "Douban(새 탭)" },
+  "Reddit（新标签页）": { en: "Reddit (new tab)", ja: "Reddit（新しいタブ）", ko: "Reddit(새 탭)" },
+  "Telegram（新标签页）": { en: "Telegram (new tab)", ja: "Telegram（新しいタブ）", ko: "Telegram(새 탭)" },
+  "X / Twitter（新标签页）": { en: "X / Twitter (new tab)", ja: "X / Twitter（新しいタブ）", ko: "X / Twitter(새 탭)" },
+  "TikTok（新标签页）": { en: "TikTok (new tab)", ja: "TikTok（新しいタブ）", ko: "TikTok(새 탭)" },
+  "Threads（新标签页）": { en: "Threads (new tab)", ja: "Threads（新しいタブ）", ko: "Threads(새 탭)" },
+  "Pinterest（新标签页）": { en: "Pinterest (new tab)", ja: "Pinterest（新しいタブ）", ko: "Pinterest(새 탭)" },
+  "Flickr（新标签页）": { en: "Flickr (new tab)", ja: "Flickr（新しいタブ）", ko: "Flickr(새 탭)" },
+  "DeviantArt（新标签页）": { en: "DeviantArt (new tab)", ja: "DeviantArt（新しいタブ）", ko: "DeviantArt(새 탭)" },
+  "Pixiv（新标签页）": { en: "Pixiv (new tab)", ja: "Pixiv（新しいタブ）", ko: "Pixiv(새 탭)" },
+  "V2EX（新标签页）": { en: "V2EX (new tab)", ja: "V2EX（新しいタブ）", ko: "V2EX(새 탭)" },
+  "哔哩哔哩（新标签页）": { en: "Bilibili (new tab)", ja: "Bilibili（新しいタブ）", ko: "Bilibili(새 탭)" },
+  "抖音（新标签页）": { en: "Douyin (new tab)", ja: "Douyin（新しいタブ）", ko: "Douyin(새 탭)" },
+  "YouTube（新标签页）": { en: "YouTube (new tab)", ja: "YouTube（新しいタブ）", ko: "YouTube(새 탭)" },
+  "网易云音乐（新标签页）": { en: "NetEase Cloud Music (new tab)", ja: "NetEase Cloud Music（新しいタブ）", ko: "NetEase Cloud Music(새 탭)" },
+  "QQ 音乐（新标签页）": { en: "QQ Music (new tab)", ja: "QQ Music（新しいタブ）", ko: "QQ Music(새 탭)" },
+  "酷狗音乐（新标签页）": { en: "Kugou Music (new tab)", ja: "Kugou Music（新しいタブ）", ko: "Kugou Music(새 탭)" },
+  "喜马拉雅（新标签页）": { en: "Ximalaya (new tab)", ja: "Ximalaya（新しいタブ）", ko: "Ximalaya(새 탭)" },
+  "SoundCloud（新标签页）": { en: "SoundCloud (new tab)", ja: "SoundCloud（新しいタブ）", ko: "SoundCloud(새 탭)" },
+  "Mixcloud（新标签页）": { en: "Mixcloud (new tab)", ja: "Mixcloud（新しいタブ）", ko: "Mixcloud(새 탭)" },
+  "AcFun（新标签页）": { en: "AcFun (new tab)", ja: "AcFun（新しいタブ）", ko: "AcFun(새 탭)" },
+  "芒果 TV（新标签页）": { en: "Mango TV (new tab)", ja: "Mango TV（新しいタブ）", ko: "Mango TV(새 탭)" },
+  "GitHub（新标签页）": { en: "GitHub (new tab)", ja: "GitHub（新しいタブ）", ko: "GitHub(새 탭)" },
+  "维基百科（新标签页）": { en: "Wikipedia (new tab)", ja: "Wikipedia（新しいタブ）", ko: "Wikipedia(새 탭)" },
+  "Gitee（新标签页）": { en: "Gitee (new tab)", ja: "Gitee（新しいタブ）", ko: "Gitee(새 탭)" },
+  "GitLab（新标签页）": { en: "GitLab (new tab)", ja: "GitLab（新しいタブ）", ko: "GitLab(새 탭)" },
+  "Stack Overflow（新标签页）": { en: "Stack Overflow (new tab)", ja: "Stack Overflow（新しいタブ）", ko: "Stack Overflow(새 탭)" },
+  "MDN 文档（新标签页）": { en: "MDN Docs (new tab)", ja: "MDN Docs（新しいタブ）", ko: "MDN Docs(새 탭)" },
+  "cppreference（新标签页）": { en: "cppreference (new tab)", ja: "cppreference（新しいタブ）", ko: "cppreference(새 탭)" },
+  "掘金（新标签页）": { en: "Juejin (new tab)", ja: "Juejin（新しいタブ）", ko: "Juejin(새 탭)" },
+  "少数派（新标签页）": { en: "SSPAI (new tab)", ja: "SSPAI（新しいタブ）", ko: "SSPAI(새 탭)" },
+  "菜鸟教程（新标签页）": { en: "Runoob (new tab)", ja: "Runoob（新しいタブ）", ko: "Runoob(새 탭)" },
+  "arXiv 论文（新标签页）": { en: "arXiv Papers (new tab)", ja: "arXiv Papers（新しいタブ）", ko: "arXiv Papers(새 탭)" },
+  "Hugging Face（新标签页）": { en: "Hugging Face (new tab)", ja: "Hugging Face（新しいタブ）", ko: "Hugging Face(새 탭)" },
+  "Papers with Code（新标签页）": { en: "Papers with Code (new tab)", ja: "Papers with Code（新しいタブ）", ko: "Papers with Code(새 탭)" },
+  "已读取": { en: "Loaded", ja: "読み込み", ko: "불러옴" },
 };
 </script>
 <script data-adult-pair="manifest" data-inlined-from="data/manifest-adult.js">/* ==========================================================================
@@ -13574,7 +13848,7 @@ SL_DATA.category("update", [
     if (!state.cats.length) { homeWrap.hidden = true; return; }
     homeWrap.hidden = false;
     state.cats.forEach((cat) => {
-      const count = SL.h("span.badge.sec__count", null, `${cat.items.length} 项`);
+      const count = SL.h("span.badge.sec__count", null, `${cat.items.length} ${SL.i18n ? SL.i18n.t("项", "项") : "项"}`);
       const head = SL.h("header.sec__head", null,
         SL.h("span.sec__icon", { "aria-hidden": "true" }, SL.iconNode(cat.icon, { fallback: "grid", letter: Array.from(cat.name)[0] })),
         SL.h("h2.sec__title", null, cat.name),
@@ -13747,6 +14021,8 @@ SL_DATA.category("update", [
 
   function item({ label, icon, data, href, count }) {
     const tag = href ? "a.side__item" : "button.side__item";
+    const tr = SL.i18n ? SL.i18n.t(String(label), String(label)) : String(label);
+    label = tr;
     return SL.h(tag, { href: href || null, type: href ? null : "button", dataset: data, title: label },
       SL.iconNode(icon, { fallback: "spark", letter: Array.from(label)[0], imgClass: "side__icon-img" }),
       SL.h("span.side__label", null, label),
@@ -13986,6 +14262,7 @@ SL_DATA.category("update", [
       if (el) el.textContent = String(SL.favs.raw().length || "");
     });
     SL.mq.narrow.addEventListener("change", () => { close(); root.classList.remove("side-open"); syncButton(); });
+    SL.on("i18n:change", SL.debounce(() => render(), 80));
     syncButton();
   }
 
@@ -14328,17 +14605,47 @@ SL_DATA.category("update", [
     return hit ? hit.text : "你好，欢迎回来";
   }
   function greet() {
-    const text = SL.h("span.greet__text", null, greeting());
+    const now = new Date();
+    const hourKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}-${now.getHours()}`;
+    const text = SL.h("span.greet__text");
     const time = SL.h("time.greet__time");
-    const tick = () => { const d = new Date(); time.textContent = `${SL.pad2(d.getHours())}:${SL.pad2(d.getMinutes())}`; text.textContent = greeting(); };
-    tick();
-    setInterval(tick, 20000);
-    return SL.h("div.greet", null, SL.h("div.greet__pill", null, SL.h("span.greet__deco", { "aria-hidden": "true" }, "✦ ✧"), text, time));
+    const track = SL.h("span.greet__track", { "aria-live": "polite" }, text);
+    const banner = SL.h("div.greet__banner", null, SL.h("span.greet__deco", { "aria-hidden": "true" }, "✦ ✧"), track, time);
+    const box = SL.h("div.greet", null, banner);
+    /* 整点提示每小时只出现一次：横幅横向滚完自动收起，不与正文抢位置 */
+    if (SL.store.get("greet:hour", null) === hourKey) {
+      box.classList.add("is-hidden");
+      return box;
+    }
+    const paint = () => {
+      const d = new Date();
+      const raw = greeting();
+      text.textContent = SL.i18n ? SL.i18n.t(raw, raw) : raw;
+      time.textContent = `${SL.pad2(d.getHours())}:${SL.pad2(d.getMinutes())}`;
+      text.style.setProperty("--greet-dur", `${Math.min(14, Math.max(6, raw.length * .42))}s`);
+    };
+    paint();
+    if (SL.reducedMotion && SL.reducedMotion()) {
+      text.style.animation = "none";
+      setTimeout(() => { box.classList.add("is-leaving"); setTimeout(() => box.remove(), 500); SL.store.set("greet:hour", hourKey); }, 6000);
+      return box;
+    }
+    const finish = () => {
+      if (box.dataset.done) return;
+      box.dataset.done = "1";
+      SL.store.set("greet:hour", hourKey);
+      box.classList.add("is-leaving");
+      setTimeout(() => box.remove(), 600);
+    };
+    text.addEventListener("animationend", finish, { once: true });
+    setTimeout(finish, 15500);
+    return box;
   }
 
   /* ───────── 主视觉 ───────── */
   function titleLine(line) {
-    return SL.h("span", null, String(line).split(/(\*[^*]+\*)/g).filter(Boolean).map((part) => (/^\*[^*]+\*$/.test(part) ? SL.h("em", null, part.slice(1, -1)) : part)));
+    const raw = SL.i18n ? SL.i18n.t(String(line), String(line)) : String(line);
+    return SL.h("span", null, raw.split(/(\*[^*]+\*)/g).filter(Boolean).map((part) => (/^\*[^*]+\*$/.test(part) ? SL.h("em", null, part.slice(1, -1)) : part)));
   }
   function countTo(el, value) {
     const from = Number(el.dataset.value || 0);
@@ -14367,8 +14674,9 @@ SL_DATA.category("update", [
     const p = SL.data.progress();
     countTo(statEls.items.value, p.items);
     statEls.items.box.classList.toggle("is-loading", !p.done);
-    statEls.items.name.textContent = p.done ? "收录条目" : `已读取条目`;
-    statEls.items.box.title = p.done ? "" : `已读取 ${p.loaded}/${p.total} 个分类`;
+    const tr = (x) => (SL.i18n ? SL.i18n.t(x, x) : x);
+    statEls.items.name.textContent = p.done ? tr("收录条目") : tr("已读取条目");
+    statEls.items.box.title = p.done ? "" : `${tr("已读取")} ${p.loaded}/${p.total} ${tr("个分类")}`;
   }
   const nf = new Intl.NumberFormat("zh-CN");
   /** 主视觉文案里的数字取真实数据：分类数 + 已收录条目数（随读取进度动态变化） */
@@ -14376,7 +14684,8 @@ SL_DATA.category("update", [
     const p = SL.data.progress();
     const cats = SL.data.categories.length;
     const sites = p.items || 0;
-    return String(text || "")
+    const raw = SL.i18n ? SL.i18n.t(String(text || ""), String(text || "")) : String(text || "");
+    return raw
       .replace(/\{cats\}/g, String(cats))
       .replace(/\{sites\}/g, sites ? nf.format(sites) : "数千");
   }
@@ -14471,7 +14780,8 @@ SL_DATA.category("update", [
   /* ───────── 快捷入口：一个「快捷直达」+ 一个「功能」两行队列 ───────── */
   const DOCK_ROW = 4;          // 每行几个
   function quick() {
-    const chip = (l) => SL.h("button.chip.quick__item", { type: "button", onclick: () => SL.actions.run(l.action) }, SL.iconNode(l.icon, { fallback: "link" }), SL.h("span", null, l.name));
+    const tr = (x) => (SL.i18n ? SL.i18n.t(String(x), String(x)) : String(x));
+    const chip = (l) => SL.h("button.chip.quick__item", { type: "button", onclick: () => SL.actions.run(l.action) }, SL.iconNode(l.icon, { fallback: "link" }), SL.h("span", null, tr(l.name)));
     const groups = Array.isArray(SL.data.site.quickGroups) ? SL.data.site.quickGroups : [];
     const pick = (id) => {
       const g = groups.find((x) => x && x.id === id);
@@ -14628,7 +14938,7 @@ SL_DATA.category("update", [
         f.activity
           ? SL.h("aside.about__activity", { "aria-label": "本机活跃" },
               SL.h("h3", null, SL.h("i.pulse", { "aria-hidden": "true" }), "本机活跃"),
-              SL.h("dl", null, dl("本次停留", stay), dl("今日打开", SL.h("dd", null, `${visits} 次`)), dl("我的收藏", favCount), dl("已读取分类", loaded)))
+              SL.h("dl", null, dl("本次停留", stay), dl("今日打开", SL.h("dd", null, `${visits} ${SL.i18n ? SL.i18n.t("次", "次") : "次"}`)), dl("我的收藏", favCount), dl("已读取分类", loaded)))
           : null),
       SL.h("div.about__bottom", null,
         SL.h("span", null, `© ${SL.data.site.copyright || new Date().getFullYear()} ${SL.data.site.name}`),
@@ -14653,6 +14963,7 @@ SL_DATA.category("update", [
       render();
       SL.on("data:progress", SL.debounce(updateStats, 120));
       SL.on("data:category", () => { if (inline && inline.isOpen() && inline.type() === "site") inline.refresh(); });
+      SL.on("i18n:change", SL.debounce(() => render(), 60));
     },
   };
 })();
@@ -14664,6 +14975,7 @@ SL_DATA.category("update", [
 (function () {
   "use strict";
   const SL = window.SL;
+  const tr = (x) => (SL.i18n ? SL.i18n.t(String(x), String(x)) : String(x));
   const map = new Map(); // id → section 状态
   let observer = null;
   let wrap = null;
@@ -14699,14 +15011,14 @@ SL_DATA.category("update", [
     const titleId = `h-${cat.id}`;
     const count = SL.h("span.badge.sec__count", null, "待读取");
     const subs = cat.children.length
-      ? SL.h("div.sec__subs.scroll-x", { role: "radiogroup", "aria-label": `${cat.name} 子分类` },
+      ? SL.h("div.sec__subs.scroll-x", { role: "radiogroup", "aria-label": `${SL.i18n ? SL.i18n.t(cat.name, cat.name) : cat.name} ${SL.i18n ? SL.i18n.t("子分类", "子分类") : "子分类"}` },
           [{ id: "", name: "全部" }, ...cat.children].map((c) => SL.h("button.chip.chip--sm", { type: "button", role: "radio", "aria-checked": c.id === "", dataset: { sub: c.id } }, c.name)))
       : null;
     const head = SL.h("header.sec__head", null,
       SL.h("span.sec__icon", { "aria-hidden": "true" }, SL.iconNode(cat.icon, { fallback: "spark", letter: Array.from(cat.name)[0] })),
-      SL.h("h2.sec__title", { id: titleId }, cat.name),
+      SL.h("h2.sec__title", { id: titleId }, SL.i18n ? SL.i18n.t(cat.name, cat.name) : cat.name),
       count,
-      SL.h("p.sec__desc", null, cat.desc),
+      SL.h("p.sec__desc", null, SL.i18n ? SL.i18n.t(cat.desc || "", cat.desc || "") : cat.desc),
       subs);
     const notice = SL.h("p.sec__notice", { hidden: true });
     const grid = SL.h("div.grid");
@@ -14729,7 +15041,7 @@ SL_DATA.category("update", [
 
   function badge(s, record) {
     if (!record) { s.count.textContent = "待读取"; s.count.className = "badge sec__count"; return; }
-    const text = record.status === "loading" ? "读取中" : record.status === "error" ? "读取失败" : `${record.items.length} 项`;
+    const text = record.status === "loading" ? tr("读取中") : record.status === "error" ? tr("读取失败") : `${record.items.length} ${tr("项")}`;
     s.count.textContent = text;
     s.count.className = `badge sec__count${record.status === "error" ? " badge--err" : record.status === "ok" ? " badge--accent" : ""}`;
   }
@@ -14738,8 +15050,8 @@ SL_DATA.category("update", [
     const rest = list.length - Math.min(s.shown, list.length);
     const buttons = [];
     if (rest > 0) {
-      if (rest > s.cat.pageSize) buttons.push(SL.h("button.btn", { type: "button", onclick: () => more(s, s.shown + s.cat.pageSize) }, "加载更多", SL.h("span.badge", null, `剩 ${rest}`)));
-      buttons.push(SL.h("button.btn", { type: "button", onclick: () => more(s, Infinity) }, `展开全部 ${list.length} 项`));
+      if (rest > s.cat.pageSize) buttons.push(SL.h("button.btn", { type: "button", onclick: () => more(s, s.shown + s.cat.pageSize) }, tr("加载更多"), SL.h("span.badge", null, `${tr("剩")} ${rest}`)));
+      buttons.push(SL.h("button.btn", { type: "button", onclick: () => more(s, Infinity) }, `${tr("展开全部")} ${list.length} ${tr("项")}`));
     } else if (list.length > s.cat.pageSize) {
       buttons.push(SL.h("button.btn.btn--ghost", { type: "button", onclick: () => collapse(s) }, SL.icon("chevron-up", "ico--sm"), "收起"));
     }
@@ -14915,6 +15227,7 @@ SL_DATA.category("update", [
   SL.sections = {
     init() {
       render();
+      SL.on("i18n:change", SL.debounce(() => render(), 80));
       SL.on("data:category", (record) => {
         const s = map.get(record.id);
         if (!s) return;
@@ -18761,7 +19074,7 @@ SL_DATA.category("update", [
       SL.replace(fold, SL.icon(closed ? "updown" : "chevron-down", "ico--sm"));
     };
     fold.addEventListener("click", () => { const closed = !nav.classList.contains("is-folded"); setFold(closed); SL.store.set("fnav:folded", closed); });
-    setFold(!!SL.store.get("fnav:folded", SL.isNarrow()));
+    setFold(!!SL.store.get("fnav:folded", false));
 
     /* ── 快捷光球 ── */
     const orb = SL.h("button.orb", { type: "button", "aria-haspopup": "menu", "aria-label": "快捷菜单" }, SL.h("span.orb__glow", { "aria-hidden": "true" }), SL.icon("spark"));
@@ -19510,7 +19823,7 @@ SL_DATA.category("update", [
   };
   const FALLBACK = "en";
 
-  let current = FALLBACK;
+  let current = "zh";
   let auto = true;
   const srcText = new WeakMap();     // 文本节点 → 原文
   const srcAttr = new WeakMap();     // 元素 → { attr: 原文 }
@@ -19625,6 +19938,18 @@ SL_DATA.category("update", [
     document.documentElement.setAttribute("data-lang", lang);
     applyDOM(document.body);
     emit("i18n:change", lang);
+    /* 重绘是异步的（首页 / 侧栏 / 分类区块会重建），所以再补一遍翻译与自检 */
+    setTimeout(() => {
+      applyDOM(document.body);
+      setTimeout(() => applyDOM(document.body), 700);
+      setTimeout(() => {
+        const left = audit();
+        SL.i18n && (SL.i18n.lastAudit = left);
+        if (lang !== "zh" && left.length && toast) {
+          toast(`语言已切换，检测到 ${left.length} 处界面文案未翻译`, { type: "warn", duration: 2400 });
+        }
+      }, 1100);
+    }, 320);
     return current;
   }
 
@@ -19680,12 +20005,12 @@ SL_DATA.category("update", [
         on ? h("span", { text: "✓" }) : null);
       return btn;
     }));
-    const note = h("p.i18n-note", null, "默认自动：按你所在地区选择语言；手动切换后本机长期保留，清掉浏览器数据才会恢复自动。");
+    const note = h("p.i18n-note", null, "默认中文。需要 English / 日本語 / 한국어 请手动切换；选择会保存在本机，清掉浏览器数据后恢复中文。");
     if (SL && SL.ui && SL.ui.panel) {
       const panel = SL.ui.panel({
         id: "i18n", group: "i18n", variant: "drawer", size: "sm", title: "Language · 语言", icon: "globe", className: "panel--i18n",
         body: [note, body],
-        footer: [h("button.btn", { type: "button", onclick: () => panel.close() }, "关闭")],
+        footer: [h("button.btn", { type: "button", onclick: () => { panel.close(); setTimeout(() => openAudit(), 80); } }, "完整性自检"), h("button.btn", { type: "button", onclick: () => panel.close() }, "关闭")],
       });
       return panel;
     }
@@ -19694,23 +20019,77 @@ SL_DATA.category("update", [
 
   /* ───────── 启动 ───────── */
   function init() {
-    const saved = stored();
-    if (saved) {
-      current = saved;
-    } else {
-      /* 先用浏览器语言立刻上色，再在后台按所在地 IP 校正 */
-      current = fromNavigator() || FALLBACK;
-      fromIP().then((byIP) => {
-        if (byIP && byIP !== current && !stored()) set(byIP, { persist: false });
-      });
-    }
+    /* 默认中文：不再按浏览器语言或所在地 IP 猜测。需要其他语言请到设置里手动切换。 */
+    current = stored() || "zh";
     document.documentElement.setAttribute("lang", current === "zh" ? "zh-CN" : current);
     document.documentElement.setAttribute("data-lang", current);
     applyDOM(document.body);
   }
 
+  /* ───────── 语言完整性自检 ─────────
+     切换语言后扫描全页文本与常用属性，列出仍是中文的界面文案（资源条目标题/简介属于原文专名，跳过）。
+     这样每次切换都能确认“该翻的都翻了”，不靠肉眼抽查。 */
+  function audit(scope) {
+    const target = scope || document.body;
+    if (!target) return [];
+    /* 日语本身含汉字，只把“简体中文专用字”视作残留，避免误报 */
+    const zhOnly = /[这们说时个为开关图资网软选设影视级发应们吗呢吧着过还进远运连线点热们]/;
+    const cjk = /[\u3400-\u9fff]/;
+    const looksUntranslated = (t) => (current === "ja" ? zhOnly.test(t) : cjk.test(t));
+    const hits = new Set();
+    const skip = (el) => {
+      if (!el) return true;
+      if (/^(SCRIPT|STYLE|NOSCRIPT|CODE|PRE)$/.test(el.tagName)) return true;
+      if (el.closest("[data-i18n-raw],[data-i18n-ignore]")) return true;
+      if (el.closest(".card,.shelf__item,.result__title,.result__desc,.toast")) return true;
+      return false;
+    };
+    const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const p = node.parentElement;
+        if (skip(p)) return NodeFilter.FILTER_REJECT;
+        const t = node.textContent.trim();
+        if (!t || !looksUntranslated(t)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    while (walker.nextNode()) {
+      const t = walker.currentNode.textContent.trim();
+      if (/^Language\s*·/.test(t)) continue;
+      hits.add(t);
+    }
+    ["title", "aria-label", "placeholder", "alt"].forEach((attr) => {
+      target.querySelectorAll(`[${attr}]`).forEach((el) => {
+        if (skip(el)) return;
+        const v = el.getAttribute(attr).trim();
+        if (v && /^Language\s*·/.test(v)) return;
+        if (v && looksUntranslated(v)) hits.add(v);
+      });
+    });
+    return [...hits];
+  }
+
+  function openAudit() {
+    const lang = current;
+    const missing = audit();
+    const body = h("div.i18n-audit", null,
+      h("p.i18n-note", null, missing.length
+        ? `当前语言：${(info(lang) || {}).label || lang} · 检测到 ${missing.length} 处界面文案尚未翻译。`
+        : `当前语言：${(info(lang) || {}).label || lang} · 界面文案已全部切换，没有残留。`),
+      missing.length ? h("ul.i18n-audit__list", null, missing.slice(0, 200).map((x) => h("li", null, x))) : null);
+    if (SL && SL.ui && SL.ui.panel) {
+      const panel = SL.ui.panel({
+        id: "i18n-audit", group: "i18n", variant: "drawer", size: "sm", title: "语言完整性自检", icon: "globe", className: "panel--i18n",
+        body: [body],
+        footer: [h("button.btn", { type: "button", onclick: () => panel.close() }, "关闭")],
+      });
+      return panel;
+    }
+    return openPanel("语言完整性自检", [body]);
+  }
+
   SL.i18n = {
-    langs, info, isLang, t, set, init, open, applyDOM,
+    langs, info, isLang, t, set, init, open, applyDOM, audit, openAudit,
     get current() { return current; },
     get auto() { return auto; },
     get isAuto() { return !stored(); },
