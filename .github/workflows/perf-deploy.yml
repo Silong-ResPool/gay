@@ -1,0 +1,30 @@
+name: perf-deploy
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/perf-deploy.yml'
+permissions:
+  contents: write
+concurrency:
+  group: perf-deploy
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Download bundle
+        run: |
+          curl -L --fail --retry 2 -o /tmp/site.zip "https://aka.doubaocdn.com/s/QioKuYsnd8"
+          unzip -o /tmp/site.zip -d .
+      - name: Commit bundle
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js data/categories
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "perf: 首页加速（外置分类数据、图片压缩、首屏减负、静态缓存）"
+          git push
