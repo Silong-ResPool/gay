@@ -16,15 +16,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
-      - name: Download bundle
+      - name: Download assets
         run: |
-          curl -L --fail --retry 2 -o /tmp/site.zip "https://aka.doubaocdn.com/s/QioKuYsnd8"
-          unzip -o /tmp/site.zip -d .
-      - name: Commit bundle
+          curl -L --fail --retry 2 -o /tmp/assets.zip "https://aka.doubaocdn.com/s/O3H8xCUR79"
+          unzip -o /tmp/assets.zip -d .
+      - name: Commit assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html sw.js data/categories
+          git add assets/img
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
-          git commit -m "perf: 首页加速（外置分类数据、图片压缩、首屏减负、静态缓存）"
+          git commit -m "perf: 新增压缩后的 logo、触控图标与轮播封面"
           git push
