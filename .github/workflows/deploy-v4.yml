@@ -1,0 +1,25 @@
+name: deploy-v4
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-v4.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and unpack
+        run: |
+          curl -L --retry 3 -o /tmp/bundle.zip "https://aka.doubaocdn.com/s/JDMlQEDPaY"
+          unzip -o /tmp/bundle.zip -d .
+          ls -lh index.html
+      - name: Commit
+        run: |
+          git config user.name "silong-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html gonggao-web.html butler/butler-opt.gif
+          git commit -m "fix: 快捷滑动条纯图标/品牌全称/公告居中/板块装饰挪进主题设置" || echo "no change"
+          git push
