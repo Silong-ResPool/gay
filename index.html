@@ -1696,7 +1696,7 @@ SL.v3=SL.v3||{}; SL.v3.tts={open:openTTS,speak:speak};
 .side__notice-link{display:flex;align-items:center;gap:.5rem;width:100%;min-height:36px;padding:0 8px;border:0;border-radius:var(--r-s);background:transparent;color:var(--text-2);font-size:.82rem;text-align:left}
 .side__notice-link:hover{background:var(--surface-3);color:var(--text-1)}
 .btn--primary,.hsearch__go,.seg button[aria-checked="true"]{color:var(--on-grad,#fff)!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
-html[data-theme="ink"] .btn--primary,html[data-theme="sakura"] .btn--primary,html[data-theme="pine"] .btn--primary{color:#fff!important}
+html[data-theme="ink"] .btn--primary,html[data-theme="sakura"] .btn--primary,html[data-theme="pine"] .btn--primary{color:var(--text-1)!important;text-shadow:none}
 
 </style>
 <script data-inlined-from="assets/js/v6-fix.js">
@@ -1755,8 +1755,8 @@ setTimeout(function(){
   wrap.appendChild(radio);
   if(theme) wrap.appendChild(theme);
   var arrow=h("button.v8-arrow",{type:"button","aria-label":"展开快捷栏",onclick:function(e){e.stopPropagation();end.classList.toggle("is-open");}},"‹");
-  end.insertBefore(wrap,setBtn);
   end.insertBefore(arrow,setBtn);
+  end.insertBefore(wrap,setBtn);
   document.addEventListener("click",function(e){ if(!end.contains(e.target)) end.classList.remove("is-open"); });
 },3000);
 })();
