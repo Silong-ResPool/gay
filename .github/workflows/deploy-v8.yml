@@ -1,0 +1,25 @@
+name: deploy-v8
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-v8.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          curl -fL --retry 5 -o /tmp/b.zip "https://aka.doubaocdn.com/s/wBMggbvR2k"
+          unzip -o /tmp/b.zip -d .
+          sha256sum index.html
+      - run: |
+          set -e
+          git config user.name silong-bot
+          git config user.email bot@users.noreply.github.com
+          git add -A
+          git commit -m "feat: 顶栏可展开快捷栏" || true
+          git push origin HEAD:main
