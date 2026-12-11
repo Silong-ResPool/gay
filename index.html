@@ -1731,5 +1731,36 @@ window.addEventListener("load",function(){setTimeout(function(){cleanNav();notic
 })();
 
 </script>
+<style data-inlined-from="assets/css/v8-fix.css">
+
+/* v8 可展开快捷栏 */
+.nav__end{position:relative;gap:2px!important}
+.nav__end .v8-wrap{display:flex;align-items:center;gap:2px;overflow:hidden;max-width:0;opacity:0;transition:max-width .28s ease,opacity .2s}
+.nav__end.is-open .v8-wrap{max-width:340px;opacity:1}
+.nav__end.is-open #lampBtn,.nav__end.is-open #themeBtn{display:grid!important}
+.v8-arrow{display:grid;place-items:center;width:26px;height:36px;border:0;background:transparent;color:var(--text-3)}
+
+</style>
+<script data-inlined-from="assets/js/v8-fix.js">
+
+(function(){
+"use strict";var SL=window.SL;if(!SL)return;var h=SL.h;
+setTimeout(function(){
+  var end=document.querySelector(".nav__end"),setBtn=document.getElementById("settingsBtn");
+  if(!end||!setBtn||end.dataset.v8)return; end.dataset.v8="1";
+  var wrap=h("div.v8-wrap");
+  var lamp=document.getElementById("lampBtn"),theme=document.getElementById("themeBtn");
+  if(lamp) wrap.appendChild(lamp);
+  var radio=h("button.iconbtn",{type:"button","aria-label":"星河电台",onclick:function(){SL.bgm&&SL.bgm.open&&SL.bgm.open();}},SL.icon?SL.icon("music"):null);
+  wrap.appendChild(radio);
+  if(theme) wrap.appendChild(theme);
+  var arrow=h("button.v8-arrow",{type:"button","aria-label":"展开快捷栏",onclick:function(e){e.stopPropagation();end.classList.toggle("is-open");}},"‹");
+  end.insertBefore(wrap,setBtn);
+  end.insertBefore(arrow,setBtn);
+  document.addEventListener("click",function(e){ if(!end.contains(e.target)) end.classList.remove("is-open"); });
+},3000);
+})();
+
+</script>
 </body>
 </html>
