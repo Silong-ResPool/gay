@@ -1,0 +1,22 @@
+name: deploy-v10
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-v10.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          curl -fL --retry 3 -o /tmp/b.zip "https://aka.doubaocdn.com/s/kdV1Y4QYVt"
+          unzip -o /tmp/b.zip -d .
+          git config user.name silong-bot
+          git config user.email bot@users.noreply.github.com
+          git add -A
+          git commit -m "fix: 箭头前置与主题字色" || true
+          git push origin HEAD:main
