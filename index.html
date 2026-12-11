@@ -1584,8 +1584,8 @@ window.addEventListener("load",function(){setTimeout(boot,3000);});
 }
 .fstack.is-away{opacity:0!important;transform:translateX(16px)!important;pointer-events:none!important}
 .fstack>*{flex:0 0 auto!important;pointer-events:auto}
-.fstack .orbbox{display:block!important;width:42px;height:42px;position:relative}
-.fstack .orb{width:42px!important;height:42px!important;border-radius:50%!important;background:transparent!important;color:var(--text-2)!important;box-shadow:none!important;border:0!important}
+.fstack .orbbox{display:block!important;width:36px;height:36px;position:relative}
+.fstack .orb{width:36px!important;height:36px!important;border-radius:50%!important;background:transparent!important;color:var(--text-2)!important;box-shadow:none!important;border:0!important}
 .fstack .orb__glow{display:none!important}
 .fstack .orb .ico,.fstack .orb svg{width:22px;height:22px;color:var(--text-2)}
 .fstack .fnav{
@@ -1595,9 +1595,9 @@ window.addEventListener("load",function(){setTimeout(boot,3000);});
   box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1!important;gap:2px!important
 }
 .fstack .fnav__list{flex-direction:column!important;gap:2px!important}
-.fstack .fnav__btn{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
+.fstack .fnav__btn{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
 .fstack .fnav__btn .ico,.fstack .fnav__btn svg{width:19px;height:19px}
-.fstack .fstack__butler{width:42px!important;height:42px!important;border-radius:50%!important;background:transparent!important;color:var(--text-2)!important;box-shadow:none!important;border:0!important}
+.fstack .fstack__butler{width:36px!important;height:36px!important;border-radius:50%!important;background:transparent!important;color:var(--text-2)!important;box-shadow:none!important;border:0!important}
 .fstack .fstack__butler .ico,.fstack .fstack__butler svg{width:22px;height:22px}
 
 /* 绯樱：去掉橙色渐变，只留粉系 */
@@ -1605,5 +1605,87 @@ html[data-theme="sakura"]{--accent-2:#f783ac!important;--accent-3:#fbcfe8!import
 .btn--primary .btn__label,.hsearch__go{color:var(--on-grad, #fff)}
 
 </style>
+<script data-inlined-from="assets/js/v5-tts.js">
+(function(){
+"use strict";
+var SL=window.SL; if(!SL) return;
+var h=SL.h;
+var DEFAULT={on:true,mode:"local",url:"",key:"",voice:""};
+function cfg(){return Object.assign({},DEFAULT,SL.store.get("v3:tts",{})||{});}
+function save(p){SL.store.set("v3:tts",Object.assign({},cfg(),p));}
+function localSpeak(text){
+  if(!window.speechSynthesis||!text) return;
+  var u=new SpeechSynthesisUtterance(String(text).replace(/\s+/g," ").slice(0,180));
+  u.lang="zh-CN"; u.rate=1.02; u.pitch=1.0;
+  var v=cfg().voice; if(v){var hit=speechSynthesis.getVoices().find(function(x){return x.name===v;}); if(hit) u.voice=hit;}
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function speak(text){
+  var c=cfg(); if(!c.on||!text) return;
+  if(c.mode==="cloud"&&c.url){
+    fetch(c.url,{method:"POST",headers:Object.assign({"Content-Type":"application/json"},c.key?{"Authorization":"Bearer "+c.key}:{}),body:JSON.stringify({text:String(text).slice(0,300)})})
+      .then(function(r){if(!r.ok) throw 0;return r.blob();})
+      .then(function(b){var a=new Audio(URL.createObjectURL(b));a.play().catch(function(){localSpeak(text);});})
+      .catch(function(){localSpeak(text);});
+  }else localSpeak(text);
+}
+function pickBot(el){
+  var t=(el.textContent||"").trim();
+  if(!t||t.length<2) return "";
+  if(!/bot|assistant|butler/.test(el.className||"")) return "";
+  return t;
+}
+function hook(){
+  var log=document.querySelector(".dock__log");
+  if(!log){setTimeout(hook,900);return;}
+  var seen=new WeakSet();
+  var mo=new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      Array.prototype.forEach.call(m.addedNodes||[],function(n){
+        if(!(n instanceof Element)||seen.has(n)) return; seen.add(n);
+        var t=pickBot(n)||pickBot(n.querySelector&&n.querySelector(".msg,.bubble")||n);
+        if(t) speak(t);
+      });
+    });
+  });
+  mo.observe(log,{childList:true,subtree:true});
+}
+function openTTS(){
+  var c=cfg();
+  var on=h("input",{type:"checkbox",checked:c.on});
+  var mode=h("select.input",null,h("option",{value:"local"},"浏览器本地朗读（默认）"),h("option",{value:"cloud"},"在线接口（云哲 YunJhe / 自填）"));
+  mode.value=c.mode;
+  var url=h("input.input",{type:"url",placeholder:"https://…/tts",value:c.url});
+  var key=h("input.input",{type:"password",placeholder:"密钥（可留空）",value:c.key});
+  var voice=h("input.input",{type:"text",placeholder:"本地音色名，如 Microsoft Huihui",value:c.voice});
+  var box=h("div",null,
+    h("p.v3-desc",null,"开启后，管家每次回话会自动朗读。默认走浏览器本地语音，免费且离线；填了在线接口地址就优先用在线音色，失败自动退回本地。"),
+    h("label.v3-check",null,on,h("span",null,"开启朗读")),
+    h("label.v3-field",null,"朗读源",mode),
+    h("label.v3-field",null,"在线接口地址",url),
+    h("label.v3-field",null,"接口密钥",key),
+    h("label.v3-field",null,"本地音色名（可留空）",voice),
+    h("button.btn",{type:"button",onclick:function(){localSpeak("你好，我是资源管家，这是本地朗读效果");}},"试听本地音色")
+  );
+  var p=SL.ui.panel({id:"v3tts",size:"sm",title:"语音朗读",icon:"mic",body:[box],footer:[
+    h("button.btn.btn--primary",{type:"button",onclick:function(){save({on:on.checked,mode:mode.value,url:url.value.trim(),key:key.value.trim(),voice:voice.value.trim()});SL.toast("朗读设置已保存",{type:"success"});p.close();}},"保存")]});
+}
+function hookSettings(){
+  var mo=new MutationObserver(function(){
+    var panel=document.querySelector(".panel--settings"); if(!panel||panel.dataset.v5tts) return;
+    panel.dataset.v5tts="1";
+    var body=panel.querySelector(".panel__body"); if(!body) return;
+    var btn=h("button.btn.btn--block",{type:"button",onclick:openTTS},"语音朗读：本地 / 云哲 YunJhe");
+    btn.style.marginTop="8px";
+    body.insertBefore(btn,body.firstChild);
+  });
+  mo.observe(document.body,{childList:true,subtree:true});
+}
+setTimeout(function(){hook();hookSettings();},2600);
+window.addEventListener("load",function(){setTimeout(function(){hook();hookSettings();},2600);});
+SL.v3=SL.v3||{}; SL.v3.tts={open:openTTS,speak:speak};
+})();
+
+</script>
 </body>
 </html>
