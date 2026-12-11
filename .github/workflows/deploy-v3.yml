@@ -1,0 +1,25 @@
+name: deploy-v2-full
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-v3.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and unpack
+        run: |
+          curl -L --retry 3 -o /tmp/bundle.zip "https://aka.doubaocdn.com/s/G6UeAfVHU9"
+          unzip -o /tmp/bundle.zip -d .
+          ls -lh index.html gonggao-web.html butler/butler-opt.gif
+      - name: Commit
+        run: |
+          git config user.name "silong-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html gonggao-web.html butler/butler-opt.gif
+          git commit -m "feat: v2 全量改造上线（家庭模式/应急恢复/局域网/桌宠/装饰）" || echo "no change"
+          git push
