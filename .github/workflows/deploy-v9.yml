@@ -1,0 +1,25 @@
+name: deploy-v9
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-v9.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          curl -fL --retry 5 -o /tmp/b.zip "https://aka.doubaocdn.com/s/kdV1Y4QYVt"
+          unzip -o /tmp/b.zip -d .
+          sha256sum index.html
+      - run: |
+          set -e
+          git config user.name silong-bot
+          git config user.email bot@users.noreply.github.com
+          git add -A
+          git commit -m "fix: 展开箭头前置、浅色主题字色跟随主题" || true
+          git push origin HEAD:main
