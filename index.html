@@ -1687,5 +1687,49 @@ SL.v3=SL.v3||{}; SL.v3.tts={open:openTTS,speak:speak};
 })();
 
 </script>
+<style data-inlined-from="assets/css/v6-fix.css">
+
+/* v6 顶栏净化 / 公告文字 / 对比度 */
+.nav__center{display:none!important}
+#lampBtn,#themeBtn{display:none!important}
+.side__notice{display:none!important}
+.side__notice-link{display:flex;align-items:center;gap:.5rem;width:100%;min-height:36px;padding:0 8px;border:0;border-radius:var(--r-s);background:transparent;color:var(--text-2);font-size:.82rem;text-align:left}
+.side__notice-link:hover{background:var(--surface-3);color:var(--text-1)}
+.btn--primary,.hsearch__go,.seg button[aria-checked="true"]{color:var(--on-grad,#fff)!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+html[data-theme="ink"] .btn--primary,html[data-theme="sakura"] .btn--primary,html[data-theme="pine"] .btn--primary{color:#fff!important}
+
+</style>
+<script data-inlined-from="assets/js/v6-fix.js">
+
+(function(){
+"use strict";var SL=window.SL;if(!SL)return;var h=SL.h;
+function cleanNav(){
+  var c=document.querySelector(".nav__center"); if(c) c.remove();
+  ["searchBtn","topbarBtn","helpBtn"].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});
+}
+function notice(){
+  var box=document.querySelector(".side__bottom"); if(!box) return;
+  Array.prototype.forEach.call(box.querySelectorAll(".side__notice"),function(n){n.remove();});
+  if(document.getElementById("v6Notice")) return;
+  var b=h("button.side__notice-link",{id:"v6Notice",type:"button",onclick:function(){SL.v2&&SL.v2.openAnnounce?SL.v2.openAnnounce(false):null;}},"公告栏 · 查看公告");
+  box.insertBefore(b,box.firstChild);
+}
+function tabs(){
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest('[data-scope="web"],[data-scope="site"],[data-scope="album"],[data-mode="web"],[data-mode="site"],[data-mode="image"]');
+    if(!b) return;
+    var scope=b.dataset.scope||b.dataset.mode;
+    setTimeout(function(){
+      if(scope==="album"||scope==="image"){SL.search&&SL.search.go&&SL.search.go("",{type:"image"});}
+      else if(scope==="web"){SL.search&&SL.search.go&&SL.search.go("男同 成人 色情 gay",{type:"all"});}
+    },60);
+  },true);
+}
+function rename(){document.querySelectorAll('[data-scope="web"],[data-mode="web"]').forEach(function(b){if(b.textContent.trim()==="全网")b.textContent="全站";});}
+setTimeout(function(){cleanNav();notice();tabs();rename();},2600);
+window.addEventListener("load",function(){setTimeout(function(){cleanNav();notice();tabs();rename();},2600);});
+})();
+
+</script>
 </body>
 </html>
