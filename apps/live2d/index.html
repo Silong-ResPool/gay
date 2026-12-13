@@ -206,6 +206,15 @@ body.fs #fsClose{display:inline-flex;}
 .chips-wrap::after{content:'';position:absolute;right:0;top:0;bottom:0;width:18px;pointer-events:none;
   background:linear-gradient(90deg,transparent,rgba(13,9,26,.85));border-radius:0 9px 9px 0;opacity:.9}
 .chips-wrap.full::after{display:none}
+/* 叠加模式开关：默认关；开启后不同类型允许并进同一选区 */
+.ov-btn{
+  flex:0 0 auto;padding:4px 9px;border-radius:9px;font-size:10.5px;line-height:1.35;
+  color:#8f88b3;background:rgba(0,0,0,.26);border:1px solid var(--line);transition:.16s;
+}
+.ov-btn.on{
+  color:#0d0918;background:linear-gradient(145deg,#a78bfa,#7c3aed);
+  border-color:rgba(167,139,250,.9);box-shadow:0 0 12px -2px rgba(124,58,237,.75);font-weight:700;
+}
 .chip.on{color:#fff;background:rgba(167,139,250,.2);border-color:rgba(167,139,250,.55);box-shadow:0 0 14px rgba(124,58,237,.28)}
 .seg{display:flex;padding:2px;border-radius:10px;background:rgba(0,0,0,.32);border:1px solid var(--line);flex:0 0 auto}
 .seg button{border:0;background:transparent;color:#a9a3c6;font-size:11px;padding:4px 9px;border-radius:8px;transition:.16s}
@@ -289,6 +298,31 @@ body.fs #fsClose{display:inline-flex;}
 #l2dCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 #l2dBusy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 14px;border-radius:11px;font-size:12px;color:#fff;background:rgba(20,12,38,.92);border:1px solid rgba(167,139,250,.45);z-index:7}
 #l2dPanel{flex:0 0 auto;max-height:42%;overflow-y:auto;padding:8px 10px 10px;border-top:1px solid rgba(167,139,250,.25);display:flex;flex-direction:column;gap:8px}
+#l2dNav{flex:0 0 auto;display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 6px 0;border-top:1px solid rgba(167,139,250,.2)}
+@media (max-width:720px){
+  .l2d-bar{gap:5px}
+  .l2d-bar b{font-size:12px;white-space:nowrap}
+  .l2d-bar .tiny{display:none}
+  .l2d-bar .mini{padding:6px 9px;font-size:11px;white-space:nowrap;border-radius:9px}
+  #l2dPanel{max-height:39%}
+  #l2dNav{margin-top:6px;padding:5px 2px 0}
+  .l2d-nav-btn{padding:5px 10px 5px 6px;font-size:12px;gap:5px}
+  .l2d-nav-btn .ico{width:20px;height:20px}
+}
+#l2dNavList{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding-bottom:2px}
+#l2dNavList::-webkit-scrollbar{display:none}
+.l2d-nav-btn{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:6px 13px 6px 8px;border-radius:12px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(167,139,250,.22);color:#c5bddf;font-size:12.5px;
+  transition:.16s;white-space:nowrap}
+.l2d-nav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.l2d-nav-btn.on{background:linear-gradient(145deg,rgba(167,139,250,.34),rgba(124,58,237,.24));
+  border-color:rgba(200,170,255,.85);color:#fff;box-shadow:0 0 0 1px rgba(200,170,255,.22) inset,0 8px 20px -12px rgba(124,58,237,.95)}
+.l2d-nav-btn .ico{width:22px;height:22px;border-radius:8px;display:grid;place-items:center;
+  background:rgba(124,58,237,.26);color:#e6ddff;flex:0 0 auto}
+.l2d-nav-btn.on .ico{background:rgba(255,255,255,.16)}
+.l2d-nav-btn .nm{max-width:104px;overflow:hidden;text-overflow:ellipsis}
+.l2d-nav-btn.add{border-style:dashed;color:#a79ef0}
+.l2d-nav-empty{font-size:11px;color:#8f88ad;padding:6px 4px}
 #l2dPanel h5{font-size:11px;color:#d6cfee;margin:4px 0 2px}
 #l2dUnlockRow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 8px;border:1px dashed rgba(167,139,250,.45);border-radius:10px}
 #l2dUnlockRow[hidden]{display:none}
@@ -744,6 +778,7 @@ select{
         <div class="subtools" id="lassoRow">
           <div class="sub-label">套索类型</div>
           <div class="chips-wrap" id="lassoWrap"><div class="chips" id="lassoChips"></div></div>
+          <button class="ov-btn" id="ovBtn" type="button" title="叠加模式：打开后不同类型可以并进同一选区">叠加</button>
           <div class="chips" id="shapeChips" style="display:none"></div>
           <div class="seg" id="shapeSeg">
             <button data-shape="poly" class="on">套索</button>
@@ -965,8 +1000,9 @@ select{
 <div class="l2d-wrap" id="l2dWrap">
   <div class="l2d-bar">
     <b>Live2D 台</b>
-    <span class="tiny">导入 .zip / .lpk / .wpk · 动作 · 表情 · 参数</span>
-    <button class="mini" id="l2dImport">导入</button>
+    <span class="tiny">压缩包 / 模型文件夹 / 散文件 都可导入</span>
+    <button class="mini" id="l2dImport">导入文件</button>
+    <button class="mini" id="l2dImportDir">导入文件夹</button>
     <button class="mini" id="l2dClose">关闭</button>
   </div>
   <div id="l2dStage">
@@ -989,7 +1025,10 @@ select{
     <label class="chk"><input type="checkbox" id="l2dHitToggle"> 显示命中区</label>
     <div id="l2dInfo" hidden></div>
   </div>
-  <input type="file" id="l2dFile" accept=".zip,.lpk,.wpk,.apk,.xapk,.obb,.tar,.tgz,.gz" hidden>
+  <nav id="l2dNav"><div id="l2dNavList"></div></nav>
+  <input type="file" id="l2dFile" multiple hidden
+    accept=".zip,.lpk,.wpk,.apk,.xapk,.obb,.tar,.tgz,.gz,.moc3,.moc,.model3.json,.model.json,.json,.png,.jpg,.jpeg,.webp,.wav,.mp3,.ogg,.txt,.bytes">
+  <input type="file" id="l2dDir" webkitdirectory directory multiple hidden>
 </div>
 
 <div id="brushFloat" class="brush-float" hidden>
@@ -1065,6 +1104,8 @@ let playing = true, needsDraw = true, t0 = performance.now();
 let curT = 0;
 let busy = false;
 let tool = 'lasso', lassoType = 'breath', shapeMode = 'poly', shapeKind = 'circle';
+/* 叠加模式：默认关闭。关闭时不同类型各画各的；打开后允许不同类型并进同一选区（旧版行为） */
+let lassoOverlap = false;
 const SEL_TYPES = ['breath', 'swing', 'jitter', 'wave', 'pulse', 'glow', 'pin', 'bounce', 'elastic', 'wobble', 'spin', 'scalePulse', 'follow'];
 let brushPct = 6, maskFeather = 4, bgFit = 'cover', bgBlur = 0;
 /* 分区：draw=绘制区（补洞手绘） / paint=套索涂抹区（选区涂抹与擦除） */
@@ -1626,9 +1667,24 @@ function applyCuts(x, it, s) {
   x.restore();
 }
 function cutTargets() {
+  // 叠加模式：所有动画选区算一个整体
+  if (lassoOverlap) {
+    if (sel && SEL_TYPES.includes(sel.type) && !sel.hidden) return [sel];
+    return items.filter(i => SEL_TYPES.includes(i.type) && !i.hidden);
+  }
   // 只减当前套索类型：不同类型各自独立，不能互相挖洞
   if (sel && sel.type === lassoType) return [sel];
   return items.filter(i => i.type === lassoType && !i.hidden);
+}
+/* 新一笔要并进哪个已有选区：默认只认同类型；叠加模式打开后任意类型都可并（并入后统一为当前类型） */
+function pickMergeTarget() {
+  const own = items.find(x => x.type === lassoType && !x.hidden);
+  if (own) return own;
+  if (!lassoOverlap) return null;
+  const any = items.find(x => SEL_TYPES.includes(x.type) && !x.hidden) || null;
+  // 叠加模式：跨类型命中后统一成当前类型，再继续并路径
+  if (any) { any.type = lassoType; any.name = NAME[lassoType]; any.color = COL[lassoType]; }
+  return any;
 }
 function addCut(c) {
   const T = cutTargets();
@@ -1827,7 +1883,7 @@ function rebuildAnimMask() {
 function typeAnimA(type) {
   const c = new OffscreenCanvas(W, H), y = c.getContext('2d', { willReadFrequently: true });
   y.clearRect(0, 0, W, H);
-  paintAnimMask(y, type);
+  paintAnimMask(y, type === '*' ? null : type);
   const d = y.getImageData(0, 0, W, H).data;
   const out = new Uint8Array(W * H);
   for (let p = 0; p < W * H; p++) out[p] = d[p * 4 + 3];
@@ -2161,7 +2217,8 @@ function drawVectorStrokes() {
 }
 
 function activeSelType() {
-  return lassoType;
+  // 叠加模式下所有类型算一个选区，画布显示合并后的整体轮廓
+  return lassoOverlap ? '*' : lassoType;
 }
 
 function drawMaskContours() {
@@ -2174,7 +2231,7 @@ function drawMaskContours() {
     for (let i = 1; i < loop.length; i++) path.lineTo(loop[i][0], loop[i][1]);
     path.closePath();
   };
-  const color = COL[showType] || '#a78bfa';
+  const color = showType === '*' ? '#a78bfa' : (COL[showType] || '#a78bfa');
   vc.save();
   vc.lineJoin = 'round'; vc.lineCap = 'round';
   if (showType && !c.degraded && (c.outer.length || c.holes.length)) {
@@ -2198,7 +2255,7 @@ function drawMaskContours() {
   // 其它类型：各自淡填充 + 虚线边，能看见"叠在这里"，但绝不并成一块
   vc.setLineDash([5 / (metrics.s || 1), 5 / (metrics.s || 1)]);
   vc.lineWidth = 1 / (metrics.s || 1);
-  for (const it of items) {
+  if (!lassoOverlap) for (const it of items) {
     if (it.hidden || !SEL_TYPES.includes(it.type) || it.type === showType) continue;
     const oc = COL[it.type] || '#a78bfa';
     vc.globalAlpha = .42;
@@ -2224,7 +2281,7 @@ function drawGuides(s, ox, oy) {
   // 选区型 item：按当前 lassoType 分组可见（其它类型只隐藏显示，数据/动效不停）
   for (const it of items) {
     if (it.hidden || it.type === 'texture') continue;
-    if (SEL_TYPES.includes(it.type) && it.type !== lassoType && it !== sel) continue;
+    if (!lassoOverlap && SEL_TYPES.includes(it.type) && it.type !== lassoType && it !== sel) continue;
     const isSel = it === sel;
     const c = isSel ? '#ffe066' : (COL[it.type] || '#fff');
     vc.save();
@@ -2840,8 +2897,7 @@ function finishAction() {
     if (a.r < 8) { toast('拖出一个大小再松手'); return; }
     const sp = { kind: a.shapeKind, cx: a.cx, cy: a.cy, r: a.r, rot: 0, sx: 1, sy: 1 };
     const pts = shapePoints(sp);
-    const MERGEABLE = t => t === lassoType;
-    let it = items.find(x => MERGEABLE(x.type));
+    let it = pickMergeTarget();
     let merged = !!it;
     if (it) {
       it.paths.push(pts);
@@ -2854,7 +2910,7 @@ function finishAction() {
       geom(it); items.push(it); relayout(true);
     }
     select(it); afterAdd(); pushHistory();
-    if (merged) toast('已并入「' + NAME[lassoType] + '」第 ' + it.paths.length + ' 块（只有同类型会合并）');
+    if (merged) toast('已并入「' + NAME[lassoType] + '」第 ' + it.paths.length + ' 块' + (lassoOverlap ? '（叠加模式：跨类型已融合）' : '（只有同类型会合并）'));
     return;
   }
   if (a.kind === 'poly') {
@@ -2878,8 +2934,7 @@ function finishAction() {
         return;
       }
       if (a.pts.length < 3) { toast('圈住要动的区域再松手'); return; }
-      const MERGEABLE = t => t === lassoType;
-      let it = items.find(x => MERGEABLE(x.type));
+      let it = pickMergeTarget();
       let merged = !!it;
       if (it) {
         it.paths.push(a.pts);
@@ -2891,7 +2946,7 @@ function finishAction() {
         geom(it); items.push(it); relayout(true);
       }
       select(it); afterAdd(); pushHistory();
-      if (merged) toast('已并入「' + NAME[lassoType] + '」第 ' + it.paths.length + ' 块（只有同类型会合并）');
+      if (merged) toast('已并入「' + NAME[lassoType] + '」第 ' + it.paths.length + ' 块' + (lassoOverlap ? '（叠加模式：跨类型已融合）' : '（只有同类型会合并）'));
     } else {
       if (a.pts.length < 3) { toast('多圈一点再松手'); return; }
       const cut = a.target === 'maskSub';
@@ -2918,8 +2973,7 @@ function finishAction() {
   if (a.kind === 'brush') {
     if (a.target === 'anim') {
       if (a.pts.length < 1) return;
-      const MERGEABLE = t => t === lassoType;
-      let it = items.find(x => MERGEABLE(x.type));
+      let it = pickMergeTarget();
       let merged = !!it;
       if (it) {
         it.paths.push(a.pts);
@@ -2931,11 +2985,11 @@ function finishAction() {
         geom(it); items.push(it); relayout(true);
       }
       select(it); afterAdd(); pushHistory();
-      if (merged) toast('已并入「' + NAME[lassoType] + '」第 ' + it.paths.length + ' 块（只有同类型会合并）');
+      if (merged) toast('已并入「' + NAME[lassoType] + '」第 ' + it.paths.length + ' 块' + (lassoOverlap ? '（叠加模式：跨类型已融合）' : '（只有同类型会合并）'));
     } else if (a.target === 'animCut') {
       addCut({ kind: 'brush', pts: a.pts, r: a.r });
     } else if (a.target === 'animAdd') {
-      const it = sel && sel.type === lassoType ? sel : items.find(x => x.type === lassoType);
+      const it = (sel && SEL_TYPES.includes(sel.type) && (lassoOverlap || sel.type === lassoType)) ? sel : pickMergeTarget();
       if (!it) { toast('先用套索圈一个动画区域，再来涂抹补充'); return; }
       it.paths.push(a.pts.map(p => [p[0] - (it.ox || 0), p[1] - (it.oy || 0)]));
       (it.shapes = it.shapes || []).push('brush');
@@ -2959,8 +3013,9 @@ function updateTypeBadge() {
   const mine = vis.filter(i => i.type === cur);
   const c = COL[cur] || '#a78bfa';
   el.innerHTML = '<i style="background:' + c + '"></i><b>' + NAME[cur] + '</b>' +
-    '<span>' + (mine.length ? '本类' + mine.length + '块' : '本类空') +
-    (others.length ? ' · 另' + others.length + '类' : '') + '</span>';
+    '<span>' + (lassoOverlap
+      ? '叠加模式 · 共' + vis.filter(i => SEL_TYPES.includes(i.type)).reduce((n, i) => n + (i.paths ? i.paths.length : 0), 0) + '块'
+      : ((mine.length ? '本类' + mine.length + '块' : '本类空') + (others.length ? ' · 另' + others.length + '类' : ''))) + '</span>';
   el.classList.add('on');
 }
 
@@ -4588,6 +4643,16 @@ function switchTab(name) {
   $('#tabInk').style.transform = `translateX(${i * 100}%)`;
   if (name === 'export' && SRC && !prevBusy) setTimeout(() => updatePreview(), 60);
 }
+function setOverlap(on, silent) {
+  lassoOverlap = !!on;
+  const b = $('#ovBtn'); if (b) { b.classList.toggle('on', lassoOverlap); b.textContent = lassoOverlap ? '叠加开' : '叠加'; }
+  canvasPrefsSave(Object.assign(canvasPrefsLoad(), { lassoOverlap }));
+  typeContourCache.clear(); contourCache.dirty = true;
+  if (animCv && W && H) rebuildAnimMask();
+  updateTypeBadge(); if (typeof renderItems === 'function') renderItems(); needsDraw = true;
+  if (!silent) toast(lassoOverlap ? '叠加模式开启：不同类型会并进同一选区' : '叠加模式关闭：每个类型各自独立', 2600);
+}
+$('#ovBtn').addEventListener('click', () => setOverlap(!lassoOverlap));
 $('#shapeSeg').addEventListener('click', e => {
   const b = e.target.closest('button[data-shape]');
   if (!b) return;
@@ -6243,6 +6308,7 @@ addSliders($('#keyP'), DEFK, K, () => rekey(), () => { });
     lassoType = cp.lassoType;
     $$('#lassoChips button').forEach(c => c.classList.toggle('on', c.dataset.lasso === lassoType));
   }
+  if (cp.lassoOverlap) setOverlap(true, true);
   if (cp.partition === 'draw' || cp.partition === 'paint') partition = cp.partition;
   $$('#partSeg button').forEach(b => b.classList.toggle('on', b.dataset.part === partition));
   if (cp.zone === 'anim' || cp.zone === 'l2d') zone = cp.zone;
@@ -7693,7 +7759,7 @@ return {load:load};
   var prefs = Object.assign({
     autofit: true, info: true, quality: 2, antialias: true, follow: true, auto: true,
     autoMs: 30000, tapRandom: false, sound: true, editMode: "fixed", mouth: 0,
-    clickFx: true, motionSpeed: 1, volume: 1, showHit: false, motionOverlap: true, resMode: "auto"
+    clickFx: true, motionSpeed: 1, volume: 1, showHit: false, motionOverlap: false, resMode: "auto"
   }, store("sl_l2d_prefs") || {});
   function savePrefs() { store("sl_l2d_prefs", prefs); }
 
@@ -7897,6 +7963,40 @@ return {load:load};
     } finally { busy(""); renderInspector(); }
   }
 
+  /* ───── 底部模型导航栏（图标 + 文字，点一下切模型） ───── */
+  var NAV_SVG = [
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="7.4" r="3.1"/><path d="M5.6 19.4c0-3.7 3-5.8 6.4-5.8s6.4 2.1 6.4 5.8"/></svg>',
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4.6 10.2 6.2 4.8l3.1 2.4M19.4 10.2 17.8 4.8l-3.1 2.4"/><circle cx="12" cy="13.4" r="5.2"/><circle cx="9.8" cy="12.6" r=".9"/><circle cx="14.2" cy="12.6" r=".9"/></svg>',
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 4.6c-1.6 2.3-2.4 4.4-2.4 6.2 0 3.6 2.4 6 5.4 6s5.4-2.4 5.4-6c0-1.8-.8-3.9-2.4-6.2"/><path d="M9.6 12.4h.9M13.5 12.4h.9M11 15.4c.7.5 1.3.5 2 0"/></svg>',
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 3.6 2.5 5.3 5.6.8-4.1 4.1 1 5.8-5-2.8-5 2.8 1-5.8L4 9.7l5.6-.8Z"/></svg>',
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6.4c3.4-1.6 10.6-1.6 14 0 1.3.6 1.7 2 .9 3.4-1.4 2.4-3.6 4-6 5.2"/><path d="M5 6.4c-1.3.6-1.7 2-.9 3.4 1.4 2.4 3.6 4 6 5.2"/><circle cx="9.4" cy="9" r=".9"/><circle cx="14.6" cy="9" r=".9"/></svg>'
+  ];
+  function renderNav() {
+    var list = $("l2dNavList"); if (!list) return;
+    list.innerHTML = "";
+    if (!items.length) {
+      var e = document.createElement("div"); e.className = "l2d-nav-empty"; e.textContent = "还没有模型 · 点右侧＋导入";
+      list.appendChild(e);
+    }
+    items.forEach(function (it, i) {
+      var b = document.createElement("button"); b.type = "button";
+      b.className = "l2d-nav-btn" + (it === sel ? " on" : "");
+      b.title = (it.name || "模型") + " · 点击切换";
+      b.innerHTML = '<span class="ico">' + NAV_SVG[i % NAV_SVG.length] + '</span><span class="nm">' + esc(it.name || ("模型" + (i + 1))) + '</span>';
+      b.onclick = function () {
+        if (!zoneIsL2D()) { zoneRefuse(); return; }
+        select(it); toast("已切到 " + (it.name || "模型"), 1600);
+      };
+      list.appendChild(b);
+    });
+    var add = document.createElement("button"); add.type = "button"; add.className = "l2d-nav-btn add";
+    add.innerHTML = '<span class="ico">＋</span><span class="nm">导入</span>';
+    add.onclick = function () { var f = $("l2dFile"); if (f) { f.value = ""; f.click(); } };
+    list.appendChild(add);
+    var cur = list.querySelector(".l2d-nav-btn.on");
+    if (cur) { try { cur.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); } catch (e) {} }
+  }
+
   function removeItem(it) {
     if (!it) return;
     var i = items.indexOf(it); if (i < 0) return; items.splice(i, 1);
@@ -7908,7 +8008,7 @@ return {load:load};
     try { it.model.destroy({ children: true }); } catch (e) { try { it.model.destroy(); } catch (e2) {} }
     it.urls.forEach(URL.revokeObjectURL);
     if (sel === it) select(items[items.length - 1] || null);
-    renderInspector();
+    renderInspector(); renderNav();
   }
 
   function clearGhost() {
@@ -7928,6 +8028,8 @@ return {load:load};
     frames = null;
     if (it) {
       app.stage.addChild(it.model);
+      // 舞台同一时刻只显示当前模型，底部导航点谁就切谁
+      items.forEach(function (x) { try { x.model.visible = (x === it); } catch (e) {} });
       if (L2D.HitAreaFrames) {
         if (!it.frames || it.frames.destroyed) it.frames = new L2D.HitAreaFrames();
         it.model.addChild(it.frames);
@@ -7936,6 +8038,7 @@ return {load:load};
       }
     }
     renderInspector();
+    renderNav();
   }
 
   /* ───── 动作 / 表情 ───── */
@@ -8351,7 +8454,8 @@ return {load:load};
       var miss = added.reduce(function (n, m) { return n + m.missing.length; }, 0);
       var extra = r.report.decoded && r.report.decoded.length ? r.report.decoded.join("、") + "；" : "";
       toast("匹配到 " + added.length + " 个模型" + (miss ? "，忽略 " + miss + " 个缺失的引用" : "") + (extra ? "，已解码 " + extra : ""), 4200);
-      if (added.length) await addModel(added[0], added[0].title || added[0].name, { add: false });
+      // 已有模型时追加而不是替换：底部导航栏可随时切换
+      if (added.length) await addModel(added[0], added[0].title || added[0].name, { add: items.length > 0 });
     } catch (e) {
       var code = e && e.code;
       if (code === "NEED_PASSWORD") { openUnlock("password", String(e.message || e), function (opt) { return importInputs(inputs, Object.assign({}, options, opt)); }); return; }
@@ -8381,7 +8485,8 @@ return {load:load};
     function button(label, act, cls) { var b = document.createElement("button"); b.type = "button"; b.className = "mini" + (cls ? " " + cls : ""); b.textContent = label; b.onclick = function () { act(); }; panel.appendChild(b); return b; }
     function slider(label, min, max, step, value, oninput) { var l = document.createElement("label"); l.className = "slider"; l.innerHTML = "<span>" + esc(label) + "</span><input type='range' min='" + min + "' max='" + max + "' step='" + step + "' value='" + value + "'>"; l.querySelector("input").oninput = function () { oninput(+this.value); }; panel.appendChild(l); return l; }
 
-    button("导入", function () { var fi = $("l2dFile"); if (fi) { fi.value = ""; fi.click(); } });
+    button("导入文件", function () { var fi = $("l2dFile"); if (fi) { fi.value = ""; fi.click(); } });
+    button("导入文件夹", function () { var fd = $("l2dDir"); if (fd) { fd.value = ""; fd.click(); } });
     button("播放", function () { if (sel) randomMotion(sel); });
     button("停止", function () { if (sel) { stopMotionNow(sel); } });
     button("随机动作", function () { if (sel) randomMotion(sel); });
@@ -8395,7 +8500,7 @@ return {load:load};
     var tapR = document.createElement("label"); tapR.className = "chk"; tapR.innerHTML = "<input type='checkbox' " + (prefs.tapRandom ? "checked" : "") + "> 点击随机"; tapR.querySelector("input").onchange = function () { prefs.tapRandom = this.checked; savePrefs(); }; panel.appendChild(tapR);
     var mouth = document.createElement("label"); mouth.className = "chk"; mouth.innerHTML = "<input type='checkbox' " + (prefs.mouth > 0 ? "checked" : "") + "> 口型"; mouth.querySelector("input").onchange = function () { prefs.mouth = this.checked ? 1 : 0; savePrefs(); }; panel.appendChild(mouth);
     var aa = document.createElement("label"); aa.className = "chk"; aa.innerHTML = "<input type='checkbox' " + (prefs.antialias ? "checked" : "") + "> 抗锯齿"; aa.querySelector("input").onchange = function () { prefs.antialias = this.checked; savePrefs(); toast("抗锯齿将在刷新页面后生效"); }; panel.appendChild(aa);
-    var ov = document.createElement("label"); ov.className = "chk"; ov.innerHTML = "<input type='checkbox' id='l2dOverlapToggle' " + (prefs.motionOverlap ? "checked" : "") + "> 允许不同组动作叠加"; ov.querySelector("input").onchange = function () { prefs.motionOverlap = this.checked; savePrefs(); toast(this.checked ? "不同组动作可叠加" : "动作互斥播放（先复位再播新动作）", 2200); }; panel.appendChild(ov);
+    var ov = document.createElement("label"); ov.className = "chk"; ov.innerHTML = "<input type='checkbox' id='l2dOverlapToggle' " + (prefs.motionOverlap ? "checked" : "") + " title='勾选后不同动作组可同时播放；默认关闭，避免互相打断'> 允许不同组动作叠加（手动勾选）"; ov.querySelector("input").onchange = function () { prefs.motionOverlap = this.checked; savePrefs(); toast(this.checked ? "已开启：不同组动作可同时叠加播放" : "已关闭：动作互斥播放（先复位再播新动作）", 2400); }; panel.appendChild(ov);
 
     var resOpts = [["auto", "自动"], ["1", "1x"], ["1.5", "1.5x"], ["2", "2x"], ["3", "3x"]]
       .map(function (o) { return "<option value='" + o[0] + "'" + (String(prefs.resMode) === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("");
@@ -8425,6 +8530,7 @@ return {load:load};
     scheduleAuto();
     mouthLoop();
     resTimer = setInterval(resTick, 250);
+    renderNav();
   }
   function mouthLoop() {
     cancelAnimationFrame(mouthRaf);
@@ -8522,7 +8628,11 @@ return {load:load};
   /* 挂载文件选择 / 拖放监听（DOM 由最终注入提供；缺失时静默跳过） */
   function bindImport() {
     var fi = $("l2dFile");
-    if (fi) fi.onchange = function () { var l = fromFiles(this.files); this.value = ""; if (l.length > 1) { (async function () { for (var i = 0; i < l.length; i++) await importInputs([l[i]]); })(); } else importInputs(l); };
+    if (fi) fi.onchange = function () { var l = fromFiles(this.files); this.value = ""; if (l.length) importInputs(l); };
+    var fd = $("l2dDir");
+    if (fd) fd.onchange = function () { var l = fromFiles(this.files); this.value = ""; if (l.length) importInputs(l); };
+    var fdb = $("l2dImportDir");
+    if (fdb) fdb.onclick = function () { var d = $("l2dDir"); if (d) { d.value = ""; d.click(); } };
     var imp = $("l2dImport");
     if (imp) imp.onclick = function () { var f2 = $("l2dFile"); if (f2) { f2.value = ""; f2.click(); } };
     var cl = $("l2dClose");
