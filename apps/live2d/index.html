@@ -300,7 +300,9 @@ body.fs #fsClose{display:inline-flex;}
 #l2dPanel{flex:0 0 auto;max-height:42%;overflow-y:auto;padding:8px 10px 10px;border-top:1px solid rgba(167,139,250,.25);display:flex;flex-direction:column;gap:8px}
 #l2dPanel>*{flex:0 0 auto}
 #l2dInfo{pointer-events:none}
-#l2dNav{flex:0 0 auto;display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 6px 0;border-top:1px solid rgba(167,139,250,.2)}
+#l2dNav{flex:0 0 auto;display:flex;align-items:center;gap:8px;margin-top:8px;padding:7px 6px 0;border-top:1px solid rgba(167,139,250,.2);
+  background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.05))}
+.l2d-nav-cap{flex:0 0 auto;font-size:10.5px;color:#8f88ad;padding:0 2px 0 4px;white-space:nowrap}
 @media (max-width:720px){
   .l2d-bar{gap:5px}
   .l2d-bar b{font-size:12px;white-space:nowrap}
@@ -703,6 +705,23 @@ select{
   .empty-load{height:26px;font-size:10px}
   .zoomctl{display:none}
 }
+
+@media (max-width:560px){.top-actions #zoneSeg{display:none}.top-actions .pseudo-l2d span{display:none}}
+#appDock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;
+  display:flex;gap:6px;padding:6px;border-radius:18px;background:rgba(14,9,30,.88);border:1px solid rgba(167,139,250,.3);
+  box-shadow:0 10px 30px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#appDock.hide{display:none}
+.dock-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 14px;border:0;border-radius:12px;
+  background:transparent;color:#a79ef0;font-size:10.5px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dock-btn svg{width:18px;height:18px;flex:0 0 auto}
+.dock-btn.on{background:linear-gradient(145deg,rgba(167,139,250,.32),rgba(124,58,237,.26));color:#fff;box-shadow:inset 0 0 0 1px rgba(199,178,255,.5)}
+.dock-btn:active{transform:scale(.97)}
+.app{padding-bottom:78px}
+#verBar{position:fixed;top:0;left:0;right:0;z-index:80;display:none;gap:10px;align-items:center;justify-content:center;
+  padding:8px 10px;background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+#verBar.on{display:flex}
+#verBar button{padding:4px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.18);color:#fff;font-size:11.5px}
+.l2d-nav-btn.back{background:rgba(255,255,255,.05);border-color:rgba(167,139,250,.4);color:#cfc7ee}
 </style>
 </head>
 <body>
@@ -710,7 +729,7 @@ select{
   <header class="topbar">
     <div class="brand">
       <div class="logo">L2</div>
-      <div class="brand-txt"><h1>L2D 与动图制作</h1><span>LIVE2D · GIF STUDIO</span></div>
+      <div class="brand-txt"><h1>L2D 与动图制作</h1><span>LIVE2D · GIF STUDIO · <b id="appVer">dev</b></span></div>
     </div>
     <div class="top-actions">
       <button class="ibtn" id="undoBtn" title="撤销 (Ctrl+Z)" disabled>
@@ -1091,6 +1110,21 @@ select{
   <div class="prow" id="floatColorRow"><label>颜色</label><input type="color" id="floatColor" value="#7c5cff"></div>
 </div>
 
+<nav id="appDock" aria-label="底部导航">
+  <button class="dock-btn on" data-zone="anim" title="动图制作">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>
+    <span>动图制作</span>
+  </button>
+  <button class="dock-btn" data-zone="l2d" title="Live2D 台">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 20 7v9.4L12 20.8 4 16.4V7l8-3.8Z"/><path d="M12 12.2 20 7M12 12.2 4 7M12 12.2V20.8"/></svg>
+    <span>L2D</span>
+  </button>
+  <button class="dock-btn" id="dockClear" title="清理缓存并刷新">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 10v6M14 10v6"/></svg>
+    <span>清缓存</span>
+  </button>
+</nav>
+<div id="verBar"><span>检测到新版本（当前 <b id="verCur"></b>）</span><button id="verReload">立即刷新</button></div>
 <script>
 "use strict";
 /* =======================================================================
@@ -4678,11 +4712,39 @@ function setPartition(p) {
   $$('#toolRow .tool').forEach(b => b.classList.toggle('on', b.dataset.tool === tool));
   needsDraw = true;
 }
+var APP_BUILD = "2026-12-14-a";
+
+function reloadFresh(){ location.replace(location.pathname + '?v=' + Date.now()); }
+
+async function purgeCache(){
+  try { if (window.caches) { var ks = await caches.keys(); await Promise.all(ks.map(function (k) { return caches.delete(k); })); } } catch (e) {}
+  try { if (navigator.serviceWorker) { var rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(function (r) { return r.unregister(); })); } } catch (e) {}
+  try { sessionStorage.clear(); } catch (e) {}
+  try { toast('缓存已清理，正在重新加载'); } catch (e) {}
+  setTimeout(reloadFresh, 400);
+}
+
+function checkUpdate(){
+  if (location.protocol.indexOf('http') !== 0) return;
+  fetch(location.pathname + '?_=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.text() : ''; })
+    .then(function (t) {
+      var m = t.match(/var APP_BUILD = "([^"]+)"/);
+      var bar = document.getElementById('verBar');
+      if (m && m[1] !== APP_BUILD && bar) {
+        bar.classList.add('on');
+        var cur = document.getElementById('verCur'); if (cur) cur.textContent = APP_BUILD;
+      }
+    }).catch(function () {});
+}
+
 function setZone(z) {
   if (z !== 'anim' && z !== 'l2d') return;
   zone = z;
   canvasPrefsSave(Object.assign(canvasPrefsLoad(), { zone: z }));
   $$('#zoneSeg button').forEach(b => b.classList.toggle('on', b.dataset.zone === z));
+  $$('#appDock [data-zone]').forEach(b => b.classList.toggle('on', b.dataset.zone === z));
+  const dockEl = $('#appDock'); if (dockEl) dockEl.classList.toggle('hide', z === 'l2d');
   // 动图区隐藏 Live2D 入口；Live2D 区才显示
   const l2 = $('#l2dBtn'); if (l2) l2.style.display = z === 'l2d' ? '' : 'none';
   if (z === 'anim') { const w = $('#l2dWrap'); if (w) w.classList.remove('on'); }
@@ -4819,6 +4881,20 @@ $('#brushColor').addEventListener('input', e => {
 });
 $$('#partSeg button').forEach(b => b.onclick = () => setPartition(b.dataset.part));
 $$('#zoneSeg button').forEach(b => b.onclick = () => setZone(b.dataset.zone));
+
+/* 底部导航：动图 / L2D / 清缓存 —— 一直挂在屏幕底部 */
+$$('#appDock [data-zone]').forEach(b => b.onclick = () => setZone(b.dataset.zone));
+window.purgeCache = purgeCache; window.reloadFresh = reloadFresh;
+(function () {
+  var v = document.getElementById('appVer'); if (v) v.textContent = APP_BUILD;
+  var cur = document.getElementById('verCur'); if (cur) cur.textContent = APP_BUILD;
+  var dc = document.getElementById('dockClear');
+  if (dc) dc.onclick = function () { purgeCache(); };
+  var vr = document.getElementById('verReload');
+  if (vr) vr.onclick = function () { reloadFresh(); };
+  setTimeout(checkUpdate, 1500);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
+})();
 $('#floatSize').addEventListener('input', e => setBrushPct(+e.target.value));
 $('#floatHard').addEventListener('input', e => { brushHard = +e.target.value; $('#floatHardV').textContent = brushHard; $('#brushHard').value = brushHard; $('#brushHardVal').textContent = brushHard; });
 $('#floatColor').addEventListener('input', e => { brushColor = e.target.value; $('#brushColor').value = brushColor; });
@@ -5938,6 +6014,7 @@ async function exportHtml() {
 window.__P2D = ${JSON.stringify(data)};
 ${pseudoPlayerSource()}
 <\/script>
+
 </body>
 </html>`;
     const blob = new Blob([tpl], { type: 'text/html' });
@@ -8093,6 +8170,14 @@ return {load:load};
   function renderNav() {
     var list = $("l2dNavList"); if (!list) return;
     list.innerHTML = "";
+    var back = document.createElement("button");
+    back.type = "button"; back.className = "l2d-nav-btn back";
+    back.title = "回到动图制作";
+    back.innerHTML = '<span class="ico">◀</span><span class="nm">动图</span>';
+    back.onclick = function () { setZone("anim"); };
+    list.appendChild(back);
+    var cap = document.createElement("div"); cap.className = "l2d-nav-cap";
+    cap.textContent = "模型 " + items.length; list.appendChild(cap);
     if (!items.length) {
       var e = document.createElement("div"); e.className = "l2d-nav-empty"; e.textContent = "还没有模型 · 点右侧＋导入";
       list.appendChild(e);
@@ -9023,6 +9108,8 @@ return {load:load};
   });
 })();
 </script>
+
+
 
 </body>
 </html>
