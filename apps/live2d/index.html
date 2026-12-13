@@ -4712,7 +4712,7 @@ function setPartition(p) {
   $$('#toolRow .tool').forEach(b => b.classList.toggle('on', b.dataset.tool === tool));
   needsDraw = true;
 }
-var APP_BUILD = "2026-12-14-a";
+var APP_BUILD = "2026-12-14-b";
 
 function reloadFresh(){ location.replace(location.pathname + '?v=' + Date.now()); }
 
@@ -8850,6 +8850,10 @@ return {load:load};
     setBody.appendChild(resRow);
     var resStat = document.createElement("div"); resStat.id = "l2dResStatus"; resStat.className = "tiny"; resStat.style.marginTop = "0"; setBody.appendChild(resStat);
     var resHint = document.createElement("div"); resHint.className = "tiny"; resHint.style.marginTop = "0"; resHint.textContent = "高倍率更清晰但更耗性能"; setBody.appendChild(resHint);
+    var clearBtn = document.createElement("button"); clearBtn.type = "button"; clearBtn.className = "mini";
+    clearBtn.textContent = "清理缓存并刷新"; clearBtn.style.marginTop = "6px";
+    clearBtn.onclick = function () { try { window.purgeCache(); } catch (e) {} };
+    setBody.appendChild(clearBtn);
   }
 
   /* ───── 懒加载 / 生命周期（spec §4） ───── */
