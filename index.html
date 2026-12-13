@@ -441,9 +441,9 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
     <!-- 隐藏的导航搜索模式：进入搜索结果页时显露 -->
     <form class="navsearch" id="navSearch" hidden role="search" autocomplete="off">
       <div class="seg seg--sm" role="radiogroup" aria-label="搜索范围" id="navScope">
-        <button type="button" role="radio" data-scope="site" aria-checked="false">站内</button>
+        <button type="button" role="radio" data-scope="site" aria-checked="true">站内</button>
         <button type="button" role="radio" data-scope="album" aria-checked="false">图片</button>
-        <button type="button" role="radio" data-scope="web" aria-checked="true">全网</button>
+        <button type="button" role="radio" data-scope="web" aria-checked="false">全网</button>
       </div>
       <input class="navsearch__input" id="navSearchInput" type="search" enterkeyhint="search" aria-label="搜索关键词">
       <button class="btn btn--primary btn--sm" type="submit">搜索</button>
@@ -6160,13 +6160,13 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
     );
   }
   function searchBar() {
-    let scope = "web";
+    let scope = "site";
     const input = SL.h("input.hsearch__input", {
         type: "search",
         enterkeyhint: "search",
         autocomplete: "off",
         "aria-label": "\u9996\u9875\u641C\u7D22",
-        placeholder: SL.data.search.placeholder || "\u641C\u7D22\u8D44\u6E90\u6216\u5168\u7F51\u5185\u5BB9",
+        placeholder: "\u641C\u7D22\u672C\u7AD9\u6536\u5F55\u7684\u6761\u76EE\uFF0C\u8F93\u5165\u5373\u65F6\u663E\u793A",
       }),
       clear = SL.h(
         "button.hsearch__clear",
@@ -7912,7 +7912,7 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
     const raw = SL.data.search || {};
     return {
       defaults: {
-        mode: "web",
+        mode: "site",
         match: "fuzzy",
         engine: "",
         channel: "public",
@@ -7964,7 +7964,7 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
       SL.emit("search:state", state),
       SL.emit("search:settings", ["all"]));
   }
-  const state = { q: "", type: "all", match: "fuzzy" };
+  const state = { q: "", type: "site", match: "fuzzy" };
   function setMatch(match) {
     ((state.match = match === "exact" ? "exact" : "fuzzy"),
       SL.store.set("search", { ...(SL.store.get("search", {}) || {}), match: state.match }),
@@ -8574,7 +8574,7 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
     history,
     suggest,
     init() {
-      ((state.match = settings().match === "exact" ? "exact" : "fuzzy"), (state.type = "all"));
+      ((state.match = settings().match === "exact" ? "exact" : "fuzzy"), (state.type = ((config().modes.find((m) => m.id === config().defaults.mode) || {}).type) || "site"));
     },
     go(q, { type, match } = {}) {
       match && setMatch(match);
