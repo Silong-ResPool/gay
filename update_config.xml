@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <update>
-    <version>8.6.0</version>
+    <version>8.6.1</version>
     <log>
 📋 巳泷资源库 v8.6.0 更新公告
 1. Level2D 动图工坊：默认全屏、左侧工具栏 + 右侧参数抽屉，底栏可切为左侧竖排工作栏；套索二级工具条 13 类型全屏浮出。
@@ -13,5 +13,5 @@
 8. 网页 8 套主题与原生配色双向互通：网页切主题写进原生设置，原生点主题立即同步网页。
 9. 软件内「检查更新」沿用本 XML；仓库换地址后这里改一行，客户端自动提示。
     </log>
-    <url>https://github.com/Silong-ResPool/gay/releases/download/v8.5.0-multiplatform/Silong-Resource-Android-8.6.0-arm64-v8a.apk</url>
+    <url>https://github.com/Silong-ResPool/gay/releases/download/v8.5.0-multiplatform/Silong-Resource-Android-8.6.1-arm64-v8a.apk</url>
 </update>
