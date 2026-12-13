@@ -13,5 +13,5 @@
 8. 网页 8 套主题与原生配色双向互通：网页切主题写进原生设置，原生点主题立即同步网页。
 9. 软件内「检查更新」沿用本 XML；仓库换地址后这里改一行，客户端自动提示。
     </log>
-    <url>https://github.com/Silong-ResPool/gay/releases/download/v8.6.0-android/Silong-Resource-v8.6.0-arm64-v8a.apk</url>
+    <url>https://github.com/Silong-ResPool/gay/releases/download/v8.5.0-multiplatform/Silong-Resource-Android-8.6.0-arm64-v8a.apk</url>
 </update>
