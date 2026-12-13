@@ -2979,6 +2979,7 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
       clearTimeout(swapTimer),
       (swapTimer = setTimeout(() => root.classList.remove("theme-swap"), 120)),
       persist && SL.store.set("theme", id),
+      (function(){ try { window.Android && Android.applyWebTheme && Android.applyWebTheme(id); } catch (e) {} })(),
       SL.emit("theme:change", id),
       !silent)
     ) {
@@ -3029,6 +3030,7 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
       SL.emit("prefs:change", { key, value, prefs }));
   }
   function init() {
+    try { var nt = window.Android && Android.getWebTheme && Android.getWebTheme(); if (nt && nt !== current() && info(nt)) apply(nt, { persist: !0, silent: !0 }); } catch (e) {}
     (SL.custom.init(),
       info(current()) ? root.setAttribute("data-scheme", scheme()) : apply("dream", { persist: !1 }),
       reflect(),
