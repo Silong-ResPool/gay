@@ -1025,6 +1025,7 @@ let patchCv = null, patchCtx = null; // 补洞层：绘制区手绘的内容暂�
 let maskCv = null, tintCv = null, animCv = null;
 /* 融合选区轮廓：只在 mask 变化时重算一次，渲染循环内不 getImageData；抽取失败则降级回矢量组描边 */
 let contourCache = { outer: [], holes: [], dirty: true, degraded: false, reason: '' };
+const typeContourCache = new Map();
 const contourStat = { computes: 0, lastMs: 0, fallback: false };
 let lastExtractMs = 0;
 let bgImage = null;
@@ -1598,8 +1599,9 @@ function applyCuts(x, it, s) {
   x.restore();
 }
 function cutTargets() {
-  if (sel && SEL_TYPES.includes(sel.type)) return [sel];
-  return items.filter(i => SEL_TYPES.includes(i.type) && !i.hidden);
+  // 只减当前套索类型：不同类型各自独立，不能互相挖洞
+  if (sel && sel.type === lassoType) return [sel];
+  return items.filter(i => i.type === lassoType && !i.hidden);
 }
 function addCut(c) {
   const T = cutTargets();
@@ -1756,14 +1758,10 @@ function rebuildKeyMask() {
 }
 
 /* animMask：动效选区，只决定哪些像素被 breath/swing/jitter/wave/pulse/glow/pin/活塞 驱动；永不参与图像 alpha */
-function rebuildAnimMask() {
-  if (!animCv || animCv.width !== W || animCv.height !== H) animCv = new OffscreenCanvas(W, H);
-  const x = animCv.getContext('2d', { willReadFrequently: true });
-  x.setTransform(1, 0, 0, 1, 0, 0);
-  x.clearRect(0, 0, W, H);
-  // 动画选区 = 各套索/涂抹区域的并集，扣掉各自的 cuts（与烘焙贴图一致）
+function paintAnimMask(ctx, onlyType) {
   for (const it of items) {
     if (!SEL_TYPES.includes(it.type) || it.hidden) continue;
+    if (onlyType && it.type !== onlyType) continue;
     const c = new OffscreenCanvas(W, H), y = c.getContext('2d');
     y.fillStyle = '#fff'; y.strokeStyle = '#fff'; y.lineCap = 'round'; y.lineJoin = 'round';
     itemPaths(it).forEach((R, k) => {
@@ -1775,12 +1773,32 @@ function rebuildAnimMask() {
       } else if (R.length >= 3) { y.beginPath(); R.forEach((p, i) => i ? y.lineTo(p[0], p[1]) : y.moveTo(p[0], p[1])); y.closePath(); y.fill(); }
     });
     applyCuts(y, it, 1);
-    x.drawImage(c, 0, 0);
+    ctx.drawImage(c, 0, 0);
   }
+}
+
+function rebuildAnimMask() {
+  if (!animCv || animCv.width !== W || animCv.height !== H) animCv = new OffscreenCanvas(W, H);
+  const x = animCv.getContext('2d', { willReadFrequently: true });
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.clearRect(0, 0, W, H);
+  // 每个类型单独成组：同类型多条路径才融合；不同类型只叠加显示，不合并
+  paintAnimMask(x, null);
   const d = x.getImageData(0, 0, W, H).data;
   animA = new Uint8Array(W * H);
   for (let p = 0; p < W * H; p++) animA[p] = d[p * 4 + 3];
   contourCache.dirty = true;
+  typeContourCache.clear();
+}
+
+function typeAnimA(type) {
+  const c = new OffscreenCanvas(W, H), y = c.getContext('2d', { willReadFrequently: true });
+  y.clearRect(0, 0, W, H);
+  paintAnimMask(y, type);
+  const d = y.getImageData(0, 0, W, H).data;
+  const out = new Uint8Array(W * H);
+  for (let p = 0; p < W * H; p++) out[p] = d[p * 4 + 3];
+  return out;
 }
 
 function buildKey() {
@@ -1983,10 +2001,11 @@ function maskEdgeCount() {
   return n;
 }
 /* 从 maskCv 二值图抽出并集外轮廓 + 内洞轮廓（边段链接成闭合环），带最大步数保护 */
-function extractContours() {
+function extractContours(srcA) {
   const n = W * H;
-  if (!animA || n === 0) return { outer: [], holes: [] };
-  const fg = p => p >= 0 && p < n && animA[p] >= 128;
+  const A = srcA || animA;
+  if (!A || n === 0) return { outer: [], holes: [] };
+  const fg = p => p >= 0 && p < n && A[p] >= 128;
   const edges = [];
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
@@ -2056,7 +2075,7 @@ function getContours() {
   if (contourCache.outer.length && now - lastExtractMs < 80) { contourCache.dirty = false; return contourCache; }
   lastExtractMs = now;
   try {
-    const r = extractContours();
+    const r = extractContours(animA);
     contourCache.outer = r.outer;
     contourCache.holes = r.holes;
     contourCache.degraded = false;
@@ -2076,6 +2095,21 @@ function getContours() {
 }
 
 /* 降级兜底：抽取失败时退回原矢量组描边（同组多子路径一次描边） */
+function getTypeContours(type) {
+  let e = typeContourCache.get(type);
+  if (e && !e.dirty) return e;
+  e = { outer: [], holes: [], dirty: false, degraded: false };
+  try {
+    const r = extractContours(typeAnimA(type));
+    e.outer = r.outer; e.holes = r.holes;
+  } catch (err) {
+    e.degraded = true;
+    console.warn('type contour extractor fell back for ' + type + ': ' + ((err && err.message) || err));
+  }
+  typeContourCache.set(type, e);
+  return e;
+}
+
 function drawVectorStrokes() {
   vc.save();
   vc.lineJoin = 'round'; vc.lineCap = 'round';
@@ -2094,8 +2128,8 @@ function drawVectorStrokes() {
 }
 
 function drawMaskContours() {
-  const c = getContours();
-  if (c.degraded || (!c.outer.length && !c.holes.length)) { drawVectorStrokes(); return; }
+  const types = SEL_TYPES.filter(tp => items.some(it => it.type === tp && !it.hidden));
+  if (!types.length) { drawVectorStrokes(); return; }
   const addLoop = (path, loop) => {
     if (loop.length < 3) return;
     path.moveTo(loop[0][0], loop[0][1]);
@@ -2104,22 +2138,32 @@ function drawMaskContours() {
   };
   vc.save();
   vc.lineJoin = 'round'; vc.lineCap = 'round';
-  // 填充：内外环合并成一条路径，evenodd 一次性半透明，不叠 alpha
-  const fillPath = new Path2D();
-  c.outer.forEach(l => addLoop(fillPath, l));
-  c.holes.forEach(l => addLoop(fillPath, l));
-  vc.globalAlpha = .12;
-  vc.fillStyle = '#a78bfa';
-  vc.fill(fillPath, 'evenodd');
-  vc.globalAlpha = 1;
-  // 外轮廓紫
-  vc.strokeStyle = '#a78bfa';
-  vc.lineWidth = 1.6 / (metrics.s || 1);
-  for (const loop of c.outer) { const p = new Path2D(); addLoop(p, loop); vc.stroke(p); }
-  // 内洞红
-  vc.strokeStyle = '#fb7185';
-  for (const loop of c.holes) { const p = new Path2D(); addLoop(p, loop); vc.stroke(p); }
+  let drawn = false;
+  // 每种套索类型各自一条轮廓：同类型内部融合，不同类型只叠加、不合并
+  for (const tp of types) {
+    const c = getTypeContours(tp);
+    if (c.degraded || (!c.outer.length && !c.holes.length)) continue;
+    drawn = true;
+    const active = tp === lassoType;
+    const color = COL[tp] || '#a78bfa';
+    const fillPath = new Path2D();
+    c.outer.forEach(l => addLoop(fillPath, l));
+    c.holes.forEach(l => addLoop(fillPath, l));
+    vc.globalAlpha = active ? .14 : .055;
+    vc.fillStyle = color;
+    vc.fill(fillPath, 'evenodd');
+    vc.globalAlpha = active ? 1 : .4;
+    vc.strokeStyle = color;
+    vc.lineWidth = (active ? 1.7 : 1.15) / (metrics.s || 1);
+    for (const loop of c.outer) { const p = new Path2D(); addLoop(p, loop); vc.stroke(p); }
+    if (active) {
+      vc.strokeStyle = '#fb7185';
+      vc.globalAlpha = .8;
+      for (const loop of c.holes) { const p = new Path2D(); addLoop(p, loop); vc.stroke(p); }
+    }
+  }
   vc.restore();
+  if (!drawn) drawVectorStrokes();
 }
 
 function drawGuides(s, ox, oy) {
@@ -2837,7 +2881,7 @@ function finishAction() {
     } else if (a.target === 'animCut') {
       addCut({ kind: 'brush', pts: a.pts, r: a.r });
     } else if (a.target === 'animAdd') {
-      const it = sel && SEL_TYPES.includes(sel.type) ? sel : items.find(x => x.type === lassoType);
+      const it = sel && sel.type === lassoType ? sel : items.find(x => x.type === lassoType);
       if (!it) { toast('先用套索圈一个动画区域，再来涂抹补充'); return; }
       it.paths.push(a.pts.map(p => [p[0] - (it.ox || 0), p[1] - (it.oy || 0)]));
       (it.shapes = it.shapes || []).push('brush');
@@ -5997,7 +6041,7 @@ const TOOL_HELP = {
   eye: '点一下瞳孔大小，眨眼时自动盖眼皮，可调眼皮与睫毛颜色。',
   brush: '单指按住涂抹，涂到的部分就是要留下的主体（适合抠像）。',
   eraser: '擦掉已经涂到 / 圈到、但不想保留的多余范围，只动选区不动图。',
-  keylass: '加选：一圈把主体套住，并入当前选区；同区域多次套取会融合成一个选区，只留一条外轮廓。',
+  keylass: '加选：一圈把主体套住，并入当前类型选区；同类型多次套取才会融合成一条外轮廓，不同类型各自独立、只叠加显示。',
   sublass: '减选：再套一圈把圈中部分从选区挖掉；反向：当前笔画语义取反（加↔减）。',
   piston: '两步。① 拖一条切口线（只有这条是判定线）② 点「添加主体」把自己框的那块像素绑上去。',
   bone: '画骨骼链：点击落关节、拖拽连成骨段，可多链；选中关节后用角度/坐标滑杆摆姿，在时间轴打关键帧，圈选区域或贴图绑定到骨骼即可随动。',
