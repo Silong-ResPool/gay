@@ -2258,7 +2258,8 @@ function drawMaskContours() {
   if (!lassoOverlap) for (const it of items) {
     if (it.hidden || !SEL_TYPES.includes(it.type) || it.type === showType) continue;
     const oc = COL[it.type] || '#a78bfa';
-    vc.globalAlpha = .42;
+    // 其它类型只留极淡提示，避免画布看着像"全都叠在一起"
+    vc.globalAlpha = .14;
     vc.strokeStyle = oc;
     for (const R of itemPaths(it)) {
       if (!R || R.length < 2) continue;
@@ -4632,6 +4633,10 @@ function setZone(z) {
   // 动图区隐藏 Live2D 入口；Live2D 区才显示
   const l2 = $('#l2dBtn'); if (l2) l2.style.display = z === 'l2d' ? '' : 'none';
   if (z === 'anim') { const w = $('#l2dWrap'); if (w) w.classList.remove('on'); }
+  // 一进 Live2D 区就直接打开模型台：底部模型导航栏随之可见，不用再找按钮
+  if (z === 'l2d') setTimeout(function () {
+    try { if (window.__L2DKit && zone === 'l2d') window.__L2DKit.open(); } catch (e) {}
+  }, 320);
   needsDraw = true;
 }
 function switchTab(name) {
