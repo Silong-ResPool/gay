@@ -49,11 +49,12 @@ svg{display:block}
 }
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .logo{
-  width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;
+  width:132px;height:40px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;
   font-weight:800;font-size:17px;letter-spacing:0;color:#fff;
-  background:linear-gradient(145deg,#d8ccff,#8b5cf6 48%,#4f46e5);
-  box-shadow:0 8px 22px rgba(124,58,237,.55),inset 0 1px 0 rgba(255,255,255,.55);
+  background:transparent;box-shadow:none;overflow:hidden;
 }
+.logo img{width:100%;height:100%;object-fit:contain;object-position:center;border-radius:inherit;display:block}
+@media (max-width:720px){.logo{width:76px;height:23px;border-radius:6px}}
 .brand-txt{min-width:0}
 .brand-txt h1{margin:0;font-size:15px;font-weight:700;letter-spacing:.1em;white-space:nowrap}
 .brand-txt span{display:block;font-size:8px;letter-spacing:.34em;color:var(--muted);margin-top:1px;white-space:nowrap}
@@ -722,13 +723,153 @@ select{
 #verBar.on{display:flex}
 #verBar button{padding:4px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.18);color:#fff;font-size:11.5px}
 .l2d-nav-btn.back{background:rgba(255,255,255,.05);border-color:rgba(167,139,250,.4);color:#cfc7ee}
+
+#comboSheet{position:fixed;z-index:70;left:50%;transform:translateX(-50%);bottom:96px;width:min(420px,94vw);
+  background:rgba(16,10,32,.96);border:1px solid rgba(167,139,250,.38);border-radius:16px;padding:12px;
+  box-shadow:0 18px 46px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);display:none}
+#comboSheet.on{display:block}
+#comboSheet h4{margin:0 0 8px;font-size:12.5px;color:#e6e0ff;display:flex;align-items:center;gap:6px}
+#comboSheet .cbtn{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+#comboSheet .cbtn button{flex:1 1 30%;padding:7px 8px;font-size:11.5px}
+#comboName{width:100%;padding:7px 10px;border-radius:10px;border:1px solid rgba(167,139,250,.3);
+  background:rgba(255,255,255,.05);color:#eee;font-size:12px;margin-bottom:6px}
+#comboSheet .crow{display:flex;align-items:center;gap:8px;margin:4px 0}
+#comboSheet .crow label{flex:0 0 62px;font-size:11px;color:#bdb4dd}
+#comboSheet .crow input[type=range]{flex:1 1 auto}
+#comboSheet .tiny{margin:0;font-size:10px}
+
+/* ===== 全屏工作区（PS 式：顶部栏 / 工具快捷栏 / 右侧参数抽屉） ===== */
+body.fs{-webkit-user-select:none;user-select:none}
+body.fs input,body.fs textarea,body.fs select,body.fs [contenteditable]{-webkit-user-select:text;user-select:text}
+body.fs .stage{position:fixed;inset:0;border-radius:0;z-index:60}
+body.fs header{position:fixed;top:0;left:0;right:0;z-index:62}
+body.fs .dock{display:none}
+body.fs #appDock{display:none}
+body.fs header{box-shadow:0 1px 0 rgba(167,139,250,.16),0 20px 44px -30px rgba(0,0,0,.9)}
+body.fs .panel{
+  position:fixed;top:56px;right:0;bottom:0;width:min(360px,42vw);z-index:63;
+  background:linear-gradient(180deg,rgba(19,13,34,.9),rgba(9,7,18,.95));
+  border-radius:16px 0 0 16px;transform:translateX(102%);transition:transform .22s cubic-bezier(.2,.8,.3,1);
+  box-shadow:-18px 0 48px rgba(0,0,0,.55);
+}
+body.fs.panelOn .panel{transform:none}
+#panelClose{display:none;position:absolute;top:8px;right:10px;z-index:5}
+body.fs #panelClose{display:inline-flex}
+#fsBar{
+  display:none;position:fixed;z-index:64;left:0;right:0;bottom:0;
+  padding:7px 10px calc(7px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,rgba(14,10,26,.55),rgba(10,7,20,.94));
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  border-top:1px solid rgba(167,139,250,.22);
+  gap:6px;align-items:center;
+}
+body.fs #fsBar{display:flex}
+#fsTools{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;flex:1 1 auto;min-width:0;scrollbar-width:none;-ms-overflow-style:none}
+#fsTools::-webkit-scrollbar{display:none}
+#fsTools .fst{
+  flex:0 0 auto;display:inline-flex;flex-direction:column;align-items:center;gap:2px;
+  min-width:52px;padding:5px 6px;border-radius:11px;border:1px solid transparent;
+  background:rgba(255,255,255,.04);color:#cfc9ea;font-size:9.5px;line-height:1;
+}
+#fsTools .fst svg{width:16px;height:16px}
+#fsTools .fst.on{border-color:rgba(167,139,250,.6);background:linear-gradient(150deg,rgba(167,139,250,.28),rgba(124,58,237,.12));color:#fff;box-shadow:0 8px 20px -12px rgba(124,58,237,.9)}
+#fsCtl{display:flex;gap:4px;flex:0 0 auto;align-items:center}
+#fsCtl button{width:34px;height:34px;border-radius:11px;border:1px solid rgba(167,139,250,.28);background:rgba(255,255,255,.05);color:#d8d2f0;display:grid;place-items:center}
+#fsCtl button.on{background:linear-gradient(145deg,#a78bfa,#7c3aed);color:#fff;border-color:transparent}
+body.fs.left #fsBar{
+  left:0;right:auto;top:60px;bottom:0;flex-direction:column;align-items:stretch;
+  border-top:0;border-right:1px solid rgba(167,139,250,.22);width:104px;
+  padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));
+}
+body.fs.left #fsTools{flex:1 1 auto;flex-direction:column;overflow-x:hidden;overflow-y:auto;width:100%;min-height:0}
+body.fs.left #fsTools .fst{
+  flex-direction:row;justify-content:flex-start;align-items:center;gap:6px;
+  min-width:0;width:100%;height:31px;min-height:31px;
+  font-size:9.5px;padding:0 6px 0 10px;white-space:nowrap;border-radius:10px;
+}
+body.fs.left #fsTools .fst svg{width:15px;height:15px;flex:0 0 15px}
+body.fs.left #fsTools{gap:3px}
+body.fs.left #fsCtl{flex:0 0 auto;flex-direction:column;width:100%;gap:4px;border-top:1px solid rgba(167,139,250,.18);padding-top:7px;margin-top:2px}
+body.fs.left #fsCtl button{width:100%;height:31px;min-height:31px;max-height:31px;flex:0 0 31px}
+#fsCtl button svg{width:16px;height:16px;flex:0 0 auto}
+body.fs.left .stage{left:104px}
+body.fs.left .panel{top:56px}
+/* 左栏滚动渐隐提示 + 精致描边 */
+/* 全屏二级工具条：把 dock 里的 #lassoRow 浮到画布底部（套索类型/图形类型/叠加/套索-涂抹切换） */
+body.fs .dock{display:contents}
+body.fs .dock .dock-head,body.fs .dock #toolRow{display:none!important}
+body.fs #lassoRow{position:fixed;left:104px;right:0;bottom:0;z-index:63;margin:0;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));border:0;border-radius:0;
+  border-top:1px solid rgba(167,139,250,.3);
+  background:linear-gradient(180deg,rgba(14,10,26,.94),rgba(10,7,20,.98));
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  box-shadow:0 -12px 30px rgba(0,0,0,.45);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+body.fs #lassoRow::-webkit-scrollbar{display:none}
+body.fs #lassoRow.on{display:flex}
+body.fs:not(.left) #lassoRow{bottom:66px}
+@media (max-width:760px){
+  body.fs #lassoRow{left:84px;gap:6px;padding:7px 9px calc(7px + env(safe-area-inset-bottom,0px))}
+  body.fs:not(.left) #lassoRow{bottom:62px}
+  body.fs #lassoRow .sub-label{display:none}
+  body.fs #lassoRow .chip{padding:4px 9px;font-size:10px}
+  body.fs #lassoRow .ov-btn{font-size:10px;padding:4px 8px}
+  body.fs #lassoRow{flex-wrap:wrap;row-gap:5px;max-height:100px}
+  body.fs #lassoRow #lassoWrap,body.fs #lassoRow #shapeChips{flex:1 1 100%;order:1;min-width:0}
+  body.fs #lassoRow #lassoChips{width:100%}
+  body.fs #lassoRow .ov-btn,body.fs #lassoRow #shapeSeg{order:2}
+}
+body.fs #fsBar::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,rgba(167,139,250,.45),rgba(167,139,250,.06) 55%,rgba(167,139,250,.3));pointer-events:none}
+body.fs.left #fsTools{scrollbar-width:thin;scrollbar-color:rgba(167,139,250,.55) transparent}
+body.fs.left #fsTools::-webkit-scrollbar{display:block;width:5px}
+body.fs.left #fsTools::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(167,139,250,.65),rgba(124,58,237,.5));border-radius:4px}
+body.fs.left #fsTools{mask-image:linear-gradient(180deg,transparent 0,#000 7px,#000 calc(100% - 9px),transparent 100%);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 7px,#000 calc(100% - 9px),transparent 100%)}
+body.fs.left #fsTools .fst.on{box-shadow:0 0 0 1px rgba(167,139,250,.5),0 6px 18px -8px rgba(124,58,237,.9)}
+/* 手机 / 窄屏：左栏 76、面板全宽上拉、参数三列压缩 */
+@media (max-width:760px){
+  body.fs.left #fsBar{width:84px;padding:6px 5px calc(8px + env(safe-area-inset-bottom,0px))}
+  body.fs.left .stage{left:84px}
+  body.fs.left #fsTools .fst{flex-direction:column;justify-content:center;align-items:center;gap:2px;height:44px;min-height:44px;padding:3px 2px;font-size:8.5px;border-radius:9px}
+  body.fs.left #fsTools .fst svg{width:15px;height:15px;flex:0 0 15px}
+  body.fs.left #fsCtl button{height:29px;min-height:29px;max-height:29px;flex:0 0 29px}
+  body.fs .panel,body.fs.left .panel{top:auto;left:84px;right:0;bottom:0;width:auto;height:min(58dvh,540px);
+    min-height:0;max-height:min(58dvh,540px);
+    border-radius:16px 16px 0 0;transform:translateY(103%);
+    border-right:0;border-bottom:0;box-shadow:0 -20px 50px rgba(0,0,0,.62)}
+  body.fs.panelOn .panel{transform:none;opacity:1;pointer-events:auto}
+  body.fs .panel .panes{padding:9px 10px}
+  body.fs .panel .prow{grid-template-columns:60px 1fr 36px;gap:5px;font-size:11px}
+  body.fs .panel .prow label{font-size:10.5px}
+  body.fs .panel .prow output{font-size:10.5px}
+  body.fs .panel .selbar .sel-name{font-size:11px}
+  body.fs .panel .sec{padding:10px}
+  body.fs .panel .sec-t{font-size:11px}
+  body.fs .topbar,body.fs header{padding:0 8px;gap:6px}
+  body.fs .brand{gap:7px;min-width:0}
+  body.fs .brand .logo{width:30px;height:30px}
+  body.fs .brand-txt h1{font-size:12.5px;letter-spacing:-.2px;white-space:nowrap}
+  body.fs .brand-txt span{display:none}
+  body.fs .top-actions{gap:3px}
+  body.fs .top-actions button,body.fs .top-actions .ibtn{width:30px;min-width:30px;height:30px;border-radius:9px}
+}
+#perfTip{
+  display:none;position:fixed;z-index:66;left:50%;transform:translateX(-50%);bottom:84px;
+  max-width:min(440px,92vw);padding:10px 14px;border-radius:14px;
+  background:rgba(30,16,48,.96);border:1px solid rgba(251,146,60,.55);color:#ffe6cc;font-size:12px;
+  box-shadow:0 16px 40px rgba(0,0,0,.5);line-height:1.6;
+}
+#perfTip.on{display:block}
+#perfTip b{color:#fdba74}
+#perfTip .acts{display:flex;gap:8px;margin-top:7px}
+#perfTip .acts button{flex:1}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <div class="logo">L2</div>
+      <div class="logo"><img src="https://silong-respool.github.io/gay/logo.png" alt="巳泷资源库" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='../../assets/img/logo.webp'"></div>
       <div class="brand-txt"><h1>L2D 与动图制作</h1><span>LIVE2D · GIF STUDIO · <b id="appVer">dev</b></span></div>
     </div>
     <div class="top-actions">
@@ -757,6 +898,10 @@ select{
       </button>
       <button class="ibtn on" id="selBtn" title="显示 / 隐藏选区（H）">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5l18 14"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.2 2.9M6.1 6.1A16.9 16.9 0 0 0 2 12s3.6 7 10 7c1.9 0 3.5-.5 4.8-1.3"/><path d="M9.9 9.9a2.8 2.8 0 0 0 4 4"/></svg>
+      </button>
+
+      <button class="ibtn" id="comboBtn" title="组合动效 / 预制动作组">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="1.6"/><rect x="14" y="4" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><path d="M14 17.5h7M17.5 14v7"/></svg>
       </button>
       <button class="ibtn" id="gridBtn" title="像素网格（放大 ≥8 倍时显示）">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
@@ -830,6 +975,7 @@ select{
     </div>
 
     <aside class="panel">
+      <button class="mini" id="panelClose" title="收起参数面板">×</button>
       <button class="sheet-grip" id="sheetGrip" type="button" aria-label="收起参数面板"><i></i><span>参数面板</span><em>收起</em></button>
       <div class="tabs" id="tabs">
         <button class="tab on" data-tab="param">参数</button>
@@ -877,6 +1023,7 @@ select{
             <div class="row">
               <label class="checkline"><input type="checkbox" id="keyOn"><span class="box"></span>启用抠像</label>
               <label class="colorline">背景色<input type="color" id="keyColor" value="#00ff00"></label>
+              <button class="mini" id="keyPreviewBtn" title="涂抹时不改动底图，点这里才应用抠像">预览抠像</button>
             </div>
             <div id="keyP"></div>
           </div>
@@ -976,6 +1123,36 @@ select{
             <div class="sec-t">参数说明 <em>按类型分组</em></div>
             <div class="help-params" id="paramHelp"></div>
           </div>
+          <div class="sec">
+            <div class="sec-t">界面设置 <em>全屏工作区 · 性能保护</em></div>
+            <div class="prow">
+              <label>全屏快捷栏</label>
+              <div class="seg" id="fsModeSeg" style="flex:1 1 auto">
+                <button data-mode="bottom" class="on">底部横栏</button>
+                <button data-mode="left">左侧竖栏</button>
+              </div>
+            </div>
+            <div class="prow">
+              <label>落笔后开面板</label>
+              <div class="seg" id="autoPanelSeg" style="flex:1 1 auto">
+                <button data-a="on" class="on">开启</button>
+                <button data-a="off">关闭</button>
+              </div>
+            </div>
+            <div class="prow">
+              <label>性能保护</label>
+              <div class="seg" id="perfModeSeg" style="flex:1 1 auto">
+                <button data-m="on" class="on">自动暂停</button>
+                <button data-m="off">关闭</button>
+              </div>
+            </div>
+            <div class="prow">
+              <label>卡顿阈值</label>
+              <input id="perfMsRange" type="range" min="30" max="200" step="1" value="110">
+              <output id="perfMsOut">110ms</output>
+            </div>
+            <div class="tiny">阈值越大越不敏感：帧间隔超过它并持续约半秒才暂停播放，流畅设备不会提示。暂停后点提示条上的「适应屏幕」即可缩小画面继续。</div>
+          </div>
         </section>
 
         <section class="pane" data-pane="export">
@@ -1013,9 +1190,13 @@ select{
           </div>
           <div class="btn-row">
             <button class="btn-primary btn-wide" id="gifBtn">导出 GIF</button>
+            <button class="btn-primary btn-wide" id="htmlBtn">导出交互 HTML</button>
+          </div>
+          <div class="btn-row" style="margin-top:7px">
             <button class="ghost btn-wide" id="webpBtn">导出 WebP</button>
             <button class="ghost btn-wide" id="pngBtn">导出 PNG</button>
           </div>
+          <div class="tiny" style="margin-top:6px">交互 HTML＝底图＋当前所有动效打包成一个网页文件，双击打开即可点按 / 长按 / 双击触发，可离线发给别人玩；不需要 GIF 管线，几秒就能出。</div>
           <div class="btn-row" style="margin-top:7px">
             <button class="ghost btn-wide" id="saveBtn">保存工程</button>
             <label class="ghost btn-wide">载入工程<input id="loadFile" type="file" accept=".json,application/json" hidden></label>
@@ -1103,6 +1284,26 @@ select{
   <input type="file" id="l2dDir" webkitdirectory directory multiple hidden>
 </div>
 
+
+<div id="comboSheet">
+  <h4>组合动效 · 预制动作组 <button class="mini" id="comboClose" style="margin-left:auto">关闭</button></h4>
+  <input id="comboName" placeholder="给这套动效起个名字（保存后就是文件名）" maxlength="40">
+  <div class="cbtn">
+    <button class="mini" id="comboSaveBtn">保存为组合</button>
+    <button class="mini" id="comboOpenBtn">套用组合</button>
+    <button class="mini" id="comboSplitBtn">拆分单个</button>
+  </div>
+  <div id="comboAdjust" hidden>
+    <div class="tiny" id="comboTip">整体调整对整组生效；拆分后可单独调每个标记</div>
+    <div class="crow"><label>整体 X</label><input type="range" id="cX" min="-400" max="400" step="1" value="0"></div>
+    <div class="crow"><label>整体 Y</label><input type="range" id="cY" min="-400" max="400" step="1" value="0"></div>
+    <div class="crow"><label>缩放</label><input type="range" id="cS" min="30" max="220" step="1" value="100"></div>
+    <div class="crow"><label>旋转</label><input type="range" id="cR" min="-180" max="180" step="1" value="0"></div>
+  </div>
+  <div id="comboList" class="tiny" style="margin-top:6px"></div>
+</div>
+<input type="file" id="comboFile" accept=".json,.combo.json,.l2dcombo.json" hidden>
+
 <div id="brushFloat" class="brush-float" hidden>
   <div class="bf-t">画笔参数 <button id="bfClose" title="关闭">×</button></div>
   <div class="prow"><label>大小</label><input id="floatSize" type="range" min="1" max="20" step="1" value="6"><output id="floatSizeV">6%</output></div>
@@ -1110,6 +1311,32 @@ select{
   <div class="prow" id="floatColorRow"><label>颜色</label><input type="color" id="floatColor" value="#7c5cff"></div>
 </div>
 
+
+<nav id="fsBar">
+  <div id="fsTools"></div>
+  <div id="fsCtl">
+    <button id="fsPlay" title="播放 / 暂停"></button>
+    <button id="fsParam" title="参数面板">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h8M16 17h4"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="17" r="2"/></svg>
+    </button>
+    <button id="fsBrush" title="笔刷参数">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c3-1 4-3 5-5l8-9 3 3-9 8c-2 1-4 2-5 5"/><path d="M14 5l4 4"/></svg>
+    </button>
+    <button id="fsFit" title="适应屏幕">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg>
+    </button>
+    <button id="fsExit" title="退出全屏">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+</nav>
+<div id="perfTip">
+  <b>设备有点吃力，已自动暂停</b><br>缩小画面（适应屏幕）再播放会更顺；也可在「说明 → 界面设置」里放宽性能阈值。
+  <div class="acts">
+    <button class="mini" id="perfFit">适应屏幕并继续</button>
+    <button class="mini" id="perfOff">本次不再提示</button>
+  </div>
+</div>
 <nav id="appDock" aria-label="底部导航">
   <button class="dock-btn on" data-zone="anim" title="动图制作">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>
@@ -1140,6 +1367,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ------------------------- 图标 ------------------------- */
 const ICON = {
+  shield: '<path d="M12 3 19 6v5.4C19 16.8 16 20 12 21.4 8 20 5 16.4 5 11.4V6z"/><path d="M9 11.6l2.1 2.1 3.9-4"/>',
   lasso: '<path d="M4.5 11.5c0-3.8 3.4-6.8 7.7-6.8s7.7 3 7.7 6.8c0 2.4-1.4 4.5-3.6 5.7"/><path d="M8.6 17.6c-1 1.5-1.6 2.6-1.6 3.4"/><circle cx="12.2" cy="11.5" r=".6" fill="currentColor"/><path d="M9 7.2c1-.4 2-.6 3.2-.6"/>',
   line: '<path d="M4 18.5c3.6-.6 5.6-5.4 8.6-7.6 2.2-1.6 4.4-2.4 7-2.4"/><circle cx="4" cy="18.5" r="1.7"/>',
   eye: '<path d="M2.5 12s3.6-5.7 9.5-5.7S21.5 12 21.5 12s-3.6 5.7-9.5 5.7S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/>',
@@ -1163,8 +1391,8 @@ const vc = view.getContext('2d');
 const stage = $('#stage');
 
 const MAXITEM = 42;
-const COL = { breath: '#67e8f9', swing: '#a78bfa', jitter: '#fbbf24', pin: '#fb7185', wave: '#38bdf8', pulse: '#f472b6', glow: '#c9a8ff', hair: '#f472b6', eye: '#ffffff', piston: '#ffd166', texture: '#8ee6c8', bounce: '#ff9f6e', elastic: '#7dd3fc', wobble: '#bef264', spin: '#f0abfc', scalePulse: '#fda4af', follow: '#93c5fd' };
-const NAME = { breath: '呼吸套索', swing: '摆动套索', jitter: '抖动套索', wave: '波浪套索', pulse: '脉动套索', glow: '发光套索', pin: '固定套索', hair: '头发线条', eye: '眨眼', piston: '活塞往复', texture: '贴图', bounce: '弹跳套索', elastic: '回弹套索', wobble: '摇摆套索', spin: '旋转套索', scalePulse: '缩放脉冲', follow: '跟随套索' };
+const COL = { breath: '#67e8f9', swing: '#a78bfa', jitter: '#fbbf24', pin: '#fb7185', wave: '#38bdf8', pulse: '#f472b6', glow: '#c9a8ff', hair: '#f472b6', twitch: '#fb923c', eye: '#ffffff', piston: '#ffd166', texture: '#8ee6c8', bounce: '#ff9f6e', elastic: '#7dd3fc', wobble: '#bef264', spin: '#f0abfc', scalePulse: '#fda4af', follow: '#93c5fd' };
+const NAME = { breath: '呼吸套索', swing: '摆动套索', jitter: '抖动套索', wave: '波浪套索', pulse: '脉动套索', glow: '发光套索', pin: '固定套索', hair: '飘动线条', twitch: '抽动线条', eye: '眨眼', piston: '活塞往复', texture: '贴图', bounce: '弹跳套索', elastic: '回弹套索', wobble: '摇摆套索', spin: '旋转套索', scalePulse: '缩放脉冲', follow: '跟随套索' };
 
 let SRC = null, W = 0, H = 0;
 /* 上传原图文件名（去扩展名），导出命名统一取用；无图回退「动图」 */
@@ -1175,6 +1403,7 @@ let baseData = null, keyData = null, keyAlpha = null, maskA = null; // maskA = k
 let animA = null; // animMask 动效选区（只决定哪些像素被动效驱动，永不参与 alpha）
 let holeCv = null, hasHole = false;
 let patchCv = null, patchCtx = null; // 补洞层：绘制区手绘的内容暂存于此，确认后合入贴图
+let patchStrokes = [];              // 补洞笔画（可撤销：历史里存笔画而不是整张图）
 let maskCv = null, tintCv = null, animCv = null;
 /* 融合选区轮廓：只在 mask 变化时重算一次，渲染循环内不 getImageData；抽取失败则降级回矢量组描边 */
 let contourCache = { outer: [], holes: [], dirty: true, degraded: false, reason: '' };
@@ -1218,6 +1447,7 @@ const DEFT = {
   pulse: [['amp', '缩放%', 0, 20, .5, '围绕质心放大/收缩'], ['cycles', '脉动次数', 1, 8, 1, '每循环几次'], ['phase', '相位', 0, 360, 5, '错开节奏'], ['feather', '边缘羽化', 0, 400, 1, '']],
   glow: [['color', '发光颜色', '', '', '', '辉光 RGB'], ['amp', '亮度%', 0, 150, 5, '叠加强度'], ['cycles', '闪烁次数', 1, 8, 1, '每循环明暗次数'], ['phase', '相位', 0, 360, 5, '错开节奏'], ['feather', '边缘羽化', 0, 400, 1, '']],
   hair: [['amp', '摆动强度', 0, 120, 1, ''], ['dir', '方向°', 0, 180, 1, '0=左右 90=上下'], ['cycles', '速度', 1, 4, 1, ''], ['wave', '波长', 60, 1600, 10, '越长越顺滑'], ['phase', '相位°', 0, 360, 5, ''], ['radius', '影响半径', 6, 320, 2, '线条两侧范围']],
+  twitch: [['amp', '抽动强度', 0, 120, 1, '沿轨迹方向来回抽'], ['cycles', '速度', 1, 4, 1, ''], ['wave', '波长', 60, 1600, 10, '控制波动沿路径传播的疏密'], ['phase', '相位°', 0, 360, 5, ''], ['radius', '影响半径', 6, 320, 2, '线条两侧范围']],
   eye: [['rw', '眼睛半宽', 5, 220, 1, ''], ['rh', '眼睛半高', 3, 130, 1, ''], ['ang', '倾斜角°', -90, 90, 1, ''], ['count', '眨眼次数', 1, 4, 1, '每循环'], ['dur', '单次时长', .1, .6, .01, '秒'], ['at', '开始位置%', 0, 90, 1, ''], ['line', '睫毛线粗', 0, 10, .5, ''], ['lidLen', '眼皮长度', .5, 1.6, .05, '越大眼皮盖得越多'], ['lidMix', '眼皮色浓度', 0, 100, 1, '%'], ['lashA', '睫毛透明度', 0, 100, 1, '%']],
   texture: [['w', '宽度', 20, 2400, 1, '像素'], ['h', '高度', 20, 2400, 1, '像素'], ['rot', '旋转°', -180, 180, 1, ''], ['al', '透明度', 0, 100, 1, '%'], ['amp', '浮动幅度', 0, 240, 1, '像素'], ['spd', '浮动速度', 0, 6, .5, '每循环几次'], ['axis', '浮动方向', 0, 2, 1, '0上下 1左右 2不动']],
   piston: [['travel', '行程', 0, 400, 1, '沿方向往复的像素'], ['wid', '主体宽(兜底)', 4, 400, 1, '未绑定时用'], ['speed', '速度', .5, 6, .5, '每循环往复次数'], ['phase', '相位', 0, 360, 5, ''], ['ang', '角度°', 0, 360, 1, '全向可调，0–360°'], ['cutW', '切口宽度', 1, 40, .5, ''], ['cutA', '切口深浅', 0, 100, 1, '%'], ['hole', '洞口长度', 60, 300, 10, '% 相对条宽'], ['feather', '边缘柔边', 0, 30, .5, '仅切口贴边窄带淡出，主体本体不模糊'], ['grad', '渐变长度', 0, 100, 10, '洞口阴影过渡范围']],
@@ -1282,13 +1512,82 @@ function prog(fs) {
 }
 
 let progCache = Object.create(null);
+/* [背景保护] 涂白的像素在 shader 里跳过位移，保持原样 */
+let protCv = null, protCtx = null, protStrokes = [], protTex = null, protW = 0, protH = 0;
+function ensureProtLayer() {
+  if (!SRC) return false;
+  if (!protCv || protW !== W || protH !== H) {
+    protCv = document.createElement('canvas'); protCv.width = W; protCv.height = H;
+    protCtx = protCv.getContext('2d');
+    protCtx.fillStyle = '#000'; protCtx.fillRect(0, 0, W, H);
+    protW = W; protH = H; protTex = null;
+  }
+  return true;
+}
+function paintProtDot(x, y, r) {
+  if (!ensureProtLayer()) return;
+  protCtx.fillStyle = '#fff';
+  protCtx.beginPath(); protCtx.arc(x, y, Math.max(1, r || brushRadius()), 0, TAU); protCtx.fill();
+}
+function paintProtSeg(x0, y0, x1, y1, r) {
+  const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / Math.max(2, (r || 8) * .35)));
+  for (let i = 1; i <= n; i++) paintProtDot(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, r);
+}
+function uploadProt() {
+  if (!ensureProtLayer()) return;
+  if (!protTex) protTex = newTex();
+  gl.bindTexture(gl.TEXTURE_2D, protTex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, protCv);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  needsDraw = true;
+}
+function redrawProt() {
+  if (!ensureProtLayer()) return;
+  protCtx.fillStyle = '#000'; protCtx.fillRect(0, 0, W, H);
+  for (const st of protStrokes) for (const p of st.pts) paintProtDot(p[0], p[1], st.r);
+  uploadProt();
+}
+function clearProt() { protStrokes = []; if (protCv) { protCtx.fillStyle = '#000'; protCtx.fillRect(0, 0, W, H); } uploadProt(); }
+function offsetPath(R, r) {
+  const out = [];
+  for (let i = 0; i < R.length; i++) {
+    const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)];
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+    out.push([R[i][0] - dy / L * r, R[i][1] + dx / L * r]);
+  }
+  return out;
+}
+function selBBox(it) {
+  const R = (it.type === 'hair' || it.type === 'twitch') ? (it.pts || []) : (it.paths || []).flat();
+  if (!R.length) return null;
+  let x = 1e9, y = 1e9, X = -1e9, Y = -1e9;
+  R.forEach(p => { x = Math.min(x, p[0]); y = Math.min(y, p[1]); X = Math.max(X, p[0]); Y = Math.max(Y, p[1]); });
+  return { x, y, X, Y };
+}
+function selVertexAt(it, x, y) {
+  const tol = 12 / (metrics.s || 1);
+  if (it.type === 'hair' || it.type === 'twitch') {
+    for (let i = 0; i < (it.pts || []).length; i++) if (Math.hypot(it.pts[i][0] - x, it.pts[i][1] - y) < tol) return { pi: -1, vi: i };
+    return null;
+  }
+  const R = it.paths || [];
+  for (let pi = 0; pi < R.length; pi++) for (let vi = 0; vi < (R[pi] || []).length; vi++) {
+    if (Math.hypot(R[pi][vi][0] - x, R[pi][vi][1] - y) < tol) return { pi, vi };
+  }
+  return null;
+}
 function build(key) {
   // 选择器前缀（overlay|squeeze|…）只用于切换 program 缓存，不是条目；解析时过滤掉非单字符类型，避免生成 tNaN 采样把位移污染成整幅透明
   const ent = key ? key.split('|').map(s => {
     const p = s.split(':');
     return { c: p[0], u: +p[1], ch: +p[2] };
   }).filter(e => e.c && e.c.length === 1) : [];
-  let u = 'uniform sampler2D img;uniform vec2 size;', body = '', eyes = '';
+  let u = 'uniform sampler2D img;uniform vec2 size;uniform sampler2D prot;uniform float hasProt;', body = '', eyes = '';
   const declared = new Set();
   const wOf = e => {
     const tx = 'texture2D(t' + e.u + ',uv)';
@@ -1322,6 +1621,7 @@ function build(key) {
     body += `{float wR=${wOf(e)};float cc=g${i}.x,ss=g${i}.y;vec2 rl=p-b${i}.xy;vec2 rr=vec2(rl.x*cc-rl.y*ss,rl.x*ss+rl.y*cc);off+=wR*(rr-rl);}`;
     if (c === 'b') body += `{float w=${wOf(e)};off+=w*(vec2(0.,a${i}.x)-(p-b${i}.xy)*a${i}.y);}`;
     if (c === 'h') body += `{vec4 m=texture2D(t${e.u},uv);float phh=a${i}.z-m.g*b${i}.x;off+=m.r*a${i}.xy*(sin(phh)+.2*sin(2.*phh+1.3));}`;
+    if (c === 'k') body += `{vec4 m=texture2D(t${e.u},uv);float phh=a${i}.z-m.g*b${i}.x;float ang=(m.b*2.0-1.0)*3.14159265;vec2 dir=vec2(cos(ang),sin(ang));off+=m.r*a${i}.xy*dir*(sin(phh)+.2*sin(2.*phh+1.3));}`;
     if (c === 's') body += `{float w=${wOf(e)};float ww=sin(a${i}.z)+.18*sin(2.*a${i}.z+1.1);off+=w*a${i}.xy*ww;}`;
     if (c === 'j') body += `{float w=${wOf(e)};float amp=a${i}.xy.x;float ph=a${i}.z;float randAmt=a${i}.w;float burstAmt=b${i}.z;float u=b${i}.w;
       vec2 n1=vec2(sin(ph*1.3+uv.y*9.1),cos(ph*1.7+uv.x*7.3));
@@ -1351,7 +1651,7 @@ function build(key) {
     offGate = pinIdx.map((pi, k) => `off*=(1.-pinW${k}*.6);`).join('');
   }
   const FS = u + `void main(){vec2 p=vec2(v.x,1.-v.y)*size;vec2 uv=p/size;vec2 off=vec2(0.);float k=1.;vec3 gAdd=vec3(0.);${pinWDecl}${body}${offGate}${pinCode}
-    vec2 s=p+off*k;vec4 col=texture2D(img,s/size);col.rgb=min(col.rgb+gAdd*col.a,vec3(col.a));${postCode}${eyes}gl_FragColor=col;}`;
+    if(hasProt>0.5){float pr=texture2D(prot,uv).r;off*=(1.0-pr);}vec2 s=p+off*k;vec4 col=texture2D(img,s/size);col.rgb=min(col.rgb+gAdd*col.a,vec3(col.a));${postCode}${eyes}gl_FragColor=col;}`;
   build.last = FS;
   return prog(FS);
 }
@@ -1398,7 +1698,7 @@ function texOf(u) {
   return g ? g.tex : null;
 }
 function typeChar(it) {
-  return ({ breath: 'b', swing: 's', jitter: 'j', wave: 'w', pulse: 'q', glow: 'l', pin: 'p', hair: 'h', eye: 'e', piston: 'p', texture: 't', bounce: 'n', elastic: 'x', wobble: 'o', spin: 'r', scalePulse: 'z', follow: 'f' })[it.type] || 't';
+  return ({ breath: 'b', swing: 's', jitter: 'j', wave: 'w', pulse: 'q', glow: 'l', pin: 'p', hair: 'h', twitch: 'k', eye: 'e', piston: 'p', texture: 't', bounce: 'n', elastic: 'x', wobble: 'o', spin: 'r', scalePulse: 'z', follow: 'f' })[it.type] || 't';
 }
 function progKeyOf(use) {
   return (G.collide || 'overlay') + '|' + use.map(it => typeChar(it) + ':' + (it.type === 'eye' ? 0 : (it.slot ? it.slot.u : 0)) + ':' +
@@ -1452,6 +1752,10 @@ function render(t, outW) {
   gl.bindTexture(gl.TEXTURE_2D, texI);
   gl.uniform1i(gl.getUniformLocation(P, 'img'), 0);
   gl.uniform2f(gl.getUniformLocation(P, 'size'), W, H);
+  gl.activeTexture(gl.TEXTURE0 + 8);
+  gl.bindTexture(gl.TEXTURE_2D, (protTex && protStrokes.length) ? protTex : texI);
+  gl.uniform1i(gl.getUniformLocation(P, 'prot'), 8);
+  gl.uniform1f(gl.getUniformLocation(P, 'hasProt'), (protTex && protStrokes.length) ? 1 : 0);
 
   const bound = new Set();
   for (const it of use) {
@@ -1496,6 +1800,10 @@ function render(t, outW) {
     } else if (bt === 'hair') {
       const d = it.dir * Math.PI / 180, a = it.amp * m;
       gl.uniform4f(gl.getUniformLocation(P, 'a' + i), Math.cos(d) * a, Math.sin(d) * a, ph * it.cycles + it.phase * Math.PI / 180, 0);
+      gl.uniform4f(gl.getUniformLocation(P, 'b' + i), TAU * it.len / it.wave, 0, 0, 0);
+    } else if (bt === 'twitch') {
+      const a = it.amp * m;
+      gl.uniform4f(gl.getUniformLocation(P, 'a' + i), a, a, ph * it.cycles + it.phase * Math.PI / 180, 0);
       gl.uniform4f(gl.getUniformLocation(P, 'b' + i), TAU * it.len / it.wave, 0, 0, 0);
     } else if (bt === 'swing') {
       const a = it.amp * m, vx = it.axis ? a : 0, vy = it.axis ? 0 : a;
@@ -1639,7 +1947,7 @@ function relayout(bakeAll) {
   const pack = [], hairs = [];
   items.forEach(it => {
     if (it.hidden || it.type === 'eye' || it.type === 'texture') return;
-    (it.type === 'hair' ? hairs : pack).push(it);
+    ((it.type === 'hair' || it.type === 'twitch') ? hairs : pack).push(it);
   });
   let u = 0, ch = 0;
   pack.forEach(it => {
@@ -1661,7 +1969,7 @@ function bake(it) {
   if (!SRC || it.type === 'eye' || !it.slot) return;
   const { s, w, h } = bakeRes();
 
-  if (it.type === 'hair') {
+  if (it.type === 'hair' || it.type === 'twitch') {
     const P = it.pts || [];
     if (P.length < 2) return;
     const len = [0];
@@ -1674,19 +1982,20 @@ function bake(it) {
       const Y = y / s;
       for (let x = 0; x < w; x++) {
         const X = x / s;
-        let best = 1e9, uu = 0;
+        let best = 1e9, uu = 0, ang = 0;
         for (let i = 1; i < P.length; i++) {
           const ax = P[i - 1][0], ay = P[i - 1][1], bx = P[i][0], by = P[i][1];
           const dx = bx - ax, dy = by - ay;
           const tt = clamp(((X - ax) * dx + (Y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
           const D = Math.hypot(X - ax - tt * dx, Y - ay - tt * dy);
-          if (D < best) { best = D; uu = (len[i - 1] + tt * (len[i] - len[i - 1])) / L; }
+          if (D < best) { best = D; uu = (len[i - 1] + tt * (len[i] - len[i - 1])) / L; ang = Math.atan2(dy, dx); }
         }
         const side = Math.max(0, 1 - best / R);
         const q = Math.min(1, uu / .75);
         const o = (y * w + x) * 4;
         out[o] = 255 * side * side * (3 - 2 * side) * q * q * (3 - 2 * q);
         out[o + 1] = 255 * uu;
+        out[o + 2] = 128 + ang / Math.PI * 127;
         out[o + 3] = 255;
       }
     }
@@ -1765,7 +2074,8 @@ function cutTargets() {
 }
 /* 新一笔要并进哪个已有选区：默认只认同类型；叠加模式打开后任意类型都可并（并入后统一为当前类型） */
 function pickMergeTarget() {
-  const own = items.find(x => x.type === lassoType && !x.hidden);
+  // 已「合并并锁定」的选区不再吸收新笔画：用户明确打过标签，后续同类型要单独成形
+  const own = items.find(x => x.type === lassoType && !x.hidden && !x.mergeLock);
   if (own) return own;
   if (!lassoOverlap) return null;
   const any = items.find(x => SEL_TYPES.includes(x.type) && !x.hidden) || null;
@@ -1794,6 +2104,16 @@ function scheduleBake(it) {
     bakeRaf = 0;
     pendingBake.forEach(o => bake(o));
     pendingBake.clear();
+  });
+}
+/* 动画遮罩重建节流：改图形半径/旋转、组合整体变换时，边缘轮廓必须跟着重算 */
+let animMaskRaf = 0;
+function scheduleAnimMask() {
+  if (animMaskRaf) return;
+  animMaskRaf = requestAnimationFrame(() => {
+    animMaskRaf = 0;
+    rebuildAnimMask();
+    needsDraw = true;
   });
 }
 
@@ -2043,13 +2363,15 @@ function buildKey() {
   applyMask();
 }
 
+let keyPreviewOn = false;   // 默认不动底图：涂抠像笔画只在画布上显示选区色块，点「预览抠像」才真正应用
 function applyMask() {
   if (!keyData || !maskA) return;
   const n = W * H;
   const out = new Uint8ClampedArray(n * 4);
+  const useKey = $('#keyOn') && $('#keyOn').checked && keyPreviewOn;
   for (let p = 0; p < n; p++) {
     const i = p * 4;
-    const a = keyAlpha[p] * maskA[p] / 255;
+    const a = useKey ? keyAlpha[p] * maskA[p] / 255 : 1;
     out[i] = keyData[i] * a;
     out[i + 1] = keyData[i + 1] * a;
     out[i + 2] = keyData[i + 2] * a;
@@ -2378,8 +2700,49 @@ function drawGuides(s, ox, oy) {
     vc.lineWidth = isSel ? 1.8 / s : 1.3 / s;
     if (isSel && it.type !== 'eye') { vc.shadowColor = c; vc.shadowBlur = 4 / s; }
 
-    // 选区型：不再逐条描边自己的多边形/涂抹轨迹，避免重叠内弧与双层线；色块由烘焙贴图呈现
-    if (SEL_TYPES.includes(it.type)) { vc.restore(); continue; }
+    // 选区型：色块由烘焙贴图呈现；但必须画出实时几何轮廓，否则调半径/缩放后看不出可视范围到哪
+    if (SEL_TYPES.includes(it.type)) {
+      const oX = it.ox || 0, oY = it.oy || 0;
+      const Ra = (it.paths && it.paths.length) ? it.paths : [it.pts || []];
+      vc.strokeStyle = isSel ? c : 'rgba(255,255,255,.45)';
+      vc.globalAlpha = isSel ? 1 : Math.min(vc.globalAlpha, .22);
+      vc.lineWidth = isSel ? 1.7 / s : 1.05 / s;
+      vc.setLineDash([]);
+      Ra.forEach(R => {
+        if (!R || R.length < 2) return;
+        vc.beginPath();
+        R.forEach((p, i) => i ? vc.lineTo(p[0] + oX, p[1] + oY) : vc.moveTo(p[0] + oX, p[1] + oY));
+        if (R.length > 2) vc.closePath();
+        vc.stroke();
+      });
+      if (isSel) {
+        // 可拖顶点（钢笔点）：点住轮廓上的点即可改形状
+        vc.globalAlpha = .95; vc.fillStyle = '#ffe066';
+        Ra.forEach(R => (R || []).forEach(p => { vc.beginPath(); vc.arc(p[0] + oX, p[1] + oY, 3.4 / s, 0, TAU); vc.fill(); }));
+        // 圆心/半径提示：拖动半径滑杆时能一眼看到范围
+        const b = { x: 1e9, y: 1e9, X: -1e9, Y: -1e9 };
+        Ra[0].forEach(p => { b.x = Math.min(b.x, p[0]); b.y = Math.min(b.y, p[1]); b.X = Math.max(b.X, p[0]); b.Y = Math.max(b.Y, p[1]); });
+        vc.globalAlpha = .9;
+        vc.setLineDash([3 / s, 3 / s]);
+        vc.beginPath(); vc.arc((b.x + b.X) / 2 + oX, (b.y + b.Y) / 2 + oY, 3 / s, 0, TAU); vc.stroke();
+        vc.setLineDash([]);
+        // 四角缩放手柄
+        const HS = 7 / s;
+        [[b.x, b.y], [b.X, b.y], [b.X, b.Y], [b.x, b.Y]].forEach(([hx, hy]) => {
+          vc.globalAlpha = 1; vc.fillStyle = '#0b0714'; vc.strokeStyle = '#ffe066'; vc.lineWidth = 1.4 / s;
+          vc.fillRect(hx - HS / 2 + oX, hy - HS / 2 + oY, HS, HS);
+          vc.strokeRect(hx - HS / 2 + oX, hy - HS / 2 + oY, HS, HS);
+        });
+        // 影响半径（边缘羽化范围）虚线：拖滑杆时同步变化
+        const fe = Math.max(5, it.feather || 0);
+        vc.globalAlpha = .55;
+        vc.strokeStyle = '#7dd3fc'; vc.lineWidth = 1.1 / s;
+        vc.setLineDash([5 / s, 4 / s]);
+        vc.beginPath(); vc.arc((b.x + b.X) / 2 + oX, (b.y + b.Y) / 2 + oY, Math.max(b.X - b.x, b.Y - b.y) / 2 + fe, 0, TAU); vc.stroke();
+        vc.setLineDash([]);
+      }
+      vc.restore(); continue;
+    }
 
     if (it.type === 'eye') {
       vc.lineWidth = 1.1 / s;
@@ -2398,10 +2761,32 @@ function drawGuides(s, ox, oy) {
       vc.moveTo(0, it.rh + py + 2 / s); vc.lineTo(0, it.rh + py + 2 / s + tk);
       vc.stroke();
       vc.restore();
-    } else if (it.type === 'hair') {
+    } else if (it.type === 'hair' || it.type === 'twitch') {
       vc.beginPath();
       it.pts.forEach((p, i) => i ? vc.lineTo(p[0], p[1]) : vc.moveTo(p[0], p[1]));
       vc.stroke();
+      if (isSel) {
+        // 影响半径：两侧法线偏移虚线，调「影响半径」滑杆实时变化
+        const rr = Math.max(4, it.radius || 0);
+        vc.globalAlpha = .55; vc.strokeStyle = '#7dd3fc'; vc.lineWidth = 1.1 / s;
+        vc.setLineDash([5 / s, 4 / s]);
+        for (const sg of [1, -1]) {
+          const O = offsetPath(it.pts, rr * sg);
+          vc.beginPath(); O.forEach((p, i) => i ? vc.lineTo(p[0], p[1]) : vc.moveTo(p[0], p[1])); vc.stroke();
+        }
+        vc.setLineDash([]); vc.globalAlpha = 1;
+        // 可拖顶点（钢笔点）
+        vc.fillStyle = '#ffe066';
+        for (const p of it.pts) { vc.beginPath(); vc.arc(p[0], p[1], 3.6 / s, 0, TAU); vc.fill(); }
+        // 四角缩放手柄（沿线条包围盒）
+        let bx = 1e9, by = 1e9, bX = -1e9, bY = -1e9;
+        it.pts.forEach(p => { bx = Math.min(bx, p[0]); by = Math.min(by, p[1]); bX = Math.max(bX, p[0]); bY = Math.max(bY, p[1]); });
+        const HS2 = 7 / s;
+        [[bx, by], [bX, by], [bX, bY], [bx, bY]].forEach(([hx, hy]) => {
+          vc.globalAlpha = 1; vc.fillStyle = '#0b0714'; vc.strokeStyle = '#ffe066'; vc.lineWidth = 1.4 / s;
+          vc.fillRect(hx - HS2 / 2, hy - HS2 / 2, HS2, HS2); vc.strokeRect(hx - HS2 / 2, hy - HS2 / 2, HS2, HS2);
+        });
+      }
       vc.beginPath(); vc.arc(it.pts[0][0], it.pts[0][1], 5 / s, 0, TAU); vc.fill();
     } else if (it.shape === 'brush' && it.r) {
       vc.globalAlpha = isSel ? .12 : .05;
@@ -2423,6 +2808,19 @@ function drawGuides(s, ox, oy) {
     vc.restore();
   }
 
+  // 背景保护：粉红半透明覆盖，方便看清锁住了哪些像素
+  if (protStrokes.length) {
+    vc.save();
+    vc.strokeStyle = 'rgba(255,92,138,.55)';
+    vc.fillStyle = 'rgba(255,92,138,.14)';
+    vc.lineWidth = 1 / s;
+    for (const st of protStrokes) {
+      for (const p of st.pts) {
+        vc.beginPath(); vc.arc(p[0], p[1], st.r, 0, TAU); vc.fill();
+      }
+    }
+    vc.restore();
+  }
   // 融合选区：合并后的多子路径在一次描边里画出（不逐笔画叠加描边/填充）
   if (V.guide && V.selVisible) drawMaskContours();
 
@@ -2577,6 +2975,7 @@ function drawGuides(s, ox, oy) {
 
 function tick(now) {
   requestAnimationFrame(tick);
+  perfCheck(now);
   if (!SRC || busy) return;
   if (!playing && !needsDraw && !action) return;
   if (playing) {
@@ -2605,8 +3004,38 @@ function patchStrokeStyle() {
   patchCtx.lineJoin = 'round';
   patchCtx.lineWidth = brushRadius() * 2;
 }
+function ensurePatchLayer() {
+  if (!patchCv || patchCv.width !== W || patchCv.height !== H) {
+    const old = patchCv;
+    patchCv = new OffscreenCanvas(W, H);
+    patchCtx = patchCv.getContext('2d');
+    if (old && old.width) { try { patchCtx.drawImage(old, 0, 0, W, H); } catch (_) { } }
+    patchDirty = true;
+  }
+  if (!patchCtx) patchCtx = patchCv.getContext('2d');
+  return patchCv;
+}
+function drawPatchStroke(st) {
+  const x = patchCtx; if (!x || !st || !st.pts || !st.pts.length) return;
+  x.strokeStyle = st.color || brushColor;
+  x.fillStyle = st.color || brushColor;
+  x.lineCap = 'round'; x.lineJoin = 'round';
+  x.lineWidth = Math.max(2, (st.r || 8) * 2);
+  x.globalAlpha = 0.35 + 0.65 * (st.hard == null ? 60 : st.hard) / 100;
+  if (st.pts.length === 1) { x.beginPath(); x.arc(st.pts[0][0], st.pts[0][1], st.r || 8, 0, TAU); x.fill(); }
+  else { x.beginPath(); st.pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke(); }
+  x.globalAlpha = 1;
+}
+function redrawPatchLayer() {
+  if (!patchCv || !patchCtx) return;
+  patchCtx.setTransform(1, 0, 0, 1, 0, 0);
+  patchCtx.clearRect(0, 0, patchCv.width, patchCv.height);
+  patchStrokes.forEach(drawPatchStroke);
+  needsDraw = true;
+}
 function paintPatchDot(x, y) {
   if (!patchCtx) return;
+  patchDirty = true;
   patchStrokeStyle();
   patchCtx.beginPath();
   patchCtx.arc(x, y, brushRadius(), 0, TAU);
@@ -2752,6 +3181,23 @@ let ptrX = 0, ptrY = 0;
 function beginAction(e) {
   const [x, y] = pos(e);
   ptrX = x; ptrY = y;
+  if (tool === 'move' && sel && (SEL_TYPES.includes(sel.type) || sel.type === 'hair' || sel.type === 'twitch')) {
+    const bb = selBBox(sel);
+    if (bb) {
+      const tol = 10 / (metrics.s || 1);
+      const corners = [[bb.x, bb.y], [bb.X, bb.y], [bb.X, bb.Y], [bb.x, bb.Y]];
+      for (const [hx, hy] of corners) if (Math.hypot(hx - x, hy - y) < tol) {
+        const R0 = (SEL_TYPES.includes(sel.type) ? (sel.paths || []) : [sel.pts || []]).map(P => P.map(p => p.slice()));
+        action = { kind: 'gscale', it: sel, cx: (bb.x + bb.X) / 2, cy: (bb.y + bb.Y) / 2, sx: x, sy: y, d0: Math.max(8, Math.hypot(x - (bb.x + bb.X) / 2, y - (bb.y + bb.Y) / 2)), R0 };
+        return;
+      }
+    }
+    const v = selVertexAt(sel, x, y);
+    if (v) {
+      const R = v.pi < 0 ? sel.pts : sel.paths[v.pi];
+      if (R && R[v.vi]) { action = { kind: 'vnode', it: sel, pi: v.pi, vi: v.vi, sx: x, sy: y, p0: R[v.vi].slice() }; return; }
+    }
+  }
   if (sel && sel.type === 'piston' && sel.pts && sel.pts.length >= 4) {
     const tol = 18 / (metrics.s || 1);
     for (let i = 0; i < 4; i++) {
@@ -2800,8 +3246,19 @@ function beginAction(e) {
     needsDraw = true;
     return;
   }
+  if (tool === 'protect') {
+    ensureProtLayer();
+    const st = { pts: [[x, y]], r: brushRadius() };
+    protStrokes.push(st);
+    action = { kind: 'protect', pts: st.pts, r: st.r, st };
+    paintProtDot(x, y, st.r); uploadProt(); needsDraw = true;
+    return;
+  }
   if (tool === 'patchbrush') {
-    action = { kind: 'patchbrush', pts: [[x, y]], r: brushRadius() };
+    ensurePatchLayer();
+    const st = { pts: [[x, y]], r: brushRadius(), color: brushColor, hard: brushHard };
+    patchStrokes.push(st);
+    action = { kind: 'patchbrush', pts: st.pts, r: st.r, st };
     paintPatchDot(x, y);
     needsDraw = true;
     return;
@@ -2811,6 +3268,9 @@ function beginAction(e) {
     action = { kind: 'brush', target: tgt, pts: [[x, y]], r: brushRadius() };
     needsDraw = true;
     return;
+  }
+  if ((tool === 'keybrush' || tool === 'keyeraser' || tool === 'keylass' || tool === 'keysub') && keyPreviewOn) {
+    keyPreviewOn = false; syncKeyPreviewUI(); applyMask();   // 边涂边预览会看不到底图，先回到原图
   }
   if (tool === 'keylass' || tool === 'keysub' || tool === 'sublass') {
     const target = tool === 'keylass' ? 'maskAdd' : tool === 'keysub' ? 'maskSub' : 'animCut';
@@ -2829,8 +3289,8 @@ function beginAction(e) {
     needsDraw = true;
     return;
   }
-  if (tool === 'hair') {
-    action = { kind: 'hair', pts: [[x, y]] };
+  if (tool === 'hair' || tool === 'twitch') {
+    action = { kind: tool, pts: [[x, y]] };
     needsDraw = true;
     return;
   }
@@ -2858,6 +3318,25 @@ function updateAction(e) {
     needsDraw = true;
     return;
   }
+  if (a.kind === 'gscale') {
+    const it = a.it;
+    const d = Math.max(8, Math.hypot(x - a.cx, y - a.cy));
+    const sc = Math.max(.05, d / a.d0);
+    const R = (SEL_TYPES.includes(it.type) ? (it.paths || []) : [it.pts || []]);
+    R.forEach((P, pi) => { (a.R0[pi] || []).forEach((p, i) => { if (P[i]) P[i] = [a.cx + (p[0] - a.cx) * sc, a.cy + (p[1] - a.cy) * sc]; }); });
+    it.manual = true;
+    scheduleBake(it); scheduleAnimMask(); needsDraw = true;
+    return;
+  }
+  if (a.kind === 'vnode') {
+    const it = a.it, R = a.pi < 0 ? it.pts : it.paths[a.pi];
+    if (!R || !R[a.vi]) return;
+    R[a.vi] = [a.p0[0] + (x - a.sx), a.p0[1] + (y - a.sy)];
+    it.manual = true;
+    scheduleBake(it); scheduleAnimMask();
+    needsDraw = true;
+    return;
+  }
   if (a.kind === 'wnode') {
     const w = selStroke.warp;
     w.o[a.i] = [a.o0[0] + (x - a.sx), a.o0[1] + (y - a.sy)];
@@ -2865,9 +3344,15 @@ function updateAction(e) {
     needsDraw = true;
     return;
   }
+  if (a.kind === 'protect') {
+    const p0 = a.pts[a.pts.length - 1];
+    paintProtSeg(p0[0], p0[1], x, y, a.r);
+    a.pts.push([x, y]); uploadProt(); needsDraw = true;
+    return;
+  }
   if (a.kind === 'patchbrush') {
     const p0 = a.pts[a.pts.length - 1];
-    paintPatchSeg(p0[0], p0[1], x, y);
+    paintPatchSeg(p0[0], p0[1], x, y, a.st);
     a.pts.push([x, y]);
     needsDraw = true;
     return;
@@ -2927,13 +3412,20 @@ function finishAction() {
   const a = action;
   action = null;
   if (!a) return;
+  if (a.kind === 'protect') { uploadProt(); pushHistory(); needsDraw = true; return; }
   if (a.kind === 'tap') {
     if (a.tool === 'pick') {
       const c = sampleColor(a.x, a.y);
-      $('#keyColor').value = rgb2hex(c);
+      const hex = rgb2hex(c);
+      $('#keyColor').value = hex;
       $('#keyOn').checked = true;
+      brushColor = hex;                       // 吸到的颜色同时成为画笔 / 补洞手绘颜色
+      const fc = $('#floatColor'); if (fc) fc.value = hex;
+      const bc = $('#brushColor'); if (bc) bc.value = hex;
+      const pc = $('#psColor'); if (pc) pc.value = hex;
       rekey();
-      toast('已吸取背景色');
+      pushHistory();                          // 吸色也算一步，可撤销/重做
+      toast('已吸色 ' + hex + '：背景色与画笔色都更新了');
     } else {
       addEye(a.x, a.y);
     }
@@ -2947,6 +3439,7 @@ function finishAction() {
     needsDraw = true;
     return;
   }
+  if (a.kind === 'vnode' || a.kind === 'gscale') { pushHistory(); renderParams(); needsDraw = true; return; }
   if (a.kind === 'wnode' || a.kind === 'pnode') { pushHistory(); return; }
   if (a.kind === 'move') {
     if (a.moved) { pushHistory(); renderParams(); }
@@ -2975,9 +3468,9 @@ function finishAction() {
     toast('切口已就位，调方向让它穿过');
     return;
   }
-  if (a.kind === 'hair') {
-    if (a.pts.length < 2) { toast('从发根拖到发梢'); return; }
-    const it = makeItem('hair', { pts: a.pts, shape: 'poly' });
+  if (a.kind === 'hair' || a.kind === 'twitch') {
+    if (a.pts.length < 2) { toast('从一个端点拖到另一个端点'); return; }
+    const it = makeItem(a.kind, { pts: a.pts, shape: 'poly' });
     geom(it); items.push(it); relayout(true); select(it); afterAdd(); pushHistory();
     return;
   }
@@ -3107,9 +3600,12 @@ function updateTypeBadge() {
   el.classList.add('on');
 }
 
+let autoPanelOn = true;
+try { autoPanelOn = localStorage.getItem('l2dAutoPanel') !== 'off'; } catch (_) { }
 function afterAdd() {
   autoName(sel);
   switchTab('param');
+  if (autoPanelOn) { document.body.classList.add('panelOn'); try { syncFsBar && syncFsBar(); } catch (_) { } }
   rebuildAnimMask();
   renderItems();
   updateTypeBadge();
@@ -3246,6 +3742,7 @@ function makeItem(type, extra) {
     glow: { color: '#b48cff', amp: 60, cycles: 1, phase: 0, feather: Math.round(m * .02) },
     pin: { feather: Math.round(m * .03) },
     hair: { amp: Math.round(m * .02), dir: 0, cycles: 2, wave: Math.round(m * .6), phase: 0, radius: Math.round(m * .07) },
+    twitch: { amp: Math.round(m * .018), cycles: 2, wave: Math.round(m * .45), phase: 0, radius: Math.round(m * .06) },
     bounce: { amp: 4, cycles: 2, phase: 0, feather: Math.round(m * .05) },
     elastic: { amp: Math.round(m * .022), speed: 2, axis: 0, decay: 20, phase: 0, feather: Math.round(m * .05) },
     wobble: { axis: 0, amp: Math.round(m * .012), len: Math.round(m * .32), cycles: 2, phase: 0, feather: Math.round(m * .05) },
@@ -3294,9 +3791,10 @@ function shapePoints(sp) {
 /* 形状参数变更后：按 shape 参数重生成轮廓并刷新 */
 function regenerateShape(it) {
   if (!it.shape) return;
+  if (it.manual) return;      // 手拖过顶点：保持手动形状，除非用户又拖了半径/旋转滑杆
   const pts = shapePoints(it.shape);
   it.base.pts = pts; it.paths = [pts]; it.base.x = it.shape.cx; it.base.y = it.shape.cy;
-  geom(it); scheduleBake(it);
+  geom(it); scheduleBake(it); scheduleAnimMask();
 }
 
 function geom(it) {
@@ -3964,8 +4462,17 @@ function serialize() {
     sel: sel ? sel.id : 0,
     lassoType: lassoType,
     items: items.map(it => { const o = Object.assign({}, it); delete o.tex; return o; }),
-    strokes, keyStrokes, skeletons, keyframes, animEase, cutMode, collide: G.collide
+    strokes, keyStrokes, skeletons, keyframes, animEase, cutMode, collide: G.collide,
+    brushColor, patchStrokes: patchStrokes.map(st => ({ pts: st.pts, r: st.r, color: st.color, hard: st.hard }))
   });
+}
+/* 补洞层快照（带脏标记，避免每步都 toDataURL 拖慢） */
+let patchSnap = '', patchDirty = true;
+function patchSnapshot() {
+  if (!patchCv) return '';
+  if (!patchDirty && patchSnap) return patchSnap;
+  try { patchSnap = patchCv.toDataURL('image/png'); patchDirty = false; } catch (_) { patchSnap = ''; }
+  return patchSnap;
 }
 function pushHistory() {
   const s = serialize();
@@ -4000,6 +4507,13 @@ function applyHistory(s) {
   skelSel = null; activeChain = null;
   uid = Math.max(uid, ...items.map(i => i.id || 0));
   sel = items.find(i => i.id === j.sel) || null;
+  if (typeof j.brushColor === 'string' && j.brushColor) {
+    brushColor = j.brushColor;
+    const fc = $('#floatColor'); if (fc) fc.value = brushColor;
+    const bc = $('#brushColor'); if (bc) bc.value = brushColor;
+  }
+  patchStrokes = (j.patchStrokes || []).map(st => ({ pts: (st.pts || []).map(q => [q[0], q[1]]), r: st.r, color: st.color, hard: st.hard }));
+  if (patchCv) { redrawPatchLayer(); patchDirty = true; }
   relayout(true);
   rebuildKeyMask(); rebuildAnimMask(); applyMask();
   renderParams(); renderItems(); updateHist();
@@ -4092,7 +4606,7 @@ function addSeg(box, label, opts, obj, key, onPick) {
 }
 function needsBakeKey(it, k) {
   if (it.type === 'eye') return false;
-  if (it.type === 'hair') return k === 'radius';
+  if (it.type === 'hair' || it.type === 'twitch') return k === 'radius';
   return k === 'feather';
 }
 
@@ -4177,12 +4691,12 @@ function addShapeCtl(box, it) {
   const row1 = document.createElement('div'); row1.className = 'prow';
   row1.innerHTML = `<label>缩放(半径)</label><input type="range" min="20" max="240" step="1" value="${Math.round(sp.r)}"><output>${Math.round(sp.r)}</output>`;
   const rIn = row1.querySelector('input'), rOut = row1.querySelector('output');
-  rIn.addEventListener('input', () => { sp.r = +rIn.value; rOut.textContent = rIn.value; regenerateShape(it); needsDraw = true; });
+  rIn.addEventListener('input', () => { sp.r = +rIn.value; rOut.textContent = rIn.value; it.manual = false; regenerateShape(it); needsDraw = true; });
   rIn.addEventListener('change', () => pushHistory());
   const row2 = document.createElement('div'); row2.className = 'prow';
   row2.innerHTML = `<label>旋转°</label><input type="range" min="-180" max="180" step="1" value="${Math.round(sp.rot)}"><output>${Math.round(sp.rot)}</output>`;
   const oIn = row2.querySelector('input'), oOut = row2.querySelector('output');
-  oIn.addEventListener('input', () => { sp.rot = +oIn.value; oOut.textContent = oIn.value; regenerateShape(it); needsDraw = true; });
+  oIn.addEventListener('input', () => { sp.rot = +oIn.value; oOut.textContent = oIn.value; it.manual = false; regenerateShape(it); needsDraw = true; });
   oIn.addEventListener('change', () => pushHistory());
   wrap.append(row1, row2);
   const warpBtn = document.createElement('button');
@@ -4194,6 +4708,85 @@ function addShapeCtl(box, it) {
   };
   const wrow = document.createElement('div'); wrow.className = 'row'; wrow.append(warpBtn);
   wrap.append(wrow);
+  box.append(wrap);
+}
+
+/* 同类型多个选区合成一个并打标签；之后同类型新笔画不再并进来 */
+function mergeSelectedType() {
+  if (!sel) return;
+  const type = sel.type;
+  const others = items.filter(i => i.type === type && i !== sel && !i.hidden);
+  if (others.length) {
+    sel.paths = (sel.paths || []).concat(...others.map(o => o.paths || []));
+    sel.shapes = (sel.shapes || []).concat(...others.map(o => o.shapes || []));
+    sel.cuts = (sel.cuts || []).concat(...others.map(o => o.cuts || []));
+    sel.name = sel.name || NAME[type];
+    items = items.filter(i => !others.includes(i));
+  }
+  sel.mergeLock = true;
+  if (sel.paths && sel.paths.length) sel.base.pts = sel.paths[0];
+  geom(sel);
+  relayout(true); rebuildAnimMask(); scheduleBake(sel);
+  renderParams(); renderItems(); pushHistory(); needsDraw = true;
+  toast(`已合并为 1 个选区并锁定 · ${sel.paths ? sel.paths.length : 0} 个区域；再画同类型不会并进来`, 2800);
+}
+function removeSubPath(it, k) {
+  const n = (it.paths || []).length;
+  if (n <= 1) {   // 只剩这一块：等于删掉整个选区
+    items = items.filter(x => x !== it);
+    if (sel === it) sel = null;
+    relayout(true); rebuildAnimMask(); renderParams(); renderItems(); pushHistory(); needsDraw = true;
+    toast('已删除整个选区');
+    return;
+  }
+  it.paths.splice(k, 1);
+  if (it.shapes) it.shapes.splice(k, 1);
+  it.base.pts = it.paths[0];
+  geom(it);
+  relayout(true); rebuildAnimMask(); scheduleBake(it);
+  renderParams(); renderItems(); pushHistory(); needsDraw = true;
+  toast('已从合并选区里扣除该区域（相当于那一步没画）');
+}
+function addMergeCtl(box, it) {
+  if (!SEL_TYPES.includes(it.type)) return;
+  const paths = it.paths || [];
+  const wrap = document.createElement('div');
+  wrap.className = 'pgroup';
+  wrap.innerHTML = `<div class="pgroup-t">选区合并 <span>${it.mergeLock ? '已锁定 · ' + paths.length + ' 个区域' : '可被同类型新笔画并入'}</span></div>`;
+  const row = document.createElement('div'); row.className = 'row';
+  const bMerge = document.createElement('button'); bMerge.className = 'mini';
+  bMerge.textContent = it.mergeLock ? '解除合并锁定' : '合并并锁定';
+  bMerge.onclick = () => {
+    if (it.mergeLock) {
+      it.mergeLock = false;
+      renderParams(); pushHistory(); needsDraw = true;
+      toast('已解除锁定：同类型新笔画会再并进来');
+    } else mergeSelectedType();
+  };
+  row.append(bMerge);
+  const bDel = document.createElement('button'); bDel.className = 'mini'; bDel.textContent = '删除整个选区';
+  bDel.onclick = () => {
+    items = items.filter(x => x !== it);
+    if (sel === it) sel = null;
+    relayout(true); rebuildAnimMask(); renderParams(); renderItems(); pushHistory(); needsDraw = true;
+    toast('已删除整个选区');
+  };
+  row.append(bDel);
+  wrap.append(row);
+  if (paths.length > 1) {
+    const list = document.createElement('div'); list.className = 'tiny'; list.style.marginTop = '6px';
+    list.textContent = '单个区域（点 ✕ 从合并选区里扣除）：';
+    paths.forEach((P, k) => {
+      const r = document.createElement('div'); r.className = 'row'; r.style.marginTop = '4px';
+      const s2 = document.createElement('span'); s2.className = 'tiny'; s2.style.flex = '1 1 auto';
+      s2.textContent = `区域 ${k + 1} · ${P.length} 点`;
+      const x = document.createElement('button'); x.className = 'mini'; x.textContent = '✕';
+      x.title = '从合并选区里扣除这一块';
+      x.onclick = () => removeSubPath(it, k);
+      r.append(s2, x); list.append(r);
+    });
+    wrap.append(list);
+  }
   box.append(wrap);
 }
 
@@ -4313,7 +4906,7 @@ function renderParams() {
     </div>`;
     return;
   }
-  const tag = sel.type === 'eye' ? '点位' : sel.type === 'piston' ? '切口' : sel.type === 'texture' ? (sel.clipHole ? '补洞' : '贴图') : (sel.shape === 'brush' ? '涂抹' : '套索');
+  const tag = sel.type === 'eye' ? '点位' : sel.type === 'piston' ? '切口' : sel.type === 'texture' ? (sel.clipHole ? '补洞' : '贴图') : (sel.type === 'hair' || sel.type === 'twitch') ? '线条' : (sel.shape === 'brush' ? '涂抹' : '套索');
   nameEl.innerHTML = `<i class="dot" style="background:${COL[sel.type]}"></i>${sel.name || defName(sel)}<em>${tag}</em>`;
   box.innerHTML = '';
   // 正在编辑的类型 ≠ 新建类型时，明确提示，避免"我选的是呼吸却画出脉动"
@@ -4335,6 +4928,7 @@ function renderParams() {
 
   if (sel.type !== 'texture') addPos(box, sel);
   if (sel.shape) addShapeCtl(box, sel);
+  addMergeCtl(box, sel);
   if (['breath', 'swing', 'jitter', 'pin', 'texture', 'bounce', 'elastic', 'wobble', 'spin', 'scalePulse', 'follow'].includes(sel.type)) addBindRow(box, sel);
 
   if (sel.type === 'piston') {
@@ -4583,9 +5177,11 @@ function selectAndShow(it) {
 /* ------------------------- 工具 / 标签页 ------------------------- */
 const TOOLS = [
   ['patchbrush', '补洞手绘', 'brush', '绘制区：在补洞层上手绘填补镂空', 'draw'],
+  ['protect', '背景保护', 'shield', '涂抹保护区：这块像素保持原样，不参与任何动效（做人物动图时锁住背景/身体）', 'both'],
   ['lasso', '套索', 'lasso', '套索动画（呼吸 / 摆动 / 抖动 / 固定）', 'both'],
   ['shape', '图形', 'lassoPlus', '圆形/三角/方形/爱心/五角星套索', 'both'],
-  ['hair', '线条', 'line', '头发线条', 'both'],
+  ['hair', '飘动线条', 'line', '沿线条做波浪飘动：头发、尾巴、裙摆、飘带', 'both'],
+  ['twitch', '抽动线条', 'line', '沿轨迹方向往复抽动，转折点自动换向，做触须、电流、抖动特效', 'both'],
   ['eye', '眨眼', 'eye', '点瞳孔眨眼', 'both'],
   ['brush', '涂抹加选', 'brush', '动画区：用画笔补充要动的范围', 'paint'],
   ['eraser', '擦选区', 'eraser', '动画区：擦掉多出来的动画范围，不动底图', 'paint'],
@@ -4603,6 +5199,7 @@ const LASSO = [['breath', '呼吸'], ['swing', '摆动'], ['jitter', '抖动'], 
 const HINT = {
   lasso: '圈住要动的区域，松手完成',
   hair: '从发根拖到发梢',
+  twitch: '沿轨迹拖一条线，方向随路径转折变化',
   eye: '点一下眼睛正中',
   brush: '涂抹：补充要动的范围（加进当前动画区）',
   eraser: '擦掉多出来的动画范围，底图不受影响',
@@ -4712,7 +5309,7 @@ function setPartition(p) {
   $$('#toolRow .tool').forEach(b => b.classList.toggle('on', b.dataset.tool === tool));
   needsDraw = true;
 }
-var APP_BUILD = "2026-12-14-b";
+var APP_BUILD = "2026-12-14-c";
 
 function reloadFresh(){ location.replace(location.pathname + '?v=' + Date.now()); }
 
@@ -4860,6 +5457,19 @@ stage.addEventListener('drop', e => {
 
 /* ------------------------- 抠像 UI ------------------------- */
 $('#keyOn').addEventListener('change', rekey);
+function syncKeyPreviewUI() {
+  const b = $('#keyPreviewBtn'); if (!b) return;
+  b.classList.toggle('on', keyPreviewOn);
+  b.textContent = keyPreviewOn ? '退出预览' : '预览抠像';
+}
+$('#keyPreviewBtn').onclick = () => {
+  keyPreviewOn = !keyPreviewOn;
+  if (keyPreviewOn && $('#keyOn') && !$('#keyOn').checked) { $('#keyOn').checked = true; }
+  syncKeyPreviewUI();
+  applyMask(); needsDraw = true;
+  toast(keyPreviewOn ? '预览：抠像已应用（再点一次回到原图）' : '已退出预览：底图保持原样，继续涂', 2200);
+};
+syncKeyPreviewUI();
 $('#keyColor').addEventListener('input', rekey);
 function setBrushPct(v) {
   brushPct = clamp(v, 1, 20);
@@ -4959,7 +5569,7 @@ let patchSession = null;
 function openPatchSession(pendingUrl) {
   if (!SRC) { toast('先上传底图'); return; }
   if (patchSession) patchSession.wrap.remove();
-  if (!patchCv) { patchCv = new OffscreenCanvas(W, H); patchCtx = patchCv.getContext('2d'); }
+  ensurePatchLayer();
   const offToURL = cv => {
     const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
     c.getContext('2d').drawImage(cv, 0, 0); return c.toDataURL('image/png');
@@ -5415,19 +6025,134 @@ $('#selBtn').onclick = () => {
   canvasPrefsSave(Object.assign(canvasPrefsLoad(), { selVisible: V.selVisible }));
   needsDraw = true;
 };
-function toggleFs(force) {
+/* ------------------------- 全屏工作区（PS 式三栏） ------------------------- */
+const FS_BAR_KEY = 'l2dFsBarMode';
+function fsBarMode() { try { const v = localStorage.getItem(FS_BAR_KEY); return v === 'bottom' ? 'bottom' : 'left'; } catch (_) { return 'left'; } }
+function applyFsBarMode() {
+  const left = fsBarMode() === 'left';
+  document.body.classList.toggle('left', left && document.body.classList.contains('fs'));
+  const seg = $('#fsModeSeg');
+  if (seg) $$('#fsModeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === (left ? 'left' : 'bottom')));
+  if (document.body.classList.contains('fs')) {
+    const sync = () => { try { relayout(); needsDraw = true; } catch (_) { } };
+    sync(); setTimeout(sync, 80); setTimeout(sync, 260);
+  }
+}
+function setFsBarMode(m) {
+  try { localStorage.setItem(FS_BAR_KEY, m === 'left' ? 'left' : 'bottom'); } catch (_) { }
+  applyFsBarMode();
+  toast(m === 'left' ? '全屏工具栏已改为左侧竖排' : '全屏工具栏已改为底部横排', 1800);
+}
+function buildFsBar() {
+  const box = $('#fsTools'); if (!box) return;
+  box.innerHTML = '';
+  (typeof TOOLS !== 'undefined' ? TOOLS : []).forEach(([t, label, icon, title]) => {
+    const src = $(`#toolRow [data-tool="${t}"]`);
+    if (!src) return;
+    const b = document.createElement('button');
+    b.className = 'fst'; b.dataset.tool = t; b.title = title || label;
+    const sv = src.querySelector('svg');
+    b.innerHTML = sv ? sv.outerHTML : '';
+    const sp = document.createElement('span'); sp.textContent = label; b.append(sp);
+    b.onclick = () => { const o = $(`#toolRow [data-tool="${t}"]`); if (o) o.click(); syncFsBar(); };
+    box.append(b);
+  });
+  // 全屏也保留全局入口：Live2D 台 / 清缓存（原底部导航在全屏时隐藏）
+  [['l2d', 'L2D', '#appDock [data-zone="l2d"]'], ['clear', '清缓存', '#dockClear']].forEach(([k, label, sel]) => {
+    const src = $(sel); if (!src) return;
+    const b = document.createElement('button');
+    b.className = 'fst'; b.dataset.tool = 'dock-' + k; b.title = label;
+    const sv = src.querySelector('svg');
+    b.innerHTML = sv ? sv.outerHTML : '';
+    const sp = document.createElement('span'); sp.textContent = label; b.append(sp);
+    b.onclick = () => { const o = $(sel); if (o) o.click(); };
+    box.append(b);
+  });
+  syncFsBar();
+}
+function syncFsBar() {
+  $$('#fsTools .fst').forEach(b => b.classList.toggle('on', b.dataset.tool === tool));
+  const pb = $('#fsPlay'), main = $('#playBtn');
+  if (pb && main) { pb.classList.toggle('on', playing); pb.innerHTML = main.innerHTML; }
+  const pp = $('#fsParam'); if (pp) pp.classList.toggle('on', document.body.classList.contains('panelOn'));
+}
+function toggleFs(force, soft) {
   const want = force != null ? force : !document.body.classList.contains('fs');
   if (want) {
     document.body.classList.add('fs');
-    try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } catch (_) { }
+    applyFsBarMode();
+    buildFsBar();
+    if (!soft) { try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } catch (_) { } }
   } else {
-    document.body.classList.remove('fs');
+    document.body.classList.remove('fs', 'panelOn', 'left');
     try { if (document.exitFullscreen) document.exitFullscreen(); } catch (_) { }
   }
   needsDraw = true;
 }
 $('#fsBtn').onclick = () => toggleFs();
+setTimeout(() => { try { if (!document.body.classList.contains('fs')) toggleFs(true, true); applyFsBarMode(); syncPerfUI(); } catch (_) { } }, 260);
 $('#fsClose').onclick = () => toggleFs(false);
+$('#fsExit').onclick = () => toggleFs(false);
+$('#fsParam').onclick = () => { document.body.classList.toggle('panelOn'); syncFsBar(); };
+$('#fsBrush').onclick = () => { const b = $('#brushOpen'); if (b) b.click(); };
+$('#fsFit').onclick = () => { resetView(); };
+$('#fsPlay').onclick = () => { const b = $('#playBtn'); if (b) b.click(); syncFsBar(); };
+$('#panelClose').onclick = () => { document.body.classList.remove('panelOn'); syncFsBar(); };
+$('#fsModeSeg').onclick = e => { const b = e.target.closest('button'); if (b) setFsBarMode(b.dataset.mode); };
+$('#autoPanelSeg').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  autoPanelOn = b.dataset.a === 'on';
+  try { localStorage.setItem('l2dAutoPanel', autoPanelOn ? 'on' : 'off'); } catch (_) { }
+  $$('#autoPanelSeg button').forEach(x => x.classList.toggle('on', (x.dataset.a === 'on') === autoPanelOn));
+  toast(autoPanelOn ? '落笔后自动展开参数面板' : '落笔后不再自动展开面板', 1400);
+};
+(() => { const seg = $('#autoPanelSeg'); if (seg) $$('#autoPanelSeg button').forEach(x => x.classList.toggle('on', (x.dataset.a === 'on') === autoPanelOn)); })();
+
+$('#perfModeSeg').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  perfOn = b.dataset.m === 'on';
+  try { localStorage.setItem(PERF_OFF_KEY, perfOn ? '0' : '1'); } catch (_) {}
+  $$('#perfModeSeg button').forEach(x => x.classList.toggle('on', x === b));
+  if (!perfOn) $('#perfTip').classList.remove('on');
+  toast(perfOn ? '性能保护已开启' : '性能保护已关闭（卡顿也不暂停）', 1800);
+};
+$('#perfMsRange').oninput = e => {
+  perfMs = +e.target.value;
+  $('#perfMsOut').textContent = perfMs + 'ms';
+  try { localStorage.setItem(PERF_KEY, String(perfMs)); } catch (_) {}
+};
+$('#perfFit').onclick = () => { resetView(); $('#perfTip').classList.remove('on'); if (!playing) $('#playBtn').click(); syncFsBar(); };
+$('#perfOff').onclick = () => { $('#perfTip').classList.remove('on'); perfOn = false; try { localStorage.setItem(PERF_OFF_KEY, '1'); } catch (_) {} syncPerfUI(); };
+
+/* 性能保护：连续低帧率才暂停，流畅设备不打扰 */
+const PERF_KEY = 'l2dPerfMs', PERF_OFF_KEY = 'l2dPerfOff';
+let perfOn = true, perfMs = 110, perfAcc = 0, perfN = 0, perfLast = 0;
+(function () {
+  try {
+    const v = +localStorage.getItem(PERF_KEY); if (v >= 25 && v <= 120) perfMs = v;
+    perfOn = localStorage.getItem(PERF_OFF_KEY) !== '1';
+  } catch (_) { }
+})();
+function syncPerfUI() {
+  $$('#perfModeSeg button').forEach(b => b.classList.toggle('on', (b.dataset.m === 'on') === perfOn));
+  const r = $('#perfMsRange'), o = $('#perfMsOut');
+  if (r) { r.value = perfMs; o.textContent = perfMs + 'ms'; }
+}
+function perfCheck(now) {
+  if (!perfOn || !playing || !SRC) { perfLast = now; perfAcc = 0; perfN = 0; return; }
+  if (!perfLast) { perfLast = now; return; }
+  const dt = now - perfLast; perfLast = now;
+  if (dt < 0 || dt > 400) { perfAcc = 0; perfN = 0; return; }   // 切后台/长任务忽略
+  perfAcc += dt; perfN++;
+  if (perfN < 36) return;
+  const avg = perfAcc / perfN; perfAcc = 0; perfN = 0;
+  if (avg > perfMs) {
+    if (playing) { const b = $('#playBtn'); if (b) b.click(); }
+    $('#perfTip').classList.add('on');
+    syncFsBar();
+  }
+}
+syncPerfUI();
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('fs'); });
 $('#zoomIn').onclick = () => { const st = zoomStep(V.zoom); zoomAt(V.zoom * st, V.cw / 2, V.ch / 2); };
 $('#zoomOut').onclick = () => { const st = zoomStep(V.zoom); zoomAt(V.zoom / st, V.cw / 2, V.ch / 2); };
@@ -5988,19 +6713,14 @@ function pseudoPlayerSource() {
     '})();'
   ].join('\n');
 }
-async function exportHtml() {
-  await runExport(async () => {
-    if (!items.length) { toast('先圈一个要动的标记'); return; }
-    const data = {
-      w: W, h: H, image: baseImageURL(),
-      items: items.map(serializeItemPseudo)
-    };
-    const tpl = `<!doctype html>
+function pseudoHtmlText() {
+  const data = { w: W, h: H, image: baseImageURL(), items: items.map(serializeItemPseudo), G: { loop: G.loop, fps: G.fps } };
+  return `<!doctype html>
 <html lang="zh">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${baseName()} · 伪 Live2D</title>
+<title>${baseName()} · 交互动效</title>
 <style>
   html,body{margin:0;height:100%;background:#120e1f;color:#e9e4ff;font-family:system-ui,-apple-system,"PingFang SC",sans-serif}
   #wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;box-sizing:border-box}
@@ -6014,13 +6734,20 @@ async function exportHtml() {
 window.__P2D = ${JSON.stringify(data)};
 ${pseudoPlayerSource()}
 <\/script>
-
 </body>
 </html>`;
-    const blob = new Blob([tpl], { type: 'text/html' });
-    download(blob, `${baseName()}-伪Live2D.html`);
-    toast('交互 HTML 已导出，打开即可点按触发');
-  });
+}
+async function exportHtml() {
+  if (!SRC) { toast('先上传一张图片'); return; }
+  if (!items.length) { toast('先圈一个要动的标记，再导出交互 HTML'); return; }
+  try {
+    const tpl = pseudoHtmlText();
+    download(new Blob([tpl], { type: 'text/html' }), `${baseName()}-交互.html`);
+    toast('交互 HTML 已导出：打开即可点按 / 长按 / 双击触发', 2800);
+  } catch (err) {
+    console.error(err);
+    toast('导出失败：' + (err.message || err));
+  }
 }
 
 
@@ -6123,11 +6850,12 @@ async function updatePreview() {
 const qPrevBtnEl = $('#qPrevBtn');
 if (qPrevBtnEl) qPrevBtnEl.onclick = () => updatePreview();
 
-$('#gifBtn').onclick = () => { if (pseudoL2dOn) runExport(exportHtml); else exportGif(); };
+$('#gifBtn').onclick = () => { if (pseudoL2dOn) exportHtml(); else exportGif(); };
+$('#htmlBtn').onclick = () => exportHtml();
 $('#webpBtn').onclick = exportWebp;
 function syncExportBtn() {
   const g = $('#gifBtn'), w = $('#webpBtn');
-  if (g) g.textContent = pseudoL2dOn ? '导出交互 HTML' : '导出 GIF';
+  if (g) g.textContent = pseudoL2dOn ? '导出 GIF（伪模式仍出 HTML）' : '导出 GIF';
   if (w) w.style.display = pseudoL2dOn ? 'none' : '';
 }
 $('#pseudoL2d').addEventListener('change', e => {
@@ -6170,6 +6898,152 @@ function downloadProject() {
   download(new Blob([JSON.stringify(collectProject())], { type: 'application/json' }), `${baseName()}.工坊.json`);
   toast('工程已保存');
 }
+/* ------------------------- 组合动效（预制动作组） ------------------------- */
+const COMBO_APP = 'L2DComboFile';
+let comboState = null, comboSeq = 0;
+
+function comboPickParams(it) {
+  const out = {};
+  (DEFT[it.type] || []).forEach(d => { const k = d[0]; if (it[k] !== undefined) out[k] = it[k]; });
+  return out;
+}
+function comboCollect(name) {
+  const list = items.filter(it => it.type !== 'texture' && it.type !== 'piston').map(it => {
+    const paths = ((it.paths && it.paths.length) ? it.paths : [it.pts || []]).map(R =>
+      R.map(q => [+(q[0] / W).toFixed(5), +(q[1] / H).toFixed(5)]));
+    return {
+      type: it.type,
+      shapes: (it.shapes || [it.shape || 'poly']).map(v => typeof v === 'string' ? v : 'poly'),
+      paths,
+      shape: it.shape && it.shape.kind ? {
+        kind: it.shape.kind, cx: it.shape.cx / W, cy: it.shape.cy / H,
+        r: it.shape.r / Math.min(W, H), rot: it.shape.rot || 0, sx: it.shape.sx || 1, sy: it.shape.sy || 1
+      } : null,
+      p: comboPickParams(it)
+    };
+  });
+  return { app: COMBO_APP, v: 1, name: name || '组合动效', w: W, h: H, loop: G.loop, fps: G.fps, items: list, ts: Date.now() };
+}
+function comboBounds(cid) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, n = 0;
+  items.forEach(it => {
+    if (it.group !== cid || !it.comboBase) return;
+    it.comboBase.forEach(R => R.forEach(q => {
+      x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); n++;
+    }));
+  });
+  return n ? { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 } : { cx: W / 2, cy: H / 2, w: 0, h: 0 };
+}
+function comboInit(cid) { const b = comboBounds(cid); return { id: cid, cx: b.cx, cy: b.cy, x: 0, y: 0, s: 1, rot: 0 }; }
+function comboApplyT() {
+  if (!comboState) return;
+  const st = comboState, th = st.rot * Math.PI / 180, c = Math.cos(th), sn = Math.sin(th);
+  items.filter(it => it.group === st.id).forEach(it => {
+    const B = it.comboBase; if (!B) return;
+    it.paths = B.map(R => R.map(q => {
+      const dx = (q[0] - st.cx) * st.s, dy = (q[1] - st.cy) * st.s;
+      return [st.cx + dx * c - dy * sn + st.x, st.cy + dx * sn + dy * c + st.y];
+    }));
+    it.cuts = [];
+    geom(it); scheduleBake(it);
+  });
+  relayout(true); select(sel); scheduleAnimMask(); needsDraw = true;
+}
+function comboSave() {
+  if (!SRC) { toast('先上传图片'); return; }
+  const nameEl = $('#comboName');
+  const name = (nameEl && nameEl.value.trim()) || ('组合动效-' + new Date().toISOString().slice(5, 10));
+  const data = comboCollect(name);
+  if (!data.items.length) { toast('当前还没有动效可保存'); return; }
+  download(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }), `${name}.combo.json`);
+  toast('已保存「' + name + '」，下次导入图片后可直接套用', 2800);
+}
+async function comboApply(data) {
+  if (!SRC) { toast('请先上传一张图片'); return; }
+  if (!data || data.app !== COMBO_APP || !Array.isArray(data.items)) { toast('不是有效的组合动效文件'); return; }
+  const keep = items.filter(it => it.type === 'texture');
+  const sx = W / (data.w || W), sy = H / (data.h || H);
+  const cid = 'c' + (++comboSeq);
+  const made = [];
+  data.items.forEach(d => {
+    if (!NAME[d.type] || d.type === 'texture' || d.type === 'piston') return;
+    const paths = (d.paths || []).map(R => R.map(q => [q[0] * W, q[1] * H]));
+    const pts = paths[0] || [];
+    if (d.type !== 'eye' && pts.length < 2) return;
+    const it = makeItem(d.type, { pts, shape: 'poly' });
+    it.paths = paths.length ? paths : [pts];
+    it.shapes = (d.shapes || ['poly']).map(v => typeof v === 'string' ? v : 'poly');
+    if (d.shape) it.shape = { kind: d.shape.kind, cx: d.shape.cx * W, cy: d.shape.cy * H, r: d.shape.r * Math.min(W, H), rot: d.shape.rot || 0, sx: d.shape.sx || 1, sy: d.shape.sy || 1 };
+    Object.assign(it, d.p || {});
+    if (it.type === 'eye') { it.rw *= sx; it.rh *= sy; }
+    it.group = cid;
+    it.comboBase = it.paths.map(R => R.map(q => [q[0], q[1]]));
+    geom(it); made.push(it);
+  });
+  if (!made.length) { toast('文件里没有可用的动效'); return; }
+  items = keep.concat(made);
+  comboState = comboInit(cid);
+  relayout(true);
+  rebuildAnimMask();
+  select(made[0]);
+  try { afterAdd && afterAdd(); } catch (e) {}
+  pushHistory();
+  buildComboList();
+  toast('已套用「' + (data.name || '组合') + '」· ' + made.length + ' 个标记，可整体调整或拆分', 3200);
+}
+function comboSplit() {
+  if (!comboState) { toast('当前没有组合'); return; }
+  items.forEach(it => { it.group = null; it.comboBase = null; });
+  comboState = null;
+  buildComboList(); renderParams(); needsDraw = true;
+  toast('已拆分：现在可以单独调每个标记', 2200);
+}
+function buildComboList() {
+  const box = $('#comboList'); if (!box) return;
+  const adj = $('#comboAdjust');
+  if (!comboState) {
+    box.textContent = '当前没有组合：做好动效后点「保存为组合」，或用「套用组合」导入预制文件';
+    if (adj) adj.hidden = true;
+    return;
+  }
+  const n = items.filter(i => i.group === comboState.id).length;
+  box.textContent = '当前组合：' + n + ' 个标记 · 可整体调位置/缩放/旋转，点「拆分单个」后单独调';
+  if (adj) adj.hidden = false;
+  $('#cX').value = comboState.x; $('#cY').value = comboState.y;
+  $('#cS').value = Math.round(comboState.s * 100); $('#cR').value = comboState.rot;
+}
+function bindCombo() {
+  const btn = $('#comboBtn'), sheet = $('#comboSheet');
+  if (btn && sheet && !btn._b) {
+    btn._b = true;
+    btn.onclick = () => { sheet.classList.toggle('on'); buildComboList(); };
+  }
+  const cl = $('#comboClose'); if (cl) cl.onclick = () => sheet.classList.remove('on');
+  const sv = $('#comboSaveBtn'); if (sv) sv.onclick = comboSave;
+  const op = $('#comboOpenBtn'), cf = $('#comboFile');
+  if (op && cf) op.onclick = () => { cf.value = ''; cf.click(); };
+  if (cf && !cf._b) {
+    cf._b = true;
+    cf.onchange = async () => {
+      const f = cf.files && cf.files[0]; if (!f) return;
+      try { comboApply(JSON.parse(await f.text())); } catch (e) { toast('文件解析失败：' + (e.message || e)); }
+      cf.value = '';
+    };
+  }
+  const sp = $('#comboSplitBtn'); if (sp) sp.onclick = comboSplit;
+  ['cX', 'cY', 'cS', 'cR'].forEach(id => {
+    const el = $('#' + id); if (!el || el._b) return;
+    el._b = true;
+    el.oninput = () => {
+      if (!comboState) return;
+      comboState.x = +$('#cX').value; comboState.y = +$('#cY').value;
+      comboState.s = +$('#cS').value / 100; comboState.rot = +$('#cR').value;
+      comboApplyT();
+    };
+  });
+}
+bindCombo();
+
 async function applyProject(j) {
   if (!SRC) { toast('请先上传同一张图片'); return; }
   Object.assign(K, j.K || {});
