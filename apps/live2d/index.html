@@ -84,6 +84,14 @@ svg{display:block}
   background:rgba(255,255,255,.02);
   box-shadow:0 30px 70px -34px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.06);
 }
+.type-badge{position:absolute;top:10px;right:10px;z-index:6;display:flex;align-items:center;gap:6px;
+  padding:5px 10px;border-radius:999px;font-size:11px;line-height:1;color:#d6cdf2;
+  background:rgba(13,9,26,.74);border:1px solid rgba(167,139,250,.28);backdrop-filter:blur(10px);
+  pointer-events:none;opacity:0;transition:.2s;max-width:calc(100% - 20px);}
+.type-badge.on{opacity:1}
+.type-badge i{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+.type-badge b{font-weight:600;color:#f2ecff;white-space:nowrap}
+.type-badge span{color:#9c94bd;white-space:nowrap}
 /* 全屏 CSS 兜底：requestFullscreen 不可用时（file:// 等）把画布固定铺满视口，工具条/面板浮在上层 */
 body.fs .stage{position:fixed;inset:0;border-radius:0;z-index:60;}
 body.fs header{position:fixed;top:0;left:0;right:0;z-index:61;}
@@ -230,6 +238,11 @@ body.fs #fsClose{display:inline-flex;}
 .lay-eye svg{width:13px;height:13px}
 .lay-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
 .lay-name{flex:1;min-width:0;font-size:11.5px;color:#e8e3f8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lay-group{display:flex;align-items:center;gap:6px;margin:8px 0 3px;padding:0 2px;}
+.lay-group:first-child{margin-top:0}
+.lay-group i{width:6px;height:6px;border-radius:50%}
+.lay-group b{font-size:10.5px;font-weight:600;color:#cfc7ea;letter-spacing:.02em}
+.lay-group span{font-size:9.5px;color:#8f88ad}
 .lay-badge{font-size:9px;color:#a79fd0;background:rgba(255,255,255,.07);border-radius:5px;padding:1px 5px;flex:0 0 auto}
 .lay-move{display:flex;flex-direction:column;gap:1px;flex:0 0 auto}
 .lay-move button{width:15px;height:11px;display:grid;place-items:center;border-radius:3px;color:#8b84a8;background:none}
@@ -511,6 +524,7 @@ select{
   .tool{flex-direction:row;gap:6px;padding:8px 11px;font-size:12px;border-radius:12px}
 }
 @media (max-width:959px){
+  .type-badge{top:auto;bottom:10px;left:10px;right:auto;font-size:10px;padding:4px 8px;}
   .panel{max-height:39dvh}
   .brand{display:none}
   .top-actions{justify-content:space-between !important}
@@ -686,6 +700,7 @@ select{
           <button class="ghost empty-load" id="emptyLoad" type="button">载入已有工程</button>
         </div>
         <div class="hud"><span>缩放</span><b id="zoomText">100%</b></div>
+        <div class="type-badge" id="typeBadge"></div>
         <button class="ibtn" id="fsClose" title="退出全屏">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
@@ -2127,43 +2142,58 @@ function drawVectorStrokes() {
   vc.restore();
 }
 
+function activeSelType() {
+  return lassoType;
+}
+
 function drawMaskContours() {
-  const types = SEL_TYPES.filter(tp => items.some(it => it.type === tp && !it.hidden));
-  if (!types.length) { drawVectorStrokes(); return; }
+  // 画布上只呈现一个类型的选区：同屏多类型色块叠在一起会被误读成"融合"
+  const showType = activeSelType();
+  const c = getTypeContours(showType);
   const addLoop = (path, loop) => {
     if (loop.length < 3) return;
     path.moveTo(loop[0][0], loop[0][1]);
     for (let i = 1; i < loop.length; i++) path.lineTo(loop[i][0], loop[i][1]);
     path.closePath();
   };
+  const color = COL[showType] || '#a78bfa';
   vc.save();
   vc.lineJoin = 'round'; vc.lineCap = 'round';
-  let drawn = false;
-  // 每种套索类型各自一条轮廓：同类型内部融合，不同类型只叠加、不合并
-  for (const tp of types) {
-    const c = getTypeContours(tp);
-    if (c.degraded || (!c.outer.length && !c.holes.length)) continue;
-    drawn = true;
-    const active = tp === lassoType;
-    const color = COL[tp] || '#a78bfa';
+  if (!c.degraded && (c.outer.length || c.holes.length)) {
     const fillPath = new Path2D();
     c.outer.forEach(l => addLoop(fillPath, l));
     c.holes.forEach(l => addLoop(fillPath, l));
-    vc.globalAlpha = active ? .14 : .055;
+    vc.globalAlpha = .18;
     vc.fillStyle = color;
     vc.fill(fillPath, 'evenodd');
-    vc.globalAlpha = active ? 1 : .4;
+    vc.globalAlpha = 1;
     vc.strokeStyle = color;
-    vc.lineWidth = (active ? 1.7 : 1.15) / (metrics.s || 1);
+    vc.lineWidth = 2.2 / (metrics.s || 1);
+    vc.shadowColor = color;
+    vc.shadowBlur = 6 / (metrics.s || 1);
     for (const loop of c.outer) { const p = new Path2D(); addLoop(p, loop); vc.stroke(p); }
-    if (active) {
-      vc.strokeStyle = '#fb7185';
-      vc.globalAlpha = .8;
-      for (const loop of c.holes) { const p = new Path2D(); addLoop(p, loop); vc.stroke(p); }
+    vc.shadowBlur = 0;
+    vc.strokeStyle = '#fb7185';
+    vc.globalAlpha = .8;
+    for (const loop of c.holes) { const p = new Path2D(); addLoop(p, loop); vc.stroke(p); }
+  }
+  // 其它类型：各自淡填充 + 虚线边，能看见"叠在这里"，但绝不并成一块
+  vc.setLineDash([5 / (metrics.s || 1), 5 / (metrics.s || 1)]);
+  vc.lineWidth = 1 / (metrics.s || 1);
+  for (const it of items) {
+    if (it.hidden || !SEL_TYPES.includes(it.type) || it.type === showType) continue;
+    const oc = COL[it.type] || '#a78bfa';
+    vc.globalAlpha = .42;
+    vc.strokeStyle = oc;
+    for (const R of itemPaths(it)) {
+      if (!R || R.length < 2) continue;
+      vc.beginPath();
+      R.forEach((q, i) => i ? vc.lineTo(q[0], q[1]) : vc.moveTo(q[0], q[1]));
+      if ((it.shapes && it.shapes[0] === 'brush') || it.shape === 'brush') vc.stroke();
+      else vc.closePath(), vc.stroke();
     }
   }
   vc.restore();
-  if (!drawn) drawVectorStrokes();
 }
 
 function drawGuides(s, ox, oy) {
@@ -2794,6 +2824,7 @@ function finishAction() {
     const pts = shapePoints(sp);
     const MERGEABLE = t => t === lassoType;
     let it = items.find(x => MERGEABLE(x.type));
+    let merged = !!it;
     if (it) {
       it.paths.push(pts);
       (it.shapes = it.shapes || []).push('poly');
@@ -2805,6 +2836,7 @@ function finishAction() {
       geom(it); items.push(it); relayout(true);
     }
     select(it); afterAdd(); pushHistory();
+    if (merged) toast('已并入「' + NAME[lassoType] + '」第 ' + it.paths.length + ' 块（只有同类型会合并）');
     return;
   }
   if (a.kind === 'poly') {
@@ -2830,6 +2862,7 @@ function finishAction() {
       if (a.pts.length < 3) { toast('圈住要动的区域再松手'); return; }
       const MERGEABLE = t => t === lassoType;
       let it = items.find(x => MERGEABLE(x.type));
+      let merged = !!it;
       if (it) {
         it.paths.push(a.pts);
         (it.shapes = it.shapes || []).push('poly');
@@ -2840,6 +2873,7 @@ function finishAction() {
         geom(it); items.push(it); relayout(true);
       }
       select(it); afterAdd(); pushHistory();
+      if (merged) toast('已并入「' + NAME[lassoType] + '」第 ' + it.paths.length + ' 块（只有同类型会合并）');
     } else {
       if (a.pts.length < 3) { toast('多圈一点再松手'); return; }
       const cut = a.target === 'maskSub';
@@ -2868,6 +2902,7 @@ function finishAction() {
       if (a.pts.length < 1) return;
       const MERGEABLE = t => t === lassoType;
       let it = items.find(x => MERGEABLE(x.type));
+      let merged = !!it;
       if (it) {
         it.paths.push(a.pts);
         (it.shapes = it.shapes || []).push('brush');
@@ -2878,6 +2913,7 @@ function finishAction() {
         geom(it); items.push(it); relayout(true);
       }
       select(it); afterAdd(); pushHistory();
+      if (merged) toast('已并入「' + NAME[lassoType] + '」第 ' + it.paths.length + ' 块（只有同类型会合并）');
     } else if (a.target === 'animCut') {
       addCut({ kind: 'brush', pts: a.pts, r: a.r });
     } else if (a.target === 'animAdd') {
@@ -2895,10 +2931,25 @@ function finishAction() {
   }
 }
 
+function updateTypeBadge() {
+  const el = $('#typeBadge');
+  if (!el) return;
+  if (!SRC) { el.classList.remove('on'); return; }
+  const own = items.filter(i => !i.hidden && SEL_TYPES.includes(i.type));
+  const others = SEL_TYPES.filter(t => t !== lassoType && own.some(i => i.type === t));
+  const mine = own.filter(i => i.type === lassoType);
+  const c = COL[lassoType] || '#a78bfa';
+  el.innerHTML = '<i style="background:' + c + '"></i><b>' + NAME[lassoType] + '</b>' +
+    '<span>' + (mine.length ? '本类' + mine.length + '块' : '本类空') +
+    (others.length ? ' · 另' + others.length + '类' : '') + '</span>';
+  el.classList.add('on');
+}
+
 function afterAdd() {
   autoName(sel);
   switchTab('param');
   renderItems();
+  updateTypeBadge();
   toast('已添加「' + (sel.name || NAME[sel.type]) + '」，可调参数');
 }
 
@@ -4259,8 +4310,22 @@ function renderItems() {
     box.innerHTML = '<span class="none">' + (q ? '没有匹配的图层' : '暂无图层') + '</span>';
     return;
   }
-  // 层级：后加的在上，列表自上而下 = 越靠上越前
+  // 按类型分组：同一类型才是一组选区，组间用分隔标题隔开
+  const groups = [];
+  const seen = new Map();
   [...list].reverse().forEach(it => {
+    if (!seen.has(it.type)) { seen.set(it.type, { type: it.type, arr: [] }); groups.push(seen.get(it.type)); }
+    seen.get(it.type).arr.push(it);
+  });
+  groups.forEach(gp => {
+    const head = document.createElement('div');
+    head.className = 'lay-group';
+    const blocks = gp.arr.reduce((n, it) => n + (it.paths && it.paths.length ? it.paths.length : (it.pts ? 1 : 1)), 0);
+    head.innerHTML = '<i style="background:' + (COL[gp.type] || '#fff') + '"></i>' +
+      '<b>' + NAME[gp.type] + '</b><span>' + blocks + ' 块' +
+      (gp.arr.length > 1 ? ' · ' + gp.arr.length + ' 图层' : '') + '</span>';
+    box.append(head);
+    gp.arr.forEach(it => {
     const row = document.createElement('div');
     row.className = 'lay' + (it === sel ? ' on' : '') + (it.hidden ? ' off' : '');
     const c = COL[it.type] || '#fff';
@@ -4291,6 +4356,7 @@ function renderItems() {
     };
     row.oncontextmenu = e => { e.preventDefault(); renameItem(it); };
     box.append(row);
+    });
   });
   const tc = $('#texChips');
   if (tc) {
@@ -4322,6 +4388,12 @@ function autoName(it) {
 }
 function select(it) {
   sel = it;
+  // 选中某个套索时，把"当前类型"同步过去，画布只显示这一类型的选区
+  if (it && SEL_TYPES.includes(it.type) && it.type !== lassoType) {
+    lassoType = it.type;
+    $$('#lassoChips button').forEach(c => c.classList.toggle('on', c.dataset.lasso === lassoType));
+    canvasPrefsSave(Object.assign(canvasPrefsLoad(), { lassoType: lassoType }));
+  }
   renderParams();
   renderItems();
   needsDraw = true;
@@ -4395,6 +4467,11 @@ function buildTools() {
       lassoType = t;
       canvasPrefsSave(Object.assign(canvasPrefsLoad(), { lassoType: t }));
       [...lbox.children].forEach(c => c.classList.toggle('on', c.dataset.lasso === t));
+      // 切类型即切选区：已有该类型条目就直接选中，没有则清空选择，画布只留当前类型
+      const own = items.filter(x => x.type === t && !x.hidden);
+      sel = own.length ? own[own.length - 1] : null;
+      renderParams(); renderItems(); updateTypeBadge();
+      toast(NAME[t] + '：此类型选区独立，画布只显示这一类');
       pushHistory();
       needsDraw = true;
     };
@@ -4509,6 +4586,7 @@ async function loadFile(file) {
     skeletons = []; keyframes = []; skelSel = null; activeChain = null;
     resetTexPool();
     hist = []; hpos = -1;
+    if (typeof updateTypeBadge === 'function') updateTypeBadge();
 
     const c = sampleColor(3, 3);
     const green = c[1] > 140 && c[1] - Math.max(c[0], c[2]) > 55;
@@ -5062,7 +5140,7 @@ $('#delBtn').onclick = () => {
   items = items.filter(i => i !== sel);
   sel = null;
   relayout(true);
-  renderParams(); renderItems();
+  renderParams(); renderItems(); updateTypeBadge();
   pushHistory();
   needsDraw = true;
   toast('已删除标记');
