@@ -1785,11 +1785,17 @@ function rebuildKeyMask() {
 }
 
 /* animMask：动效选区，只决定哪些像素被 breath/swing/jitter/wave/pulse/glow/pin/活塞 驱动；永不参与图像 alpha */
+let tmpAnimCv = null;
 function paintAnimMask(ctx, onlyType) {
+  if (!tmpAnimCv || tmpAnimCv.width !== W || tmpAnimCv.height !== H) tmpAnimCv = new OffscreenCanvas(W, H);
+  const y = tmpAnimCv.getContext('2d');
   for (const it of items) {
     if (!SEL_TYPES.includes(it.type) || it.hidden) continue;
     if (onlyType && it.type !== onlyType) continue;
-    const c = new OffscreenCanvas(W, H), y = c.getContext('2d');
+    y.setTransform(1, 0, 0, 1, 0, 0);
+    y.globalCompositeOperation = 'source-over';
+    y.globalAlpha = 1;
+    y.clearRect(0, 0, W, H);
     y.fillStyle = '#fff'; y.strokeStyle = '#fff'; y.lineCap = 'round'; y.lineJoin = 'round';
     itemPaths(it).forEach((R, k) => {
       const kind = (it.shapes && it.shapes[k]) || it.shape || 'poly';
@@ -1800,7 +1806,7 @@ function paintAnimMask(ctx, onlyType) {
       } else if (R.length >= 3) { y.beginPath(); R.forEach((p, i) => i ? y.lineTo(p[0], p[1]) : y.moveTo(p[0], p[1])); y.closePath(); y.fill(); }
     });
     applyCuts(y, it, 1);
-    ctx.drawImage(c, 0, 0);
+    ctx.drawImage(tmpAnimCv, 0, 0);
   }
 }
 
@@ -2961,6 +2967,7 @@ function updateTypeBadge() {
 function afterAdd() {
   autoName(sel);
   switchTab('param');
+  rebuildAnimMask();
   renderItems();
   updateTypeBadge();
   toast('已添加「' + (sel.name || NAME[sel.type]) + '」，可调参数');
@@ -4372,7 +4379,7 @@ function renderItems() {
       (it._patchHidden ? '<span class="lay-grp" title="补洞期间暂时隐藏">补洞中隐藏</span>' : '') +
       '<span class="lay-move"><button data-up="1" title="上移">▲</button><button data-dn="1" title="下移">▼</button></span>';
     row.onclick = e => {
-      if (e.target.closest('.lay-eye')) { it.hidden = !it.hidden; relayout(true); needsDraw = true; renderItems(); pushHistory(); return; }
+      if (e.target.closest('.lay-eye')) { it.hidden = !it.hidden; relayout(true); rebuildAnimMask(); needsDraw = true; renderItems(); pushHistory(); return; }
       const mv = e.target.closest('.lay-move button');
       if (mv) {
         const dir = mv.dataset.up ? 1 : -1;
@@ -5177,6 +5184,7 @@ $('#delBtn').onclick = () => {
   items = items.filter(i => i !== sel);
   sel = null;
   relayout(true);
+  rebuildAnimMask();
   renderParams(); renderItems(); updateTypeBadge();
   pushHistory();
   needsDraw = true;
