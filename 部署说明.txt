@@ -1,0 +1,24 @@
+巳泷资源库 · v10 整理版
+
+目录结构
+  index.html              唯一首页
+  assets/  data/  butler/  pages/  tip/   站点公共资源
+  apps/                   所有功能板块（统一入口）
+    imagepro/ live2d/ games/ music/ video/ favorites/ story/
+    └ 每个目录的 index.html 就是对应功能入口
+
+本版改动
+  1. 新分类「化学物质 / 生物科学 / 数学逻辑」数据放在 data/categories/chem.js、bio.js、math.js，首页只引用，不内联。
+  2. 功能板块 8 张卡全部指向真实存在的 apps/<name>/index.html；此前 6 张卡指向不存在的「虚拟形象.html / 游戏机.html」等文件名。
+  3. 删除 202 个 Windows 反斜杠重复文件（如 assets\ui\...、favorites\index.html）。
+  4. 默认搜索「站内」；设置默认「卡片密度=紧凑、字号=小」。
+  5. 详情弹窗不再显示「数据文件 data/categories/*.js」。
+
+上传到 GitHub
+  A. 全量覆盖（推荐）：解压后把全部内容覆盖到仓库根目录；先删除旧的 imagepro、live2d、games、music、video、favorites、story 七个目录。
+  B. 手动增量：替换 index.html；上传 data/categories/chem.js、bio.js、math.js、feature.js；新建 apps 目录并上传七个应用目录；删除根目录旧七个目录。
+
+已验证
+  51 个分类、5,201 条站点全部加载，失败 0。
+  首页 8 个功能卡逐个点击「前往」均能打开对应页面。
+  7 个功能页 0 个 404、0 个 JS 报错（1440×900 Chromium 实测）。
