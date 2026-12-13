@@ -201,6 +201,11 @@ body.fs #fsClose{display:inline-flex;}
   color:#b6b0d4;font-size:11.5px;transition:.16s;white-space:nowrap;
 }
 .chip:hover{color:#fff;background:rgba(255,255,255,.06)}
+.chip.on{color:#fff;background:linear-gradient(145deg,rgba(167,139,250,.34),rgba(124,58,237,.2));border-color:rgba(167,139,250,.62);box-shadow:0 0 0 1px rgba(167,139,250,.18) inset,0 2px 10px -4px rgba(167,139,250,.5)}
+.chips-wrap{position:relative;display:flex;flex:1;min-width:0;padding-left:6px}
+.chips-wrap::after{content:'';position:absolute;right:0;top:0;bottom:0;width:18px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(13,9,26,.85));border-radius:0 9px 9px 0;opacity:.9}
+.chips-wrap.full::after{display:none}
 .chip.on{color:#fff;background:rgba(167,139,250,.2);border-color:rgba(167,139,250,.55);box-shadow:0 0 14px rgba(124,58,237,.28)}
 .seg{display:flex;padding:2px;border-radius:10px;background:rgba(0,0,0,.32);border:1px solid var(--line);flex:0 0 auto}
 .seg button{border:0;background:transparent;color:#a9a3c6;font-size:11px;padding:4px 9px;border-radius:8px;transition:.16s}
@@ -238,6 +243,11 @@ body.fs #fsClose{display:inline-flex;}
 .lay-eye svg{width:13px;height:13px}
 .lay-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
 .lay-name{flex:1;min-width:0;font-size:11.5px;color:#e8e3f8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.type-warn{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:7px 9px;border-radius:10px;
+  background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.28);font-size:10.5px;line-height:1.45;color:#e6dcb8}
+.type-warn span{flex:1}
+.type-warn button{flex:0 0 auto;height:24px;padding:0 9px;border-radius:8px;border:1px solid rgba(255,209,102,.4);
+  background:rgba(255,209,102,.12);color:#ffe9a8;font-size:10px;font-weight:600;cursor:pointer}
 .lay-group{display:flex;align-items:center;gap:6px;margin:8px 0 3px;padding:0 2px;}
 .lay-group:first-child{margin-top:0}
 .lay-group i{width:6px;height:6px;border-radius:50%}
@@ -525,6 +535,8 @@ select{
 }
 @media (max-width:959px){
   .type-badge{top:46px;left:10px;right:auto;font-size:10px;padding:4px 8px;z-index:9;}
+  /* 类型条保持单行横滑，避免压缩画布；切换后自动滚到中间并高亮 */
+  #lassoChips .chip{padding:4px 10px;font-size:10.5px}
   .panel{max-height:39dvh}
   .brand{display:none}
   .top-actions{justify-content:space-between !important}
@@ -731,7 +743,7 @@ select{
         <div class="tools" id="toolRow"></div>
         <div class="subtools" id="lassoRow">
           <div class="sub-label">套索类型</div>
-          <div class="chips" id="lassoChips"></div>
+          <div class="chips-wrap" id="lassoWrap"><div class="chips" id="lassoChips"></div></div>
           <div class="chips" id="shapeChips" style="display:none"></div>
           <div class="seg" id="shapeSeg">
             <button data-shape="poly" class="on">套索</button>
@@ -2143,8 +2155,6 @@ function drawVectorStrokes() {
 }
 
 function activeSelType() {
-  // 选中非套索类（头发/眨眼/活塞）时，不抢套索焦点，画面只保留虚线
-  if (sel && !SEL_TYPES.includes(sel.type)) return '';
   return lassoType;
 }
 
@@ -2208,7 +2218,7 @@ function drawGuides(s, ox, oy) {
   // 选区型 item：按当前 lassoType 分组可见（其它类型只隐藏显示，数据/动效不停）
   for (const it of items) {
     if (it.hidden || it.type === 'texture') continue;
-    if (SEL_TYPES.includes(it.type) && it.type !== lassoType) continue;
+    if (SEL_TYPES.includes(it.type) && it.type !== lassoType && it !== sel) continue;
     const isSel = it === sel;
     const c = isSel ? '#ffe066' : (COL[it.type] || '#fff');
     vc.save();
@@ -2937,7 +2947,7 @@ function updateTypeBadge() {
   const el = $('#typeBadge');
   if (!el) return;
   if (!SRC) { el.classList.remove('on'); return; }
-  const cur = sel && !SEL_TYPES.includes(sel.type) ? sel.type : lassoType;
+  const cur = lassoType;
   const vis = items.filter(i => !i.hidden && i.type !== 'texture');
   const others = [...new Set(vis.map(i => i.type))].filter(t => t !== cur);
   const mine = vis.filter(i => i.type === cur);
@@ -4156,6 +4166,22 @@ function renderParams() {
   const tag = sel.type === 'eye' ? '点位' : sel.type === 'piston' ? '切口' : sel.type === 'texture' ? (sel.clipHole ? '补洞' : '贴图') : (sel.shape === 'brush' ? '涂抹' : '套索');
   nameEl.innerHTML = `<i class="dot" style="background:${COL[sel.type]}"></i>${sel.name || defName(sel)}<em>${tag}</em>`;
   box.innerHTML = '';
+  // 正在编辑的类型 ≠ 新建类型时，明确提示，避免"我选的是呼吸却画出脉动"
+  if (SEL_TYPES.includes(sel.type) && sel.type !== lassoType) {
+    const warn = document.createElement('div');
+    warn.className = 'type-warn';
+    warn.innerHTML = '<span>本图层是 <b style="color:' + (COL[sel.type] || '#fff') + '">' + NAME[sel.type] +
+      '</b>；新建选区仍用 <b style="color:' + (COL[lassoType] || '#fff') + '">' + NAME[lassoType] + '</b></span>' +
+      '<button type="button">切到' + NAME[sel.type].replace('套索', '') + '</button>';
+    warn.querySelector('button').onclick = () => {
+      lassoType = sel.type;
+      canvasPrefsSave(Object.assign(canvasPrefsLoad(), { lassoType: lassoType }));
+      $$('#lassoChips button').forEach(c => c.classList.toggle('on', c.dataset.lasso === lassoType));
+      updateTypeBadge(); renderParams(); needsDraw = true;
+      toast('绘制类型已切到「' + NAME[lassoType] + '」');
+    };
+    box.append(warn);
+  }
 
   if (sel.type !== 'texture') addPos(box, sel);
   if (sel.shape) addShapeCtl(box, sel);
@@ -4391,12 +4417,7 @@ function autoName(it) {
 }
 function select(it) {
   sel = it;
-  // 选中某个套索时，把"当前类型"同步过去，画布只显示这一类型的选区
-  if (it && SEL_TYPES.includes(it.type) && it.type !== lassoType) {
-    lassoType = it.type;
-    $$('#lassoChips button').forEach(c => c.classList.toggle('on', c.dataset.lasso === lassoType));
-    canvasPrefsSave(Object.assign(canvasPrefsLoad(), { lassoType: lassoType }));
-  }
+  // 选中图层只影响参数面板，绝不改动"新建选区用哪个类型"
   renderParams();
   renderItems();
   updateTypeBadge();
@@ -4471,16 +4492,22 @@ function buildTools() {
       lassoType = t;
       canvasPrefsSave(Object.assign(canvasPrefsLoad(), { lassoType: t }));
       [...lbox.children].forEach(c => c.classList.toggle('on', c.dataset.lasso === t));
+      const onChip = [...lbox.children].find(c => c.dataset.lasso === t);
+      if (onChip) try { onChip.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch (_) {}
+      syncChipEdge();
       // 切类型即切选区：已有该类型条目就直接选中，没有则清空选择，画布只留当前类型
       const own = items.filter(x => x.type === t && !x.hidden);
       sel = own.length ? own[own.length - 1] : null;
       renderParams(); renderItems(); updateTypeBadge();
-      toast(NAME[t] + '：此类型选区独立，画布只显示这一类');
+      toast(NAME[t] + ' · 已切换（各类型选区独立）');
       pushHistory();
       needsDraw = true;
     };
     lbox.append(b);
   });
+  const lchips = $('#lassoChips');
+  if (lchips) { lchips.addEventListener('scroll', syncChipEdge, { passive: true }); }
+  syncChipEdge();
   const sbox = $('#shapeChips');
   sbox.innerHTML = '';
   [['circle', '圆'], ['tri', '三角'], ['rect', '方'], ['heart', '爱心'], ['star', '五角星']].forEach(([k, label]) => {
@@ -4495,6 +4522,12 @@ function buildTools() {
     sbox.append(b);
   });
 }
+function syncChipEdge() {
+  const wrap = $('#lassoWrap'), box = $('#lassoChips');
+  if (!wrap || !box) return;
+  wrap.classList.toggle('full', box.scrollLeft + box.clientWidth >= box.scrollWidth - 2);
+}
+
 function setTool(t) {
   tool = t;
   maskMode = (t === 'keysub' || t === 'keyeraser') ? 'sub' : 'add';
