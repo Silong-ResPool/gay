@@ -524,7 +524,7 @@ select{
   .tool{flex-direction:row;gap:6px;padding:8px 11px;font-size:12px;border-radius:12px}
 }
 @media (max-width:959px){
-  .type-badge{top:auto;bottom:10px;left:10px;right:auto;font-size:10px;padding:4px 8px;}
+  .type-badge{top:46px;left:10px;right:auto;font-size:10px;padding:4px 8px;z-index:9;}
   .panel{max-height:39dvh}
   .brand{display:none}
   .top-actions{justify-content:space-between !important}
@@ -2143,6 +2143,8 @@ function drawVectorStrokes() {
 }
 
 function activeSelType() {
+  // 选中非套索类（头发/眨眼/活塞）时，不抢套索焦点，画面只保留虚线
+  if (sel && !SEL_TYPES.includes(sel.type)) return '';
   return lassoType;
 }
 
@@ -2159,7 +2161,7 @@ function drawMaskContours() {
   const color = COL[showType] || '#a78bfa';
   vc.save();
   vc.lineJoin = 'round'; vc.lineCap = 'round';
-  if (!c.degraded && (c.outer.length || c.holes.length)) {
+  if (showType && !c.degraded && (c.outer.length || c.holes.length)) {
     const fillPath = new Path2D();
     c.outer.forEach(l => addLoop(fillPath, l));
     c.holes.forEach(l => addLoop(fillPath, l));
@@ -2935,11 +2937,12 @@ function updateTypeBadge() {
   const el = $('#typeBadge');
   if (!el) return;
   if (!SRC) { el.classList.remove('on'); return; }
-  const own = items.filter(i => !i.hidden && SEL_TYPES.includes(i.type));
-  const others = SEL_TYPES.filter(t => t !== lassoType && own.some(i => i.type === t));
-  const mine = own.filter(i => i.type === lassoType);
-  const c = COL[lassoType] || '#a78bfa';
-  el.innerHTML = '<i style="background:' + c + '"></i><b>' + NAME[lassoType] + '</b>' +
+  const cur = sel && !SEL_TYPES.includes(sel.type) ? sel.type : lassoType;
+  const vis = items.filter(i => !i.hidden && i.type !== 'texture');
+  const others = [...new Set(vis.map(i => i.type))].filter(t => t !== cur);
+  const mine = vis.filter(i => i.type === cur);
+  const c = COL[cur] || '#a78bfa';
+  el.innerHTML = '<i style="background:' + c + '"></i><b>' + NAME[cur] + '</b>' +
     '<span>' + (mine.length ? '本类' + mine.length + '块' : '本类空') +
     (others.length ? ' · 另' + others.length + '类' : '') + '</span>';
   el.classList.add('on');
@@ -4396,6 +4399,7 @@ function select(it) {
   }
   renderParams();
   renderItems();
+  updateTypeBadge();
   needsDraw = true;
 }
 function selectAndShow(it) {
