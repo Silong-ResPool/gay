@@ -7975,7 +7975,7 @@ return {load:load};
     var m = it.model;
     m.anchor.set(.5, .5);
     m.scale.set(it.base * it.zoom);
-    m.position.set(app.screen.width / 2 + it.x, app.screen.height / 2 + it.y - app.screen.height * .035);
+    m.position.set(app.screen.width / 2 + (it.fitX || 0) + it.x, app.screen.height / 2 + (it.fitY || 0) + it.y - app.screen.height * .035);
     m.angle = it.rot;
     if (it.alpha < 1) {
       if (!it.filter) it.filter = new PIXI.filters.AlphaFilter();
@@ -7991,8 +7991,9 @@ return {load:load};
     var s = Math.min(app.screen.width * .94 / Math.max(1, w), app.screen.height * .9 / Math.max(1, h));
     it.base = s; it.zoom = 1; it.rot = 0; it.alpha = 1;
     /* 让真实内容的中心落在屏幕中心（画布空边不参与居中） */
-    it.x = box ? -(box.cx - W / 2) * s : 0;
-    it.y = box ? -(box.cy - H / 2) * s : 0;
+    it.fitX = box ? -(box.cx - W / 2) * s : 0;
+    it.fitY = box ? -(box.cy - H / 2) * s : 0;
+    it.x = 0; it.y = 0;
     it.box = box;
     place(it); syncTransform();
   }
