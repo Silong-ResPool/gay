@@ -15526,6 +15526,15 @@ ${i.url}`
           size: Number(a.size || 0),
         })),
       };
+    const cmpVer = (a, b) => {
+        const pa = a.split(".").map(Number), pb = b.split(".").map(Number);
+        for (let i = 0; i < 3; i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d; }
+        return 0;
+    };
+    const verOf = (n) => { const m = String(n || "").match(/(\d+\.\d+\.\d+)/); return m ? m[1] : ""; };
+    release.verOf = verOf;
+    const versions = release.assets.map((a) => verOf(a.name)).filter(Boolean).sort((a, b) => cmpVer(b, a));
+    if (versions.length) release.version = versions[0];
     return (SL.store.set(CACHE_KEY, { at: Date.now(), data: release }), release);
   }
   function matchAssets(release) {
@@ -15581,7 +15590,7 @@ ${i.url}`
               SL.h("span.dl__icon", null, SL.icon(p.icon)),
               SL.h("div", null, SL.h("b.dl__name", null, p.name), SL.h("small.dl__note", null, p.note)),
             ),
-            SL.h("code.dl__tag", null, release.version),
+            SL.h("code.dl__tag", null, (main && release.verOf && release.verOf(main.name)) || release.version),
             main
               ? SL.h(
                   "a.btn.btn--primary.btn--sm.dl__btn",

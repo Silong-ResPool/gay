@@ -11,4 +11,40 @@
 </div><p style="text-align:center"><a href="index.html">返回首页</a></p></main><script src="assets/ui/obsidian-violet.js"></script><link rel="stylesheet" href="assets/ui/obsidian-violet.css?v=23">
 <link rel="stylesheet" href="assets/ui/obsidian-violet.css?v=23-late">
 <script src="assets/ui/obsidian-violet.js?v=23"></script>
+
+<script>
+(function () {
+  var API = "https://api.github.com/repos/Silong-ResPool/gay/releases/tags/v8.5.0-multiplatform";
+  var BASE = "https://github.com/Silong-ResPool/gay/releases/download/v8.5.0-multiplatform/";
+  function ver(n) { var m = String(n || "").match(/(\d+\.\d+\.\d+)/); return m ? m[1] : ""; }
+  function pick(list, re) {
+    var a = list.filter(function (x) { return re.test(x.name); });
+    a.sort(function (x, y) { return ver(y.name).localeCompare(ver(x.name), undefined, { numeric: true }); });
+    return a[0];
+  }
+  function card(idx, a, label) {
+    var cards = document.querySelectorAll(".platform-card");
+    var c = cards[idx]; if (!c || !a) return;
+    var p = c.querySelector("p"), link = c.querySelector("a.btn");
+    if (p) p.textContent = label + "。" + ver(a.name) + " 版，arm64-v8a，约 " + (a.size ? (a.size / 1048576).toFixed(0) : "—") + " MB。";
+    if (link) { link.href = a.browser_download_url || (BASE + a.name); }
+  }
+  fetch(API, { headers: { Accept: "application/vnd.github+json" }, cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) {
+      var assets = d.assets || [];
+      var android = pick(assets, /\.apk$/i);
+      var harmony = pick(assets, /harmony/i);
+      var tv = pick(assets, /tv/i);
+      var all = [android, harmony, tv].filter(Boolean).map(function (a) { return ver(a.name); })
+        .sort(function (x, y) { return y.localeCompare(x, undefined, { numeric: true }); });
+      var top = all[0] || ver((android || {}).name) || "";
+      if (top) document.title = "下载巳泷资源库 " + top;
+      card(0, android, "安卓手机 / 平板");
+      card(1, harmony, "鸿蒙设备（安卓兼容环境）");
+      card(2, tv, "Android TV / 盒子");
+    })
+    .catch(function () { /* 接口挂了就保留页面里写死的兜底文案 */ });
+})();
+</script>
 </body></html>
