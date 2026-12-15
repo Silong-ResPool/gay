@@ -1613,6 +1613,9 @@ function lgSourcesOf(g){const all=lgAll();return g==='lg-all'?all:all.filter(s=>
 function lgEngine(s){
   return{
     async chapters(b){
+      const ck='mxc2:chapters:'+(b.id||b.url);
+      const cc=(window.CACHE&&window.CACHE.get(ck));
+      if(cc&&Array.isArray(cc.list)&&cc.list.length)return cc.list;
       let info={};
       try{info=await Legado.bookInfo(s,b.url);}catch(e){if(!b.tocUrl)throw e;}
       if(info.title)b.title=info.title;
@@ -1621,7 +1624,9 @@ function lgEngine(s){
       if(info.kind)b.kind=info.kind;
       if(info.intro)b.intro=info.intro;
       b.tocUrl=info.tocUrl||b.tocUrl||'';
-      return Legado.chapters(s,b);
+      const list=await Legado.chapters(s,b);
+      if(window.CACHE&&list&&list.length)window.CACHE.set(ck,{list:list.map(c=>({title:c.title,url:c.url}))});
+      return list;
     },
     content:(b,c)=>Legado.content(s,c.url)
   };
@@ -2160,6 +2165,7 @@ function toggle(which,b){
 }
 let cur=null; /* {book,chapters,i,paras} */
 async function detail(b){
+ if(typeof CACHE!=='undefined')CACHE.touchBook(b);
  const btns=()=>`<div class="row"><button class="pri" data-act="read" ${dlg._chapters?'':'disabled'}>${dlg._chapters?(progress[b.id]?'继续阅读':'开始阅读'):'目录加载中…'}</button><button data-act="tShelf" class="${inList(shelf,b)?'on':''}">${inList(shelf,b)?'移出书架':'加入书架'}</button><button data-act="tFav" class="${inList(favs,b)?'on':''}">${inList(favs,b)?'取消收藏':'收藏'}</button>${b.src==='local'?'<button data-act="delLocal">删除本地书</button>':''}</div>`;
   dlg._book=b;dlg._chapters=null;
   const okc=http(b.cover),cu=okc?String(b.cover).replace(/'/g,'%27'):'';
@@ -2241,10 +2247,11 @@ function syncBar(){
  if(nxt)nxt.textContent=isPaged()?'下一页':'下一章';
 }
 function marks(){$('#bShelf').classList.toggle('on',inList(shelf,cur.book));$('#bFav').classList.toggle('on',inList(favs,cur.book))}
-function openReader(book,chapters,i){cur={book,chapters,i:0,paras:[]};dlg.close();reader.hidden=false;document.body.style.overflow='hidden';marks();syncBar();const p=progress[book.id];go(i??p?.i??0,i==null?p?.ratio:0)}
+function openReader(book,chapters,i){if(typeof CACHE!=='undefined')CACHE.touchBook(book);cur={book,chapters,i:0,paras:[]};dlg.close();reader.hidden=false;document.body.style.overflow='hidden';marks();syncBar();const p=progress[book.id];go(i??p?.i??0,i==null?p?.ratio:0)}
 let loadNo=0;
 async function go(i,ratio=0){
  if(!cur||i<0||i>=cur.chapters.length){toast(i<0?'已是第一章':'已是最后一章');return false}
+ if(typeof CACHE!=='undefined')CACHE.touchBook(cur.book);
  const c=cur.chapters[i],me=cur,no=++loadNo;
  $('#sheet').hidden=true;cur.i=i;cur.paras=[];$('#rtitle').textContent=cur.book.title+' · '+c.title;$('#text').innerHTML='<div class="empty">展卷中……</div>';
  try{const ps=await engineOf(cur.book).content(cur.book,c);if(cur!==me||no!==loadNo)return false;
@@ -2646,13 +2653,57 @@ if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(panel==='main'
 addEventListener('pagehide',()=>{remember();window.speechSynthesis?.cancel()});
 dlg.addEventListener('cancel',e=>{if(!load('adult',0))e.preventDefault()});
 
-/* ---------- 书墙调度：先上 10 本，滑到底再续（分批渲染 + 分页拉取） ---------- */
+/* ---------- 本地缓存：书墙列表 / 封面信息 / 目录；7 天过期，打开阅读自动续期 ---------- */
+const CACHE=(()=>{
+ const PF='mxc2:',TTL=7*24*3600*1000;
+ function keys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(PF)===0)out.push(k)}}catch(e){}return out}
+ function get(k){try{const raw=localStorage.getItem(k);if(!raw)return null;const o=JSON.parse(raw);if(!o||typeof o.t!=='number'){localStorage.removeItem(k);return null}if(Date.now()-o.t>TTL){localStorage.removeItem(k);return null}return o}catch(e){try{localStorage.removeItem(k)}catch(_){}return null}}
+ function cleanup(){let n=0;for(const k of keys()){try{const o=JSON.parse(localStorage.getItem(k));if(!o||typeof o.t!=='number'||Date.now()-o.t>TTL){localStorage.removeItem(k);n++}}catch(e){try{localStorage.removeItem(k);n++}catch(_){}}}return n}
+ function trim(){const ks=keys().map(k=>{let t=0;try{t=(JSON.parse(localStorage.getItem(k))||{}).t||0}catch(e){}return{k,t}}).sort((a,b)=>a.t-b.t);while(ks.length>240){try{localStorage.removeItem(ks.shift().k)}catch(e){break}}}
+ function oldest(n){const ks=keys().map(k=>{let t=0;try{t=(JSON.parse(localStorage.getItem(k))||{}).t||0}catch(e){}return{k,t}}).sort((a,b)=>a.t-b.t);for(const it of ks.slice(0,n)){try{localStorage.removeItem(it.k)}catch(e){}}}
+ function set(k,v){const raw=JSON.stringify(Object.assign({},v,{t:Date.now()}));try{localStorage.setItem(k,raw)}catch(e){cleanup();try{trim();localStorage.setItem(k,raw)}catch(_){try{oldest(Math.max(8,Math.ceil(keys().length/3)));localStorage.setItem(k,raw)}catch(__){}}}return true}
+ function touchBook(b){
+   if(!b)return;const url=b.url||'',id=b.id||'';
+   for(const k of keys()){
+     if(k.indexOf(PF+'info:')===0){if(url&&k.endsWith('|'+url)){try{const o=JSON.parse(localStorage.getItem(k));if(o){o.t=Date.now();localStorage.setItem(k,JSON.stringify(o))}}catch(e){}}continue}
+     if(k===PF+'chapters:'+id||k===PF+'chapters:'+url){try{const o=JSON.parse(localStorage.getItem(k));if(o){o.t=Date.now();localStorage.setItem(k,JSON.stringify(o))}}catch(e){}continue}
+     if(k.indexOf(PF+'wall:')!==0)continue;
+     try{const o=JSON.parse(localStorage.getItem(k));if(!o||!Array.isArray(o.list))continue;if(o.list.some(x=>x&&((url&&x.url===url)||(id&&x.id===id)))){o.t=Date.now();localStorage.setItem(k,JSON.stringify(o))}}catch(e){}
+   }
+ }
+ return {get,set,cleanup,touchBook,keys,TTL};
+})();
+window.CACHE=CACHE;
+try{CACHE.cleanup()}catch(e){}
+
+/* ---------- 书墙调度：先上 10 本，滑到底再续（分批渲染 + 分页拉取 + 本地缓存） ---------- */
 const WALL_STEP=10;
 let wallState=null,wallIO=null;
+function lgCacheKey(s,page){
+  const kinds=Legado.parseExploreList(s);
+  const kk=kinds.length?(kinds.find(x=>x.title===lgKind)||kinds[0]).title:'';
+  return 'mxc2:wall:'+s.id+'|'+kk+'|'+page;
+}
+function lgCachedPage(s,page){
+  const c=CACHE.get(lgCacheKey(s,page));
+  if(c&&Array.isArray(c.list)&&c.list.length){
+    return c.list.map(x=>Object.assign({},x,{id:x.id||('lg:'+s.id+':'+x.url),src:x.src||('lg:'+s.id)}));
+  }
+  return null;
+}
 async function lgFetchPage(s,page){
   const kinds=Legado.parseExploreList(s);
-  if(kinds.length){const k=kinds.find(x=>x.title===lgKind)||kinds[0];return await Legado.explore(s,k.title,page);}
-  return await Legado.search(s,cfg.lgKeyword||'耽美',page);
+  const kk=kinds.length?(kinds.find(x=>x.title===lgKind)||kinds[0]).title:'';
+  const ck=lgCacheKey(s,page);
+  const hit=lgCachedPage(s,page);
+  if(hit)return hit;
+  let list;
+  if(kinds.length){list=await Legado.explore(s,kk,page);}
+  else{list=await Legado.search(s,cfg.lgKeyword||'耽美',page);}
+  if(list&&list.length){
+    CACHE.set(ck,{list:list.map(b=>({id:b.id,title:b.title,author:b.author,cover:b.cover,kind:b.kind,intro:b.intro,lastChapter:b.lastChapter,url:b.url,src:b.src}))});
+  }
+  return list||[];
 }
 function wallCards(list){
   return list.map(b=>{books.set(b.id,b);const p=progress[b.id];return poster(b.title,p?'读到 '+p.title:(b.author||''),`data-book="${esc(b.id)}"`,b.cover,b.kind)}).join('');
@@ -2707,7 +2758,9 @@ async function loadLgWall(){
   const rest=group.filter(s=>s&&(!cur||s.id!==cur.id)).slice(0,4);
   const cand=[cur,...rest].filter(Boolean);
   let list=[],err='',used=null;
-  if(cand[0]){
+  // 先查本地缓存：任一候选源命中就直接出书，不再等网络
+  for(const s of cand){const c=lgCachedPage(s,1);if(c){list=c;used=s;break}}
+  if(!list.length&&cand[0]){
     try{const l=await lgFetchPage(cand[0],1);if(l&&l.length){list=l;used=cand[0]}}catch(e){err=e.message}
   }
   if(!list.length&&cand.length>1){
@@ -2762,7 +2815,12 @@ async function fillCovers(list){
     if(!b.src||b.src.indexOf('lg:')!==0)return;
     const src=lgAll().find(x=>x.id===b.src.slice(3));if(!src)return;
     try{
-      const info=await Legado.bookInfo(src,b.url);
+      const ick='mxc2:info:'+src.id+'|'+b.url;
+      let info=CACHE.get(ick);
+      if(!info||typeof info.cover!=='string'){
+        info=await Legado.bookInfo(src,b.url);
+        if(info&&(info.cover||info.author||info.kind))CACHE.set(ick,{cover:info.cover||'',author:info.author||'',kind:info.kind||'',title:info.title||''});
+      }
       if(info.cover)b.cover=info.cover;
       if(info.kind&&!b.kind)b.kind=info.kind;
       if(info.author&&(!b.author||b.author==='佚名'))b.author=info.author;
