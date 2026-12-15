@@ -1,4 +1,0 @@
-/* v10 收敛：功能卡等高、描述单行，减少视觉噪声 */
-.card--feature{height:100%;align-content:start}
-.card--feature .card__desc{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-@media (min-width:1200px){.cards:has(> .card--feature){grid-template-columns:repeat(4,minmax(0,1fr))}}
