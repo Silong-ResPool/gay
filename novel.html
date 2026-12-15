@@ -503,8 +503,14 @@ dialog h2{font-size:20px;letter-spacing:.1em}
   }
 
   /* ---------------- 抓取层 ---------------- */
+  // 代理模板展开：支持 {url} 占位符；没写占位符时按前缀自动拼编码后的目标地址
+  function expandProxy(tpl, u) {
+    if (!tpl) return u;
+    const eu = encodeURIComponent(u);
+    return tpl.indexOf('{url}') >= 0 ? tpl.replace(/\{url\}/g, eu) : tpl + eu;
+  }
   async function fetchOnce(url, opt, proxyTpl) {
-    const target = proxyTpl ? proxyTpl.replace('{url}', encodeURIComponent(url)) : url;
+    const target = proxyTpl ? expandProxy(proxyTpl, url) : url;
     const clean = h => {
       const o = {};
       for (const k in h) {
@@ -1522,12 +1528,12 @@ dialog h2{font-size:20px;letter-spacing:.1em}
     },
     search, explore, bookInfo, chapters, content,
     resetProxy() { PROXY_STATE.lastGood = ''; PROXY_STATE.downAt = {}; PROXY_STATE.probed = false; PROXY_STATE.localOk = null; },
-    probeLocal, probeProxies, isLoopbackPage,
+    probeLocal, probeProxies, isLoopbackPage, expandProxy,
     proxyFor(url) {
       if (!/^https?:/i.test(String(url || ''))) return url;
-      if (CFG.proxy) return CFG.proxy.replace('{url}', encodeURIComponent(url));
-      if (isLoopbackPage()) return CFG.sameOriginProxy.replace('{url}', encodeURIComponent(url));
-      if (PROXY_STATE.localOk) return CFG.localProxy.replace('{url}', encodeURIComponent(url));
+      if (CFG.proxy) return expandProxy(CFG.proxy, url);
+      if (isLoopbackPage()) return expandProxy(CFG.sameOriginProxy, url);
+      if (PROXY_STATE.localOk) return expandProxy(CFG.localProxy, url);
       return url;
     },
   };
@@ -1636,7 +1642,7 @@ function lgEngine(s){
 const lines=s=>String(s||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);
 async function page(s,url){
  if(!http(url))throw new Error('网址必须以 http 开头');
- const real=s.proxy?s.proxy.replace('{url}',encodeURIComponent(url)):url;
+ const real=s.proxy?Legado.expandProxy(s.proxy,url):url;
  const buf=await(await getRes(real)).arrayBuffer();
  return new DOMParser().parseFromString(new TextDecoder(s.charset||'utf-8').decode(buf),'text/html');
 }
@@ -2118,33 +2124,38 @@ async function render(){
 }
 
 /* ---------- 搜索 ---------- */
-const ENGINES={bing:['必应','https://cn.bing.com/search?q='],baidu:['百度','https://www.baidu.com/s?wd='],google:['Google','https://www.google.com/search?q='],ddg:['DuckDuckGo','https://duckduckgo.com/?q=']};
-const engUrl=q=>ENGINES[cfg.engine][1]+encodeURIComponent(q);
+const ENGINES={
+ bing:['必应','https://cn.bing.com/search?q='],baidu:['百度','https://www.baidu.com/s?wd='],google:['Google','https://www.google.com/search?q='],ddg:['DuckDuckGo','https://duckduckgo.com/?q='],
+ sogou:['搜狗','https://www.sogou.com/web?query='],so360:['360 搜索','https://www.so.com/s?q='],toutiao:['头条搜索','https://so.toutiao.com/search?keyword='],shenma:['神马','https://m.sm.cn/s?q='],
+ quark:['夸克','https://quark.sm.cn/s?q='],brave:['Brave','https://search.brave.com/search?q='],startpage:['Startpage','https://www.startpage.com/sp/search?query='],yandex:['Yandex','https://yandex.com/search/?text='],
+ ecosia:['Ecosia','https://www.ecosia.org/search?q='],mojeek:['Mojeek','https://www.mojeek.com/search?q=']
+};
+const engUrl=q=>(ENGINES[cfg.engine]||ENGINES.bing)[1]+encodeURIComponent(q);
 async function search(k){
  const no=++renderNo,m=$('#main');tab='home';
  $('#nav').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='home'));
  const ext=(label,q)=>`<a href="${esc(engUrl(q))}" target="_blank" rel="noopener noreferrer"><button>${esc(label)}</button></a>`;
  const sites=[...SITES.haitang,...SITES.other,...sources.filter(s=>s.type==='link').map(s=>[s.name,s.url])];
  m.innerHTML=`<div class="sec"><h2>“${esc(k)}”</h2><button data-act="back">返回书城</button></div>
- <div class="panel"><div class="row">网页搜索（${ENGINES[cfg.engine][0]}，新窗口）：${ext('全网找小说',k+' 小说')}</div>
+ <div class="panel"><div class="row">网页搜索（${(ENGINES[cfg.engine]||ENGINES.bing)[0]}，新窗口）：${ext('全网找小说',k+' 小说')}</div>
  <details><summary>只在某个站点内搜</summary><div class="chips" style="margin-top:8px">${sites.map(([n,u])=>{let h;try{h=new URL(u).hostname}catch{return''}return ext(n,'site:'+h+' '+k)}).join('')}</div></details></div><div id="results"></div>`;
  const box=$('#results'),low=k.toLowerCase();
  const mine=[...new Map([...shelf,...favs].filter(b=>(b.title+b.author).toLowerCase().includes(low)).map(b=>[b.id,b])).values()];
  if(mine.length)box.insertAdjacentHTML('beforeend','<div class="sec"><h3>我的藏书</h3></div>'+wall(mine));
-  const lgList=lgAll().filter(s=>s.status!=='dead'&&(s.exploreUrl||s.searchUrl)).sort((a,b)=>(b.status==='ok'?1:0)-(a.status==='ok'?1:0)).slice(0,18);
+  const lgList=lgAll().filter(s=>s.status!=='dead'&&(s.exploreUrl||s.searchUrl)).sort((a,b)=>(b.status==='ok'?1:0)-(a.status==='ok'?1:0));
   if(lgList.length){
     const el=document.createElement('section');
-    el.innerHTML=`<div class="sec"><h3>内置书源</h3><small>${lgList.length} 个源并行搜，翻页可换下一批</small></div><div class="empty">搜寻中……</div>`;
+    el.innerHTML=`<div class="sec"><h3>内置书源</h3><small>${lgList.length} 个源并行搜，边搜边出书</small></div><div class="empty">搜寻中……</div>`;
     box.append(el);
     (async()=>{
       const found=[];
-      for(let i=0;i<lgList.length;i+=4){
-        const batch=lgList.slice(i,i+4);
+      for(let i=0;i<lgList.length;i+=6){
+        const batch=lgList.slice(i,i+6);
         const rs=await Promise.all(batch.map(async s=>{try{return await Legado.search(s,k,1)}catch(e){return []}}));
         rs.flat().forEach(b=>{if(!found.some(x=>x.id===b.id))found.push(b)});
         if(no!==renderNo)return;
         const wallBox=el.lastElementChild;
-        if(wallBox)wallBox.innerHTML=found.length?wall(found.slice(0,120)):'<div class="empty">这批源没搜到，继续找下一批……</div>';
+        if(wallBox)wallBox.innerHTML=found.length?wall(found.slice(0,120)):`<div class="empty">已搜 ${Math.min(i+6,lgList.length)}/${lgList.length} 个书源，继续……</div>`;
       }
     })();
   }
