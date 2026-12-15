@@ -309,6 +309,13 @@ dialog h2{font-size:20px;letter-spacing:.1em}
  .linkrow button{padding:0 14px}
 }
 </style>
+
+<style>
+#lgmore.more{grid-column:1/-1;display:flex;justify-content:center;padding:22px 0 30px;font-family:var(--kai);font-size:12.5px;letter-spacing:.28em;color:var(--ink3)}
+#lgmore.more span{display:inline-flex;align-items:center;gap:10px}
+#lgmore.more span::before,#lgmore.more span::after{content:"";width:26px;height:1px;background:var(--line)}
+#lgmore.more.done{color:var(--ink3);opacity:.75}
+</style>
 </head>
 <body>
 <header>
@@ -2639,19 +2646,72 @@ if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(panel==='main'
 addEventListener('pagehide',()=>{remember();window.speechSynthesis?.cancel()});
 dlg.addEventListener('cancel',e=>{if(!load('adult',0))e.preventDefault()});
 
-/* ---------- 书墙调度（首选失败并行回退；补封面并发） ---------- */
+/* ---------- 书墙调度：先上 10 本，滑到底再续（分批渲染 + 分页拉取） ---------- */
+const WALL_STEP=10;
+let wallState=null,wallIO=null;
+async function lgFetchPage(s,page){
+  const kinds=Legado.parseExploreList(s);
+  if(kinds.length){const k=kinds.find(x=>x.title===lgKind)||kinds[0];return await Legado.explore(s,k.title,page);}
+  return await Legado.search(s,cfg.lgKeyword||'耽美',page);
+}
+function wallCards(list){
+  return list.map(b=>{books.set(b.id,b);const p=progress[b.id];return poster(b.title,p?'读到 '+p.title:(b.author||''),`data-book="${esc(b.id)}"`,b.cover,b.kind)}).join('');
+}
+function wallMoreMark(st){
+  const el=document.getElementById('lgmore');if(!el)return;
+  if(st&&st.done){el.innerHTML='<span>— 卷终 —</span>';el.className='more done'}
+  else if(st&&st.loading){el.innerHTML='<span>继续研墨中……</span>'}
+  else{el.innerHTML='<span>下滑续卷</span>'}
+}
+function wallCheck(){
+  const st=wallState;if(!st||st.loading||st.done||!st.armed)return;
+  const el=document.getElementById('lgmore');if(!el)return;
+  if(el.getBoundingClientRect().top<window.innerHeight+300)wallLoadMore();
+}
+async function wallLoadMore(){
+  const st=wallState;if(!st||st.loading||st.done)return;
+  if(st.shown<st.list.length){
+    const batch=st.list.slice(st.shown,st.shown+WALL_STEP);st.shown+=batch.length;
+    const box=document.querySelector('#lgwall .wall');if(!box)return;
+    box.insertAdjacentHTML('beforeend',wallCards(batch));
+    fillCovers(batch);
+    st.armed=false;wallCheck();
+    return;
+  }
+  st.loading=true;st.armed=false;wallMoreMark(st);
+  let got=[];
+  try{got=await st.fetch(st.page+1)}catch(e){got=[]}
+  if(wallState!==st)return;
+  st.loading=false;
+  const seen=new Set(st.list.map(b=>b.url));
+  const fresh=(got||[]).filter(b=>b&&b.url&&!seen.has(b.url));
+  if(!fresh.length){st.done=true;wallMoreMark(st);return}
+  st.page++;st.list=st.list.concat(fresh);
+  const batch=st.list.slice(st.shown,st.shown+WALL_STEP);st.shown+=batch.length;
+  const box=document.querySelector('#lgwall .wall');
+  if(box&&batch.length){box.insertAdjacentHTML('beforeend',wallCards(batch));fillCovers(batch)}
+  wallMoreMark(st);
+}
+window.addEventListener('scroll',()=>{
+  const st=wallState;if(!st)return;
+  if((window.scrollY||document.documentElement.scrollTop||0)>2){st.armed=true;wallCheck()}
+},{passive:true});
+window.addEventListener('wheel',()=>{if(wallState)wallState.armed=true},{passive:true});
+window.addEventListener('touchmove',()=>{if(wallState)wallState.armed=true},{passive:true});
+
 async function loadLgWall(){
   const no=++renderNo,box=$('#lgwall');if(!box)return;
+  wallState=null;if(wallIO){wallIO.disconnect();wallIO=null}
   const group=lgSourcesOf(lgGroup);
   const cur=group.find(s=>s.id===lgSrc)||group[0];
   const rest=group.filter(s=>s&&(!cur||s.id!==cur.id)).slice(0,4);
   const cand=[cur,...rest].filter(Boolean);
   let list=[],err='',used=null;
   if(cand[0]){
-    try{const l=await lgListOf(cand[0]);if(l&&l.length){list=l;used=cand[0]}}catch(e){err=e.message}
+    try{const l=await lgFetchPage(cand[0],1);if(l&&l.length){list=l;used=cand[0]}}catch(e){err=e.message}
   }
   if(!list.length&&cand.length>1){
-    const rs=await Promise.all(cand.slice(1).map(async s=>{try{return{s,l:await lgListOf(s)}}catch(e){return{s,l:[],e}}}));
+    const rs=await Promise.all(cand.slice(1).map(async s=>{try{return{s,l:await lgFetchPage(s,1)}}catch(e){return{s,l:[],e}}}));
     const sc=l=>l.reduce((n,x)=>n+((x.title||x.name)?1:0)+(x.cover?1:0),0);
     const hit=rs.filter(r=>r.l&&r.l.length).sort((a,b)=>sc(b.l)-sc(a.l))[0];
     if(hit){list=hit.l;used=hit.s}else if(!err&&rs[0]&&rs[0].e)err=rs[0].e.message;
@@ -2661,11 +2721,24 @@ async function loadLgWall(){
     lgSrc=used.id;
     document.querySelectorAll('.rowchips button[data-lgs]').forEach(b=>b.classList.toggle('on',b.dataset.lgs===lgSrc));
   }
-  const hint=location.protocol==='file:'?`<div class="tip">本地双击打开时浏览器会拦截跨域：可在本文件同目录用 <code>node moxiang-proxy.js</code> 起同源代理后访问 <code>http://127.0.0.1:8899/</code>，或在「我的 → 代理」里填一个可用的 CORS 代理。</div>`:'';
-  $('#lgwall').innerHTML=list.length?wall(list):
-    `<div class="empty">${used?'':'这几个源暂时没内容，'}${err?esc(err)+'<br>':''}<button data-act="retry">重试</button>${hint}</div>`;
-  if(list.length)fillCovers(list);
+  if(!list.length){
+    const hint=location.protocol==='file:'?`<div class="tip">本地双击打开时浏览器会拦截跨域：可在本文件同目录用 <code>node moxiang-proxy.js</code> 起同源代理后访问 <code>http://127.0.0.1:8899/</code>，或在「我的 → 代理」里填一个可用的 CORS 代理。</div>`:'';
+    $('#lgwall').innerHTML=`<div class="empty">这几个源暂时没内容，${err?esc(err)+'<br>':''}<button data-act="retry">重试</button>${hint}</div>`;
+    return;
+  }
+  const seen=new Set();list=list.filter(b=>{if(!b||!b.url||seen.has(b.url))return false;seen.add(b.url);return true});
+  const first=list.slice(0,WALL_STEP);
+  const st={list,shown:first.length,page:1,loading:false,done:false,armed:false,no,fetch:p=>lgFetchPage(used,p)};
+  wallState=st;
+  $('#lgwall').innerHTML=`<div class="wall">${wallCards(first)}</div><div id="lgmore" class="more"><span>下滑续卷</span></div>`;
+  fillCovers(first);
+  const more=document.getElementById('lgmore');
+  if('IntersectionObserver' in window&&more){
+    wallIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)wallCheck()})},{rootMargin:'300px 0px'});
+    wallIO.observe(more);
+  }
 }
+
 async function fillCovers(list){
   const pick=list.filter(b=>b&&(!b.cover||!b.author||b.author==='佚名')).slice(0,6);
   await Promise.all(pick.map(async b=>{
