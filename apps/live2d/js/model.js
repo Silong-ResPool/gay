@@ -121,14 +121,14 @@ const fitModelToView = (model) => {
 export const loadModel = async (source) => {
   if (!state.app?.stage) {
     log('ERROR', 'PIXI Application not ready.');
-    // 巳泷 v9.0.3：不再弹原生 alert，改为页面内友好提示
+    // 白玄 v9.0.3：不再弹原生 alert，改为页面内友好提示
     try { window.SL_L2D_TOAST && window.SL_L2D_TOAST('模型引擎初始化中，请稍候再试…'); } catch (e) {}
     return;
   }
 
   if (!source) return;
 
-  // 巳泷 v9.0.3：中文/日文/全角模型路径必须编码（本地服务器已做 URLDecoder，不编码会 404 → 纹理/模型加载失败 → 只剩阴影）
+  // 白玄 v9.0.3：中文/日文/全角模型路径必须编码（本地服务器已做 URLDecoder，不编码会 404 → 纹理/模型加载失败 → 只剩阴影）
   try {
     if (!source.startsWith('data:') && !source.startsWith('blob:')
         && !/^[\x00-\x7F]*$/.test(source)) {
@@ -140,7 +140,7 @@ export const loadModel = async (source) => {
     }
   } catch (e) { log('WARN', 'URL 编码处理失败', e); }
 
-  // 巳泷 v9.8：自动内核识别 —— Cubism2 模型自动切到「星标最高」轻量内核。
+  // 白玄 v9.8：自动内核识别 —— Cubism2 模型自动切到「星标最高」轻量内核。
   try {
     if (window.SL_L2D && typeof window.SL_L2D.autoIntercept === 'function') {
       const switched = await window.SL_L2D.autoIntercept(source);
@@ -170,7 +170,7 @@ export const loadModel = async (source) => {
     return;
   }
 
-  // 巳泷 v9.2.1：原生桥回传的内置演示模型（data:application/zip;base64,……）也走 ZIP 解包流程
+  // 白玄 v9.2.1：原生桥回传的内置演示模型（data:application/zip;base64,……）也走 ZIP 解包流程
   if (source.startsWith('data:application/zip')) {
     try {
       const comma = source.indexOf(',');

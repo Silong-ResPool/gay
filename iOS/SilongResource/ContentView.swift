@@ -155,7 +155,7 @@ final class WebViewModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         initiatedByFrame frame: WKFrameInfo,
         completionHandler: @escaping () -> Void
     ) {
-        let alert = UIAlertController(title: "巳泷资源库", message: message, preferredStyle: .alert)
+        let alert = UIAlertController(title: "白玄驿站", message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "知道了", style: .default) { _ in completionHandler() })
         present(alert)
     }

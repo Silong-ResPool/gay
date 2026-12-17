@@ -92,7 +92,7 @@ const substituteDataURIs = (obj, dirPath, uriMap) => {
   });
 };
 
-// 巳泷 v9.3.0：支持 ZIP / LPK / WPK 三种模型包格式（本质均为 ZIP 压缩包）
+// 白玄 v9.3.0：支持 ZIP / LPK / WPK 三种模型包格式（本质均为 ZIP 压缩包）
 const isModelArchive = (name) => /\.(zip|lpk|wpk)$/i.test(String(name || ''));
 
 // v8.0.6：很多模型包的 JSON 是哈希命名（如 0401e7be....json），必须按内容识别模型入口

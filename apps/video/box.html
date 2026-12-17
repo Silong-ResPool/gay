@@ -207,7 +207,7 @@ window.VIDEO_SOURCES = [
     chapterRoads: "//div[2]/div[2]/div[2]/div/div[2]/div[1]//div", chapterResult: "//a",
     muliSources: true, useWebview: true
   } },
-  /* ---------- 巳泷 v9.3.0：男同专区（成人分类默认首页） ----------
+  /* ---------- 白玄 v9.3.0：男同专区（成人分类默认首页） ----------
      gayagg: 前缀 = 自动爬取聚合源：进入成人分类第一个就是它，
      自动遍历全部成人接口，按 男同/男同性恋/gay/BL/yaoi/耽美 关键词
      从源名、分类标签、视频片名与自带标签聚合（排除"男同学"）。 */
@@ -241,7 +241,7 @@ window.VIDEO_SOURCES = [
   { n: "色南国", a: "http://api.sexnguon.com/api.php/provide/vod", c: "成人（18+）" },
   { n: "优异", a: "https://a.uezy.pw/api.php/provide/vod/at/json", c: "成人（18+）" },
   { n: "月色影视", a: "http://69ty.cc/mogai_api.php/v1.vod", c: "成人（18+）" },
-  /* ---------- 巳泷 v9.3.0：男同专区（成人分类首页） ----------
+  /* ---------- 白玄 v9.3.0：男同专区（成人分类首页） ----------
      来源：Silong-TVBox / TVBox2 / TVBox3 / TVBox4 四仓库成人接口整合
      男同内容优先展示，作为成人分类默认首页；点击「成人」Tab 直接进入。 */
   { n: "花魁", a: "https://caiji.huakuiapi.com/inc/apijson_vod.php", c: "成人（18+）", v: 1 },
@@ -448,7 +448,7 @@ window.VIDEO_SOURCES = [
   { n: "猪猪影院", a: "http://app.2zdyy.com/api.php/v1.vod", c: "其他源（待验证）" },
   { n: "追剧吧", a: "http://zhuiju8.vip/api.php/v1.vod", c: "其他源（待验证）" },
   { n: "追剧猫", a: "http://tv.kmtvb.com/api.php/v1.vod", c: "其他源（待验证）" },
-  /* ---------- 巳泷 v9.3.0：Silong-TVBox 四仓库接口合集（纯远程调用，共 68 个） ----------
+  /* ---------- 白玄 v9.3.0：Silong-TVBox 四仓库接口合集（纯远程调用，共 68 个） ----------
      t: "m" = 仓库入口，在源管理里点击展开导入子接口；本地不内置，避免包体过大。
      已按类型分类：成人仓库 / 综合仓库 */
   /* --- 成人仓库 --- */
@@ -970,7 +970,7 @@ window.VIDEO_SOURCES = [
   API.url = join;
 
   // 带超时与重试的 JSON 请求
-  // 巳泷 v9.1：给请求加浏览器 UA / Accept —— 部分采集站（Cloudflare 等）会拦截无 UA 或
+  // 白玄 v9.1：给请求加浏览器 UA / Accept —— 部分采集站（Cloudflare 等）会拦截无 UA 或
   // 非浏览器 UA 的请求（返回 503/403/418/521），带 UA 后可用性明显提高。
   var BROWSER_UA = 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36';
   API.fetchJson = function (url, ms, extraOpts) {
@@ -995,7 +995,7 @@ window.VIDEO_SOURCES = [
           'Accept': 'application/json, text/plain, */*'
         }
       };
-      // 巳泷 v9.2.1：支持 POST（AdultEmbed get-embed 等）
+      // 白玄 v9.2.1：支持 POST（AdultEmbed get-embed 等）
       if (extraOpts && extraOpts.method) opts.method = extraOpts.method;
       // 只有 http(s) 页面才带 Referer（file:// 页面发 file:// 的 Referer 反而会被反盗链拦截）
       try { if (/^https?:/i.test(location.protocol)) opts.headers['Referer'] = location.href; } catch (e) {}
@@ -1016,7 +1016,7 @@ window.VIDEO_SOURCES = [
           resolve(j);
         }).catch(function (err) {
           if (done) return;
-          // 巳泷 v9.1：https 失败自动降级 http 重试一次（部分采集站只有 http 线路）
+          // 白玄 v9.1：https 失败自动降级 http 重试一次（部分采集站只有 http 线路）
           if (attempt === 0 && /^https:/i.test(u)) {
             var alt = 'http:' + u.slice('https:'.length);
             tryFetch(alt, 1).catch(function (e2) { settleFail(err); });
@@ -1312,7 +1312,7 @@ window.VIDEO_SOURCES = [
   };
 
   /* ==========================================================================
-     巳泷 v9.0.9：男同专区适配（api 前缀 gae:）
+     白玄 v9.0.9：男同专区适配（api 前缀 gae:）
      源 api = "gae:https://adultembed.com"（无服务端，WebView 内允许跨域）。
      主源 AdultEmbed 数据库浏览接口（可达、约 3.4 万条、带封面/简介）；
      Eporner（gay=2）作为回退。
@@ -1367,7 +1367,7 @@ window.VIDEO_SOURCES = [
     else if (v.mp4) {
       ['1080p', '720p', '480p', '360p'].forEach(function (k) { if (v.mp4[k] && v.mp4[k].src && !url) url = v.mp4[k].src; });
     }
-    // 巳泷 v9.2.0：AdultEmbed 类型条目无直链字段 → 用观看页地址（含 slug 更稳，走嗅探）
+    // 白玄 v9.2.0：AdultEmbed 类型条目无直链字段 → 用观看页地址（含 slug 更稳，走嗅探）
     if (!/^https?:\/\//i.test(url)) {
       var id = String(v.id != null ? v.id : (raw && raw.vod_id));
       var slug = String(v.slug || '');
@@ -1391,7 +1391,7 @@ window.VIDEO_SOURCES = [
       var base = String(gaeCurBase() || 'https://adultembed.com');
       if (v && v.url && /^https?:\/\//i.test(String(v.url))) return v.url;
       if (v && v.watch_url) return v.watch_url;
-      // 巳泷 v9.2.0：优先带 slug 的观看页（服务端真实页面），?v=id 兜底
+      // 白玄 v9.2.0：优先带 slug 的观看页（服务端真实页面），?v=id 兜底
       if (slug) return base + '/?v=' + encodeURIComponent(id) + '&s=' + encodeURIComponent(slug);
       return base + '/?v=' + id;
     } catch (e) { return 'https://adultembed.com/?v=' + id; }
@@ -1401,7 +1401,7 @@ window.VIDEO_SOURCES = [
   var __gaeBase = '';
   function gaeCurBase() { return __gaeBase || 'https://adultembed.com'; }
 
-  // 列表/搜索：巳泷 v9.2.0 —— AdultEmbed 优先（国内可达、3.4 万条同性内容、带封面/时长），
+  // 列表/搜索：白玄 v9.2.0 —— AdultEmbed 优先（国内可达、3.4 万条同性内容、带封面/时长），
   // 其播放走观看页嗅探（视频在 Doodstream embed 内）；Eporner（gay=2，海外）作回退（国内常超时）
   function gaeList(api, opt) {
     opt = opt || {};
@@ -1460,7 +1460,7 @@ window.VIDEO_SOURCES = [
   API.detail = (function (orig3) {
     return function (api, id) {
       if (isGae(api)) {
-        // 巳泷 v9.2.1：详情 → 尝试 AdultEmbed get-embed 接口拿带签名直链播放器页（可真正播放），失败回退观看页
+        // 白玄 v9.2.1：详情 → 尝试 AdultEmbed get-embed 接口拿带签名直链播放器页（可真正播放），失败回退观看页
         var d = null;
         try {
           var det = w.V && w.V.detail && w.V.detail.item;
@@ -1512,7 +1512,7 @@ window.VIDEO_SOURCES = [
   };
 
   /* ==========================================================================
-     巳泷 v9.3.0：男同专区 · 自动爬取聚合（api 前缀 gayagg:）
+     白玄 v9.3.0：男同专区 · 自动爬取聚合（api 前缀 gayagg:）
      进入「成人」分类默认进入本专区。自动遍历全部成人接口：
        ① 源名 / 仓库名命中关键词的源 → 整源拉取
        ② 各源下的分类标签命中关键词 → 直接读取该分类
@@ -2082,7 +2082,7 @@ setTimeout(function(){tip('影视乐园 · Box 风格界面已就绪')},700);
 </script>
 <style id="sl-skeleton">
 /* ============================================================
-   巳泷资源库 · 前端骨架 Token 体系（v9.9 商业级统一皮肤）
+   白玄驿站 · 前端骨架 Token 体系（v9.9 商业级统一皮肤）
    统一：颜色 / 字体 / 圆角 / 间距 / 阴影 / 层级 / 组件
    所有页面通过构建脚本内联本文件，页面运行时不额外请求 CSS。
    ============================================================ */
@@ -2394,5 +2394,8 @@ body.mode-daily .side a:hover,body.mode-daily .side a.on{color:var(--sl-text)!im
 <link rel="stylesheet" href="../../assets/ui/obsidian-violet.css">
 <link rel="stylesheet" href="../../assets/ui/obsidian-violet.css">
 <script src="../../assets/ui/obsidian-violet.js"></script>
+<link rel="stylesheet" href="assets/ui/obsidian-violet.css?v=23">
+<link rel="stylesheet" href="assets/ui/obsidian-violet.css?v=23-late">
+<script src="assets/ui/obsidian-violet.js?v=23"></script>
 </body>
 </html>

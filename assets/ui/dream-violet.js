@@ -1,4 +1,4 @@
-/* 巳泷资源库 · DREAM VIOLET 2026 · 轻量增强（仅滚动进度条，不改变任何业务逻辑） */
+/* 白玄驿站 · DREAM VIOLET 2026 · 轻量增强（仅滚动进度条，不改变任何业务逻辑） */
 (function () {
   if (window.__dvProgressReady) return;
   window.__dvProgressReady = true;

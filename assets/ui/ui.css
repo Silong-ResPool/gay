@@ -1,4 +1,4 @@
-/* 巳泷 V10 品牌资产层：主页 hero 底图与 logo 光效 */
+/* 白玄 V10 品牌资产层：主页 hero 底图与 logo 光效 */
 .nav-logo{
   height:40px; width:auto; max-width:158px; object-fit:contain;
   filter:drop-shadow(0 0 18px rgb(139,92,246,.55)) drop-shadow(0 0 3px rgb(167,139,250,.35));

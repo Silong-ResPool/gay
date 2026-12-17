@@ -1,4 +1,4 @@
-/* 巳泷资源库 · 顶部搜索入口 / 历史与模式下拉 / 图片搜索 / 真实活跃统计
+/* 白玄驿站 · 顶部搜索入口 / 历史与模式下拉 / 图片搜索 / 真实活跃统计
    独立模块：不修改原有网页结构与搜索逻辑，只通过现有 #kw / #mSwitch / #goSearch / #srTabs 触发。 */
 (function () {
   if (window.__slSearchPlus) return;

@@ -586,7 +586,7 @@ async function handleMultipleCustomSearch(searchQuery, customApiUrls) {
     }
 }
 
-/* ===== 巳泷 v8.4.0：分类浏览接口（新影视壳使用，旧壳不受影响） ===== */
+/* ===== 白玄 v8.4.0：分类浏览接口（新影视壳使用，旧壳不受影响） ===== */
 function withQuery(api, qs){
     var a = String(api || '');
     return a + (a.indexOf('?') >= 0 ? '&' : '?') + qs;
