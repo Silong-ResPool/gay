@@ -2,7 +2,7 @@
    其它页面保持原有图标增强逻辑，不改动；仅首页加载新皮肤并修复首页历史问题。 */
 (function(){
   var path=location.pathname.replace(/\/index\.html?$/i,'').replace(/\/+$/,'');
-  var HOME=(path===''||path==='/gay');
+  var HOME=(path===''||path==='/gei'||path==='/gay');
   var DV_CSS='assets/ui/dream-violet.css?v=20261128f';
 
   var paths={home:'M3 11l9-8 9 8M5 10v10h14V10',download:'M12 3v12m0 0l-5-5m5 5l5-5M4 21h16',close:'M6 6l12 12M18 6L6 18',menu:'M4 7h16M4 12h16M4 17h16',image:'M4 5h16v14H4zM8 11l3 3 3-3 4 4',music:'M9 18V5l10-2v12M9 18a3 3 0 11-6 0 3 3 0 016 0zm10-2a3 3 0 11-6 0 3 3 0 016 0z',game:'M7 8h10a4 4 0 014 4v1a3 3 0 01-5 2l-2-2h-2l-2 2a3 3 0 01-5-2v-1a4 4 0 014-4z',book:'M4 5a3 3 0 013-3h13v17H7a3 3 0 00-3 3zM17 2v17'};

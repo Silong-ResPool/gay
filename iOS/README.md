@@ -2,7 +2,7 @@
 
 这是与 Web / Android / PC / Harmony 共用同一套线上界面的 iOS WKWebView 壳。
 
-- 首页加载 `https://silong-respool.github.io/gay/`，因此视觉、导航和 Web 功能与网页版保持一致。
+- 首页加载 `https://haku-gen.github.io/gei/`，因此视觉、导航和 Web 功能与网页版保持一致。
 - 支持安全区、深色状态栏、外链、`target=_blank`、JS alert/confirm/prompt、无网络重试。
 - App 图标、Launch Screen 均使用白色蛇形 Logo。
 
