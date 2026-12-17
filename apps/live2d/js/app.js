@@ -137,7 +137,7 @@ const initApp = () => {
   }
 
   try {
-    // 巳泷 v9.0.3：WebGL 可用性预检（真机 WebView 可能禁用 WebGL2/WebGL）
+    // 白玄 v9.0.3：WebGL 可用性预检（真机 WebView 可能禁用 WebGL2/WebGL）
     let glTest = null;
     try { glTest = DOM.canvas.getContext('webgl') || DOM.canvas.getContext('experimental-webgl'); } catch (e) { glTest = null; }
     if (!glTest) {
@@ -152,7 +152,7 @@ const initApp = () => {
       autoStart:       true,
       resolution:      1,
       autoDensity:     true,
-      // 巳泷 v9.0.3：尝试验证渲染器已就绪
+      // 白玄 v9.0.3：尝试验证渲染器已就绪
     });
   } catch (error) {
     log('ERROR', 'Fatal: Failed to create PIXI Application.', error);
@@ -166,9 +166,9 @@ const initApp = () => {
 
   window.__SL_L2D_READY = true;
   window.__SL_L2D_FAIL = false;
-  // 巳泷 v9.1.0：置位就绪标记，触发首页模型库自动加载
+  // 白玄 v9.1.0：置位就绪标记，触发首页模型库自动加载
   try { window.__L2D_READY_FLAG = true; } catch (e) {}
-  // 巳泷 v9.6.4：引擎就绪前缓存的待载模型只消费一次；默认自动加载由 index 的 __sl_l2d_started 守卫保证不重复。
+  // 白玄 v9.6.4：引擎就绪前缓存的待载模型只消费一次；默认自动加载由 index 的 __sl_l2d_started 守卫保证不重复。
   try {
     if (window.__sl_l2d_pending) {
       const p = window.__sl_l2d_pending;
@@ -193,7 +193,7 @@ const initApp = () => {
 
 printBanner();
 
-// 巳泷 v9.0.3：立即初始化（bundle 为经典脚本，DOM 已就绪），并对 DOMContentLoaded 双保险
+// 白玄 v9.0.3：立即初始化（bundle 为经典脚本，DOM 已就绪），并对 DOMContentLoaded 双保险
 const __sl_l2d_boot = () => {
   try { initApp(); } catch (e) {
     log('ERROR', 'initApp failed async', e);

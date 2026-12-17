@@ -1,5 +1,5 @@
 /* ==========================================================================
-   巳泷资源库 · index-core 动态渲染样式（赛博朋克 · 蓝紫粉霓虹 v2.1）
+   白玄驿站 · index-core 动态渲染样式（赛博朋克 · 蓝紫粉霓虹 v2.1）
    附属 css/index.css，随 index.html 引用；未加载完成前板块不渲染（CSS 门控）
    ========================================================================== */
 
@@ -45,7 +45,7 @@
   transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
 .sl-grid-tile.open .sl-tile-hint { transform: rotate(180deg); }
 
-/* ---------- 固定高度展开区（就地展开：紧跟所在方块，跨整行；巳泷 v9.2.0 高度 430px 可完整显示两行卡片） ---------- */
+/* ---------- 固定高度展开区（就地展开：紧跟所在方块，跨整行；白玄 v9.2.0 高度 430px 可完整显示两行卡片） ---------- */
 .sl-sec-expand { display: none; flex-direction: column; height: 430px; margin: 4px 0 12px;
   grid-column: 1 / -1; border-radius: 18px; background: rgb(16,10,40,.55);
   border: 1px solid rgb(196,181,253,.16);
@@ -126,7 +126,7 @@
 .sl-card-cnt { font-size: .7rem; color: rgb(220,200,255,.7); background: rgb(124,58,237,.2);
   border-radius: 999px; padding: 2px 8px; }
 
-/* 巳泷 v9.2.0 水平排版：两行大卡片完整可见（正好看两行），超出行数仍可横向滚动 */
+/* 白玄 v9.2.0 水平排版：两行大卡片完整可见（正好看两行），超出行数仍可横向滚动 */
 .sl-layout-h {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -166,7 +166,7 @@
 @keyframes sl-hit-pulse { 0%,100% { box-shadow: 0 0 0 2px rgb(196,181,253,.8), 0 0 24px rgb(177,108,255,.4);} 50% { box-shadow: 0 0 0 4px rgb(196,181,253,1), 0 0 34px rgb(255,111,199,.6);} }
 
 /* ===================================================================
-   巳泷 v9.1.0：主题全局覆盖 —— 板块缩略区 / 卡片 / 文字全部跟随全局主题色（--sl-* 变量）
+   白玄 v9.1.0：主题全局覆盖 —— 板块缩略区 / 卡片 / 文字全部跟随全局主题色（--sl-* 变量）
    选中任意预选主题/自定义主题时，整站（含 HTML 结构内颜色）统一替换为对应色系
    =================================================================== */
 html[data-theme] .sl-board-kicker, html[data-theme] .sl-board-title { background: var(--sl-title-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -277,7 +277,7 @@ html[data-theme] .sl-site.sl-hit { box-shadow: 0 0 0 2px var(--sl-a1a), 0 0 24px
 }
 
 /* ==========================================================================
-   巳泷 v9.0.2 · 高级美化增强（赛博朋克 · 蓝紫粉霓虹 v3）
+   白玄 v9.0.2 · 高级美化增强（赛博朋克 · 蓝紫粉霓虹 v3）
    增量样式：不破坏既有规则，仅追加视觉层
    ========================================================================== */
 
@@ -387,7 +387,7 @@ html[data-theme] .sl-site.sl-hit { box-shadow: 0 0 0 2px var(--sl-a1a), 0 0 24px
 .sl-spin { box-shadow: 0 0 12px rgb(196,181,253,.35); }
 
 /* ==========================================================================
-   巳泷 v9.0.3 · 首页改版增强（赛博朋克 · 蓝紫粉霓虹 v4）
+   白玄 v9.0.3 · 首页改版增强（赛博朋克 · 蓝紫粉霓虹 v4）
    板块头部更充实（KICKER + 统计芯片）+ 田字格入场动画 + 快捷入口玻璃质感 + 全页细节微光
    ========================================================================== */
 
@@ -471,7 +471,7 @@ html[data-theme] .sl-site.sl-hit { box-shadow: 0 0 0 2px var(--sl-a1a), 0 0 24px
 .back-to-top:hover { box-shadow: 0 0 24px rgb(196,181,253,.5); }
 
 /* ==========================================================================
-   巳泷 v9.0.4 · 主页闪烁修复 + 排版重排（移动端动画降级）
+   白玄 v9.0.4 · 主页闪烁修复 + 排版重排（移动端动画降级）
    真机闪烁根因：WebView 对「持续 background-position 平移 / box-shadow / 大面积
    极光呼吸 + 扫描线合成」逐帧重绘，合成开销大 → 全页闪烁。
    移动端一律降级为静态/低频，仅保留 transform/opacity 类轻量动效。
@@ -510,7 +510,7 @@ html[data-theme] .sl-site.sl-hit { box-shadow: 0 0 0 2px var(--sl-a1a), 0 0 24px
 .sl-board-sub { font-size: .76rem; line-height: 1.5; }
 
 /* ==========================================================================
-   巳泷 v9.0.5 · 顶部展开方向总开关 + 详情预览三级降级 + 11 套预选主题色
+   白玄 v9.0.5 · 顶部展开方向总开关 + 详情预览三级降级 + 11 套预选主题色
    默认赛博紫罗兰；白/黑为极简风（层次深浅搭配）；粉/红/橙/黄/绿/青/蓝/紫为霓虹单色
    ========================================================================== */
 
@@ -537,8 +537,8 @@ html[data-theme] .sl-site.sl-hit { box-shadow: 0 0 0 2px var(--sl-a1a), 0 0 24px
 .sl-sec-expand.sl-mode-h .sl-card { flex: 0 0 auto !important; width: 320px; max-width: 82vw; scroll-snap-align: start; }
 .sl-sec-expand.sl-mode-h .sl-site-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
 
-/* 巳泷 v9.0.8：水平展开区的高度——按内容自适应（贴内容多一点，能看见板块全貌），不随板块数量拉伸
-   巳泷 v9.0.9：再调高一点，确保完整看见水平排列的网站卡片板块 */
+/* 白玄 v9.0.8：水平展开区的高度——按内容自适应（贴内容多一点，能看见板块全貌），不随板块数量拉伸
+   白玄 v9.0.9：再调高一点，确保完整看见水平排列的网站卡片板块 */
 .sl-sec-expand.sl-mode-h { height: auto !important; min-height: 330px; max-height: 430px; }
 .sl-sec-expand.sl-mode-h .sl-sec-body-fixed { overflow-y: auto; }
 @media (max-width: 768px) {
@@ -580,7 +580,7 @@ html[data-theme] .sl-site.sl-hit { box-shadow: 0 0 0 2px var(--sl-a1a), 0 0 24px
 .sl-theme-tip { margin-top: 10px; font-size: .68rem; color: rgb(255,255,255,.48); line-height: 1.5; }
 
 /* ---- 11 套预选主题：变量定义 ---- */
-/* 巳泷 v9.0.8：默认主题改为「梦幻紫」，原赛博紫罗兰变为预选色（purple 位置） */
+/* 白玄 v9.0.8：默认主题改为「梦幻紫」，原赛博紫罗兰变为预选色（purple 位置） */
 html[data-theme="default"] {
   --sl-bg1:#0d0516; --sl-bg-grad:linear-gradient(170deg,#0a0312 0%,#120a24 30%,#181030 50%,#100820 75%,#0a0312 100%),radial-gradient(ellipse 80% 50% at 50% -15%,rgb(168,85,247,.2) 0%,transparent 60%);
   --sl-grid-op:.34; --sl-glass:rgb(15,7,26,.68); --sl-glass2:rgb(19,10,32,.5);
@@ -826,7 +826,7 @@ html[data-theme] ::-webkit-scrollbar-track { background: var(--sl-glass2); }
 html[data-theme] ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--sl-a1), var(--sl-a2), var(--sl-a3)); }
 html[data-theme] ::selection { background: var(--sl-a2a); color: var(--sl-tx1); }
 
-/* ---- 巳泷 v9.0.5：主题纯净化——把残留的多彩硬编码全部收敛为主题色（白=纯黑、黑=纯白、单色=对应色系） ---- */
+/* ---- 白玄 v9.0.5：主题纯净化——把残留的多彩硬编码全部收敛为主题色（白=纯黑、黑=纯白、单色=对应色系） ---- */
 html[data-theme] .sl-board-mode-label i { color: var(--sl-a1); filter: drop-shadow(0 0 6px var(--sl-a1a)); }
 html[data-theme] .sl-board-kicker { filter: drop-shadow(0 0 8px var(--sl-a1a)); }
 html[data-theme] .sl-board-kicker span { filter: none; }
@@ -873,11 +873,11 @@ html[data-theme] .sl-theme-cur { color: var(--sl-tx2); background: var(--sl-chip
 html[data-theme] .sl-theme-chip:hover { background: var(--sl-a1a); border-color: var(--sl-a1); }
 html[data-theme] .sl-theme-chip.on { background: var(--sl-chip-on); border-color: var(--sl-a1); color: var(--sl-tx1); }
 
-/* ---- 巳泷 v9.0.6：侧边栏改半透明（去掉重毛玻璃，透一半，随主题色） ---- */
+/* ---- 白玄 v9.0.6：侧边栏改半透明（去掉重毛玻璃，透一半，随主题色） ---- */
 .sidebar { backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important; }
 html[data-theme] .sidebar { background: var(--sl-glass2) !important; }
 
-/* ---- 巳泷 v9.0.6：自定义主题编辑器 ---- */
+/* ---- 白玄 v9.0.6：自定义主题编辑器 ---- */
 .sl-custom-editor { display: flex; position: fixed; inset: 0; z-index: 30000; align-items: center; justify-content: center;
   padding: 18px; background: rgb(0,0,0,.66); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .sl-custom-box { width: 100%; max-width: 420px; max-height: 92vh; overflow-y: auto; padding: 16px; border-radius: 22px;
@@ -900,7 +900,7 @@ html[data-theme] .sidebar { background: var(--sl-glass2) !important; }
 #slCustomReset { color: rgb(255,255,255,.7); background: rgb(255,255,255,.07); border: 1px solid rgb(255,255,255,.16); }
 #slCustomApply { color: #ffffff; background: linear-gradient(135deg, rgb(124,58,237,.85), rgb(176,38,255,.7)); border: 1px solid rgb(196,181,253,.5); }
 
-/* ---- 巳泷 v9.0.6：全页配色统一跟随主题色系（详情页/预览/卡片/方块/边缘） ---- */
+/* ---- 白玄 v9.0.6：全页配色统一跟随主题色系（详情页/预览/卡片/方块/边缘） ---- */
 html[data-theme] #detailModal .detail-shell { background: linear-gradient(160deg, var(--sl-card), var(--sl-glass)) !important; }
 html[data-theme] .sl-preview-loading { background: var(--sl-glass); }
 html[data-theme] .grid-btn:hover { border-color: var(--sl-a1); box-shadow: 0 6px 22px rgb(0,0,0,.35), 0 0 18px var(--sl-a1a); }
@@ -918,7 +918,7 @@ html[data-theme] .sl-board-mode-label i { filter: none; }
 }
 
 /* ===================================================================
-   巳泷 v9.0.8：主题全覆盖补丁
+   白玄 v9.0.8：主题全覆盖补丁
    底部「关于本站 / 评论区」、搜索下拉框、详情页展示框与按钮、giscus 评论区
    全部跟随预选主题 / 自定义主题色系（使用 --sl-* 变量）
    =================================================================== */

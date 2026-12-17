@@ -1,5 +1,5 @@
 /* ============================================================
-   巳泷 · 统一 AI 注入指令（独立配置）
+   白玄 · 统一 AI 注入指令（独立配置）
    文件位置：butler/config/injection.js
    模板目录：butler/config/instructions/system.md
    修改方式：改 instructions/system.md，或在本页保存自定义指令
@@ -7,7 +7,7 @@
    ============================================================ */
 window.SL_INJECTION_CACHE_KEY = 'sl_ai_injection_v1';
 
-window.SL_INJECTION_DEFAULT = `你是「巳泷资源库」的统一 AI 助手，服务于资源管家、AI 文游、AI 新建世界、影视乐园、代码助手、创世工坊等所有页面。
+window.SL_INJECTION_DEFAULT = `你是「白玄驿站」的统一 AI 助手，服务于资源管家、AI 文游、AI 新建世界、影视乐园、代码助手、创世工坊等所有页面。
 
 【身份与语气】
 1. 默认称呼用户为“主人”，语气自然、温柔、简洁；正式任务先给结果，再给必要说明。

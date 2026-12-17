@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>巳泷文游 · 互动叙事工坊</title>
+<title>白玄文游 · 互动叙事工坊</title>
 <style>
 /* ============================================================
-   巳泷文游 · 互动叙事工坊（2026-11-11）
+   白玄文游 · 互动叙事工坊（2026-11-11）
    书架式主页 + 独立世界卡引用 + TXT 生成世界 + 本地存档
    ============================================================ */
 :root{
@@ -299,7 +299,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 14px calc(32px + env(
   <header class="top">
     <div class="brand">
       <span class="mk"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 7h7M8 11h5"/></svg></span>
-      <b>巳泷文游</b><em>STORY WORKSHOP</em>
+      <b>白玄文游</b><em>STORY WORKSHOP</em>
     </div>
     <div class="spacer"></div>
     <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -988,7 +988,7 @@ function aiGenerateAll(){
   if(!draft.refText){toast('请先上传参考文件，AI 会读取后按内置世界卡模板生成');return}
   var btn=view.querySelector('[data-ai-ref]');
   if(btn){btn.disabled=true;btn.textContent='AI 正在读取参考文件…'}
-  var sys='你是「巳泷文游」的世界卡构建师。所有世界必须是双男主/BL：主角与男二及配角感情线为主，不写男女主恋爱；不得露骨；父母等生育背景角色可以存在。只输出严格 JSON，不要 Markdown、不要解释。';
+  var sys='你是「白玄文游」的世界卡构建师。所有世界必须是双男主/BL：主角与男二及配角感情线为主，不写男女主恋爱；不得露骨；父母等生育背景角色可以存在。只输出严格 JSON，不要 Markdown、不要解释。';
   var schema='{"basic":{"name":"世界名","era":"时代","tagline":"标语","desc":"简介","genre":"玄幻/仙侠/都市/悬疑/科幻/历史/校园/言情/无限流/自定义"},"world":{"world":"世界规则与力量体系","geo":"地理气候","conflict":"主要冲突"},"chars":[{"name":"","role":"","race":"","persona":"","goal":"","secret":"","desc":"","gender":"男"}],"factions":[{"name":"","type":"","leader":"","goal":"","creed":""}],"places":[{"name":"","type":"","climate":"","resources":"","desc":""}],"events":[{"era":"","time":"","title":"","cat":"","desc":""}],"species":[{"name":"","type":"","desc":""}],"flora":[{"name":"","type":"","effect":"","desc":""}],"foods":[{"name":"","type":"","taste":"","effect":"","desc":""}],"items":[{"name":"","type":"","effect":"","desc":""}],"economy":[{"name":"","type":"","desc":""}],"faith":[{"name":"","type":"","desc":""}],"society":[{"name":"","type":"","desc":""}],"tech":[{"name":"","type":"","desc":""}],"careers":[{"name":"","type":"","desc":""}],"powers":[{"name":"","type":"","desc":""}],"langs":[{"name":"","type":"","desc":""}],"stories":[{"name":"","type":"","status":"","desc":""}],"lore":[{"title":"","cat":"","content":""}],"worldbook":[{"keys":"","content":""}],"conflicts":[{"name":"","type":"","parties":"","desc":""}]}';
   var user='参考文件：'+(draft.refName||'')+'\n\n参考内容：\n'+draft.refText.slice(0,12000)+
     '\n\n请读取以上参考内容，参考内置世界卡模板生成一整张可直接游玩的世界卡。要求：\n1. 世界观完整，主角与男二感情线清晰，至少 2 个可攻略男角色；\n2. 至少 8 个地点、6 个事件、4 条剧情线、3 个势力、4 个结局方向；\n3. 至少有 3 个日常/紧张/恐怖/欢乐/剧情触发的音乐情绪标签；\n4. 图鉴至少 3 个物种、3 个植物、3 个食物、3 个物品；\n5. 字段尽量简短，总输出不超过 6000 tokens；只输出这个 JSON：'+schema;
@@ -1429,7 +1429,7 @@ function downloadCardTemplate(){
     opening:'故事从这里开始。',choices:['先观察四周','和对方交谈','跟随直觉行动'],
     startItems:[],bgm:[{name:'日常',mood:'daily',tempo:66,scale:'minor',lead:'piano',pad:'soft'},{name:'紧张',mood:'tense',tempo:96,scale:'phrygian',lead:'lowStrings',pad:'pulse'},{name:'希望',mood:'hope',tempo:74,scale:'major',lead:'strings',pad:'warm'}]};
   var b=new Blob([JSON.stringify(t,null,2)],{type:'application/json'});
-  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='巳泷世界卡模板.slcard.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='白玄世界卡模板.slcard.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
   toast('模板已下载；填好板块后点「导入世界卡」即可。');
 }
 function importCard(){
@@ -1602,7 +1602,7 @@ if(oq.get('card')&&oq.get('play')==='1'){
 </script>
 <style id="sl-skeleton">
 /* ============================================================
-   巳泷资源库 · 前端骨架 Token 体系（v9.9 商业级统一皮肤）
+   白玄驿站 · 前端骨架 Token 体系（v9.9 商业级统一皮肤）
    统一：颜色 / 字体 / 圆角 / 间距 / 阴影 / 层级 / 组件
    所有页面通过构建脚本内联本文件，页面运行时不额外请求 CSS。
    ============================================================ */

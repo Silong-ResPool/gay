@@ -1,4 +1,4 @@
-/* 巳泷资源库 · 分类匿名评论区（Waline）
+/* 白玄驿站 · 分类匿名评论区（Waline）
    纯原生 JS，无第三方依赖。评论内容全部以纯文本渲染，避免 XSS。
    接口：POST /api/comment   GET /api/comment?path=... */
 (function () {

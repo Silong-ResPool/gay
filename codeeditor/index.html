@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>代码编辑器 · 巳泷</title>
+<title>代码编辑器 · 白玄</title>
 <link rel="stylesheet" href="vendor/vs/editor/editor.main.css">
 <style>
 :root{--bg:#07020f;--panel:#140a26;--panel2:#1b1033;--line:rgb(177,108,255,.3);--acc:#b16cff;--pink:#ff6ec7;--cyan:#c4b5fd;--txt:#eef3ff;--mut:#9b8bb8}
@@ -186,7 +186,7 @@ button{font-family:inherit;cursor:pointer}
 <div class="toast" id="toast"></div>
 
 <script src="vendor/vs/loader.js"></script>
-<script >/* 巳泷资源库 · 运行环境与解码工具（v9.9.0）
+<script >/* 白玄驿站 · 运行环境与解码工具（v9.9.0）
    APP 内运行 = localhost / 127.0.0.1；网页部署 = 其他域名。
    所有链接/密钥都放在 links-app.js / links-web.js / api-app.js / api-web.js 中，页面只引用解码。 */
 (function () {
@@ -212,7 +212,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function b64d(s){try{return decodeURIComponent(escape(atob(s)))}catch(e){try{return atob(s)}catch(e2){return ''}}}
 
 var FKEY='sl_code_files_v1';
-var DEFAULT_HTML='<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>我的页面</title>\n<style>\n  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;\n    font-family:system-ui,sans-serif;background:linear-gradient(135deg,#1a0a2e,#2d1155);color:#ffffff}\n  .card{padding:34px 40px;border-radius:20px;background:rgb(255,255,255,.08);\n    border:1px solid rgb(199,125,255,.35);box-shadow:0 20px 60px rgb(0,0,0,.45)}\n  .card h1{margin:0 0 10px;font-size:28px}\n  .card p{margin:0;color:#cbb6ea}\n</style>\n</head>\n<body>\n  <div class="card">\n    <h1>你好，主人</h1>\n    <p>这是巳泷代码编辑器的实时预览。</p>\n  </div>\n<style id="sl-skeleton">\n<link rel="stylesheet" href="assets/ui/obsidian-violet.css?v=23">
+var DEFAULT_HTML='<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>我的页面</title>\n<style>\n  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;\n    font-family:system-ui,sans-serif;background:linear-gradient(135deg,#1a0a2e,#2d1155);color:#ffffff}\n  .card{padding:34px 40px;border-radius:20px;background:rgb(255,255,255,.08);\n    border:1px solid rgb(199,125,255,.35);box-shadow:0 20px 60px rgb(0,0,0,.45)}\n  .card h1{margin:0 0 10px;font-size:28px}\n  .card p{margin:0;color:#cbb6ea}\n</style>\n</head>\n<body>\n  <div class="card">\n    <h1>你好，主人</h1>\n    <p>这是白玄代码编辑器的实时预览。</p>\n  </div>\n<style id="sl-skeleton">\n<link rel="stylesheet" href="assets/ui/obsidian-violet.css?v=23">
 <link rel="stylesheet" href="assets/ui/obsidian-violet.css?v=23-late">
 <script src="assets/ui/obsidian-violet.js?v=23"></script>
 </body>\n</html>';

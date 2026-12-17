@@ -1,5 +1,5 @@
 /* ==========================================================================
-   巳泷资源库 · index-core.js（动态渲染引擎 v2.0）
+   白玄驿站 · index-core.js（动态渲染引擎 v2.0）
    --------------------------------------------------------------------------
    功能：
    1. 板块化渲染：侧边栏分类 = 主界面板块，点击展开内容（懒加载）
@@ -81,7 +81,7 @@
   };
   w.SL = SL;
 
-  /* ---------------- 仓库预览图基础路径（巳泷 v9.2.0：用户指定的根路径格式 xqy1.jpg…xqyN.jpg） ----------------
+  /* ---------------- 仓库预览图基础路径（白玄 v9.2.0：用户指定的根路径格式 xqy1.jpg…xqyN.jpg） ----------------
      用户要求格式：https://haku-gen.github.io/xqy1.jpg（图片上传到仓库根或 xqy/ 目录均可，见 xqyUrlFor 兜底） */
   var XQY_BASE = 'https://haku-gen.github.io/';
   var XQY_ALTS = [
@@ -143,7 +143,7 @@
     loadScript('data/' + id + '.js', function () {
       SL.loaded[id] = (w.SLDATA && w.SLDATA[id]) || null;
       if (cb) cb(SL.loaded[id]);
-      // 巳泷 v9.0.8：数据到达后刷新该板块的站点数量徽标
+      // 白玄 v9.0.8：数据到达后刷新该板块的站点数量徽标
       if (SL.loaded[id]) { try { refreshBadge(id); } catch (e) {} }
       // 渲染该板块
       renderSectionContent(id);
@@ -238,7 +238,7 @@
     return n;
   }
   function xqyUrlFor(url) {
-    // 巳泷 v9.2.0：返回候选列表（用户指定根路径优先，其余路径兜底）
+    // 白玄 v9.2.0：返回候选列表（用户指定根路径优先，其余路径兜底）
     try {
       var nn = SL._xqyMap[normalizeUrl(url)];
       if (nn) {
@@ -267,7 +267,7 @@
     autoExpandStored();                // 若用户开了「全部展开」记忆，自动全部展开
   }
 
-  // 巳泷 v9.0.8：板块按点击次数动态排序（次数越多越靠前；并列保持原序）
+  // 白玄 v9.0.8：板块按点击次数动态排序（次数越多越靠前；并列保持原序）
   function clickCount(id) {
     try { return parseInt(localStorage.getItem(LS_PREFIX + '_clk_' + id), 10) || 0; } catch (e) { return 0; }
   }
@@ -291,18 +291,18 @@
       board.innerHTML = '<div class="sl-empty">板块数据加载失败，请刷新重试</div>';
       return;
     }
-    // 巳泷 v9.0.8：按点击次数重排板块
+    // 白玄 v9.0.8：按点击次数重排板块
     order = sortByClicks(order);
-    var catCount = order.length + 2; // +「最近更新」+「异常区」两块固定板块（巳泷 v9.0.6：快捷直达已移除）
+    var catCount = order.length + 2; // +「最近更新」+「异常区」两块固定板块（白玄 v9.0.6：快捷直达已移除）
     var h = '<div class="sl-board-head">' +
-      '<div class="sl-board-kicker"><i class="fas fa-satellite-dish"></i> SILONG <span>巳泷资源库</span></div>' +
+      '<div class="sl-board-kicker"><i class="fas fa-satellite-dish"></i> SILONG <span>白玄驿站</span></div>' +
       '<div class="sl-board-title"><i class="fas fa-layer-group"></i> 资源分类板块</div>' +
       '<div class="sl-board-stats">' +
       '<span class="sl-stat-chip"><i class="fas fa-boxes-stacked"></i> ' + catCount + ' 大板块</span>' +
       '<span class="sl-stat-chip"><i class="fas fa-hand-pointer"></i> 点方块即展开</span>' +
       '<span class="sl-stat-chip"><i class="fas fa-zap"></i> 懒加载加速</span>' +
       '</div>' +
-      // 巳泷 v9.0.5：顶部展开方向总开关（一劳永逸，不再每次弹窗）
+      // 白玄 v9.0.5：顶部展开方向总开关（一劳永逸，不再每次弹窗）
       '<div class="sl-board-mode">' +
       '<span class="sl-board-mode-label"><i class="fas fa-ruler-combined"></i> 展开方向</span>' +
       '<button class="sl-mode-btn" id="slModeH" data-mode="h" type="button"><i class="fas fa-arrows-alt-h"></i> 水平展开</button>' +
@@ -314,14 +314,14 @@
     h += '<div class="sl-grid">';
     // 最近更新板块
     h += gridTileHtml({ id: 'recent-update', title: '最近更新' }, -1);
-    // 异常区板块（巳泷 v9.0.6：异常区也是默认板块，点方块即展开，展开方式跟随顶部总开关）
+    // 异常区板块（白玄 v9.0.6：异常区也是默认板块，点方块即展开，展开方式跟随顶部总开关）
     h += gridTileHtml({ id: 'abnormal', title: '异常区' }, -1);
     for (var i = 0; i < order.length; i++) {
       h += gridTileHtml(order[i], i);
     }
     h += '</div>';
     board.innerHTML = h;
-    // 巳泷 v9.0.5：绑定顶部展开方向总开关
+    // 白玄 v9.0.5：绑定顶部展开方向总开关
     bindExpandModeSwitch();
     // 全部展开按钮
     var ea = $('slExpandAll');
@@ -368,7 +368,7 @@
     };
     var ic = icons[sec.id] || 'fa-folder';
     var state = SL.expanded[sec.id] ? ' open' : '';
-    // 巳泷 v9.0.8：badge 显示站点数量（数据加载后填充；懒加载前显示 …）
+    // 白玄 v9.0.8：badge 显示站点数量（数据加载后填充；懒加载前显示 …）
     var badgeTxt = '…';
     if (sec.id === 'recent-update') badgeTxt = '';
     if (sec.id === 'abnormal') badgeTxt = '';
@@ -378,7 +378,7 @@
       if (_d && _d.cards) { for (var _i = 0; _i < _d.cards.length; _i++) _t += (_d.cards[_i].sites || []).length; }
       badgeTxt = _t > 0 ? _t + ' 站' : '…';
     }
-    // 巳泷 v9.0.3：方块入场逐个浮现（animation-delay 由 CSS 门控注入，不影响 hover/active 位移）
+    // 白玄 v9.0.3：方块入场逐个浮现（animation-delay 由 CSS 门控注入，不影响 hover/active 位移）
     var delayI = (i < 0 ? 0 : i) + 1;
     return '<div class="sl-grid-tile' + state + '" id="sl-sec-' + esc(sec.id) + '" data-sec="' + esc(sec.id) + '" style="animation-delay:' + (delayI * 55) + 'ms">' +
       '<span class="sl-tile-ic"><i class="fas ' + ic + '"></i></span>' +
@@ -388,7 +388,7 @@
       '</div>';
   }
 
-  // 巳泷 v9.0.8：板块数量徽标更新（数据加载完成后填充）
+  // 白玄 v9.0.8：板块数量徽标更新（数据加载完成后填充）
   function refreshBadge(id) {
     try {
       var data = SL.loaded[id];
@@ -409,7 +409,7 @@
     else if (SL.expanded[id]) renderSectionContent(id);
   }
 
-  // 巳泷 v9.0.5：顶部展开方向总开关
+  // 白玄 v9.0.5：顶部展开方向总开关
   function setGlobalExpandMode(mode) {
     SL.globalMode = mode === 'h' ? 'h' : 'v';
     try { lsSet(LS_PREFIX + '_expmode', SL.globalMode); } catch (e) {}
@@ -439,7 +439,7 @@
   w.slSetExpandMode = setGlobalExpandMode;
 
   // 方块点击 → 若已展开则收起，否则按顶部总开关方向直接展开（v9.0.5 不再弹窗）
-  // 巳泷 v9.3.0：点击次数排序前提 —— 完整展开一个板块之后再收起，才算一次点击（收起时才计次）
+  // 白玄 v9.3.0：点击次数排序前提 —— 完整展开一个板块之后再收起，才算一次点击（收起时才计次）
   function openSectionPicker(id) {
     var sb = $('sidebar');
     if (sb) sb.classList.remove('active');
@@ -458,7 +458,7 @@
     openSection(id, SL.globalMode);
   }
 
-  // 巳泷 v9.0.8：按最新点击热度重绘方块顺序（依次展开时用到）
+  // 白玄 v9.0.8：按最新点击热度重绘方块顺序（依次展开时用到）
   function rerenderOrdered() {
     try {
       var board = $('sl-board');
@@ -565,14 +565,14 @@
       if (tile.after) tile.after(expand);
       else tile.parentNode.insertBefore(expand, tile.nextSibling);
     }
-    // 巳泷 v9.0.9：切换展开方向后，已存在的展开区同步更新模式（修复仓库拉取板块固定垂直问题）
+    // 白玄 v9.0.9：切换展开方向后，已存在的展开区同步更新模式（修复仓库拉取板块固定垂直问题）
     expand.className = 'sl-sec-expand sl-mode-' + (mode === 'h' ? 'h' : 'v');
     {
       var nm = expand.querySelector('.sl-sec-expand-name');
       if (nm) nm.textContent = secTitle(id);
       expand.classList.add('on');
     }
-    // 巳泷 v9.0.9：切换展开方向后强制按新模式重新渲染（不命中 __rendered 缓存）
+    // 白玄 v9.0.9：切换展开方向后强制按新模式重新渲染（不命中 __rendered 缓存）
     if (SL.loaded[id]) SL.loaded[id].__rendered = false;
     if (id === 'recent-update') SL._recentRendered = false;
     if (id === 'quick-links') SL._quickRendered = false;
@@ -650,7 +650,7 @@
     body.classList.add('sl-rendered');
   }
 
-  // 巳泷 v9.0.6：异常区板块（点方块即展开，展开方式跟随顶部总开关）
+  // 白玄 v9.0.6：异常区板块（点方块即展开，展开方式跟随顶部总开关）
   function renderAbnormalSection() {
     var id = 'abnormal';
     var body = $('sl-body-' + id);
@@ -837,14 +837,14 @@
     var color = s.c || '#7b4f9d';
     var imgText = s.it || name;
     var imgSrc = s.img || '';   // 预览图链接（相对 previews/ 或 https）；'#' = 暂无
-    // 巳泷 v9.0.5：无站点自带图时优先使用仓库 xqyN.jpg（上传到仓库即可生效）
+    // 白玄 v9.0.5：无站点自带图时优先使用仓库 xqyN.jpg（上传到仓库即可生效）
     if ((!imgSrc || imgSrc === '#') && SL._xqyCount > 0) imgSrc = xqyUrlFor(url);
     var showImg = imgSrc && imgSrc !== '#' && (typeof imgSrc === 'string' || imgSrc.length);
     var cls = 'sl-site';
     if (known(url) === 'bad') cls += ' sl-bad';
     var imgHtml = '<div class="sl-site-img' + (showImg ? ' has-img' : '') + '" style="background-color:' + esc(color) + ';">';
     if (showImg) {
-      // 巳泷 v9.2.0：候选列表多路径兜底（用户指定根路径 → /gay/xqy/ → /xqy/ → /gay/）
+      // 白玄 v9.2.0：候选列表多路径兜底（用户指定根路径 → /gay/xqy/ → /xqy/ → /gay/）
       var cands = typeof imgSrc === 'string' ? [imgSrc] : imgSrc;
       var first = /^https?:\/\//i.test(cands[0]) || /^data:/i.test(cands[0]) ? cands[0] : path(cands[0]);
       imgHtml += '<img class="sl-site-thumb" src="' + esc(first) + '" alt="" loading="lazy" data-cands="' + esc(JSON.stringify(cands)) + '" onerror="var im=this,c=[];try{c=JSON.parse(im.getAttribute(\'data-cands\')||\'[]\');}catch(e){}c=c.filter(function(u){return u!==im.src;});if(c.length){im.src=c[0];}else{im.parentNode.classList.remove(\'has-img\');im.remove();}">';
@@ -944,7 +944,7 @@
     detailPreview = $('detailPreview');
     if (!detailPreview && detailModal) {
       try {
-        // 巳泷 v9.0.0：弹窗为「固定高度壳 + 内部可滚动区」结构，预览框插入可滚动内容区内
+        // 白玄 v9.0.0：弹窗为「固定高度壳 + 内部可滚动区」结构，预览框插入可滚动内容区内
         var content = detailModal.querySelector('div[style*="overflow-y: auto"]') || detailModal.querySelector('div[style*="max-width: 520px"]') || detailModal.firstElementChild;
         var box = d.createElement('div');
         box.id = 'detailPreview';
@@ -1044,7 +1044,7 @@
     if (cand && (url || imgSrc)) {
       var full = /^https?:\/\//i.test(cand) || /^data:/i.test(cand) ? cand : path(cand);
       imgEl.onload = function () { if (loading) loading.style.display = 'none'; imgEl.style.display = 'block'; };
-      // 巳泷 v9.2.0：xqy 图多路径兜底（根路径失败 → /gay/xqy/ → /xqy/ → /gay/）
+      // 白玄 v9.2.0：xqy 图多路径兜底（根路径失败 → /gay/xqy/ → /xqy/ → /gay/）
       imgEl.onerror = function () {
         if (xqyCands.length > 1) {
           var next = xqyCands.slice(1).filter(function (u2) { return u2 !== imgEl.src; });
@@ -1303,7 +1303,7 @@
       '<span class="sl-theme-dot" style="background:' + (THEME_DOTS[t] || '#8b48eb') + ';"></span>' +
       '<span class="sl-theme-chip-name">' + (THEME_NAMES[t] || t) + '</span></button>';
   }
-  // 巳泷 v9.0.6：主题颜色入口 → 侧边栏「功能设置」分类下面（名称：主题颜色，图标：房子；与「体验新版」交换位置）
+  // 白玄 v9.0.6：主题颜色入口 → 侧边栏「功能设置」分类下面（名称：主题颜色，图标：房子；与「体验新版」交换位置）
   function injectThemeUI() {
     if ($('slThemeBtn')) return;
     var settingsNav = null;
@@ -1366,7 +1366,7 @@
         sw.classList.remove('on');
         return;
       }
-      // 巳泷 v9.0.6：最右「自定义」按钮 → 自定义调色编辑器
+      // 白玄 v9.0.6：最右「自定义」按钮 → 自定义调色编辑器
       if (e.target.closest && e.target.closest('#slThemeCustom')) {
         sw.classList.remove('on');
         openCustomThemeEditor();
@@ -1381,7 +1381,7 @@
   w.slGetTheme = currentTheme;
 
   /* ===================================================================
-     巳泷 v9.0.6：自定义主题编辑器
+     白玄 v9.0.6：自定义主题编辑器
      界面主色（全色系色盘）与文字颜色 完全独立：
      各自可选 颜色1 + 颜色2 + 渐变模式（水平/垂直/对角）+ 强度 + 位置
      =================================================================== */
@@ -1553,7 +1553,7 @@
       bindGlobalEvents();
       // v9.0.5：主题色预选（顶部导航调色盘）
       injectThemeUI();
-      // 巳泷 v9.0.6：若上次用的是自定义主题，恢复自定义色盘
+      // 白玄 v9.0.6：若上次用的是自定义主题，恢复自定义色盘
       if (currentTheme() === 'custom') applyCustomTheme(customLoad());
       gateCss();               // CSS 就绪后 renderBoard
       // 尾部异常区容器
