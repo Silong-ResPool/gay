@@ -1,0 +1,151 @@
+/* 巳泷资源库 · 分类匿名评论区样式 */
+html.slc-open, html.slc-open body { overflow: hidden !important; }
+
+.slc-mask {
+  position: fixed; inset: 0; z-index: 9996;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(5, 3, 12, .72);
+  padding: 0;
+}
+.slc-mask[hidden] { display: none !important; }
+
+.slc-panel {
+  width: min(720px, 100%);
+  max-height: min(88dvh, 1000px);
+  display: flex; flex-direction: column;
+  border: 1px solid rgba(167, 123, 255, .34);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  background: #151020;
+  color: #f3edff;
+  box-shadow: 0 -18px 60px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .04) inset;
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.slc-head {
+  flex: none; display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid rgba(167, 123, 255, .18);
+  background: #1b1430;
+}
+.slc-tbox { flex: 1; min-width: 0; }
+.slc-title {
+  font-size: 1.02rem; font-weight: 800; color: #f7f2ff;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.slc-sub { margin-top: 2px; font-size: .72rem; color: #a99bc9; }
+.slc-close {
+  flex: none; width: 38px; height: 38px; border-radius: 12px;
+  border: 1px solid rgba(167, 123, 255, .28);
+  background: #241a3d; color: #e8deff; font-size: 1rem; line-height: 1; cursor: pointer;
+}
+.slc-close:active { transform: scale(.95); }
+
+.slc-body {
+  flex: 1 1 auto; min-height: 140px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 12px 14px;
+  background: #120e1c;
+}
+.slc-list { display: grid; gap: 10px; }
+
+.slc-item {
+  padding: 11px 12px;
+  border: 1px solid rgba(167, 123, 255, .16);
+  border-radius: 14px;
+  background: #1a1429;
+}
+.slc-item-top { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; }
+.slc-avatar {
+  flex: none; width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #7c4dff, #c46bff);
+  color: #fff; font-weight: 800; font-size: .8rem;
+}
+.slc-meta { flex: 1; min-width: 0; line-height: 1.25; }
+.slc-name { font-size: .82rem; font-weight: 700; color: #eee5ff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slc-time { font-size: .68rem; color: #9384b5; font-variant-numeric: tabular-nums; }
+.slc-badge {
+  flex: none; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, .4);
+  background: rgba(251, 191, 36, .12);
+  color: #fcd34d; font-size: .66rem;
+}
+.slc-content {
+  font-size: .88rem; line-height: 1.68; color: #e6dcff;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+
+.slc-empty {
+  display: grid; justify-items: center; gap: 8px;
+  padding: 26px 14px; text-align: center; color: #a99bc9; font-size: .82rem;
+}
+.slc-empty-title { font-size: .94rem; font-weight: 700; color: #e9ddff; }
+.slc-empty-text { max-width: 36ch; line-height: 1.6; }
+.slc-empty--err .slc-empty-title { color: #ff9db5; }
+.slc-retry, .slc-more {
+  min-height: 38px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid rgba(167, 123, 255, .35);
+  background: #241a3d; color: #e8deff; font-size: .8rem; cursor: pointer;
+}
+.slc-spin {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid rgba(167, 123, 255, .25); border-top-color: #b388ff;
+  animation: slcSpin .8s linear infinite;
+}
+@keyframes slcSpin { to { transform: rotate(360deg); } }
+
+.slc-morewrap { display: flex; justify-content: center; padding: 12px 0 2px; }
+.slc-morewrap[hidden] { display: none !important; }
+
+.slc-tip {
+  padding: 7px 10px; border-radius: 10px; margin-bottom: 8px;
+  background: rgba(139, 92, 246, .12); color: #bfa8f5; font-size: .72rem; text-align: center;
+}
+.slc-tip--err { background: rgba(244, 63, 94, .12); color: #ffa7ba; }
+
+.slc-form {
+  flex: none; padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(167, 123, 255, .2);
+  background: #1b1430;
+}
+.slc-text {
+  display: block; width: 100%; box-sizing: border-box; resize: none;
+  min-height: 76px; max-height: 30dvh;
+  padding: 10px 12px;
+  border: 1px solid rgba(167, 123, 255, .28); border-radius: 12px;
+  background: #120e1c; color: #f3edff;
+  font: inherit; font-size: .88rem; line-height: 1.55;
+  outline: none;
+}
+.slc-text:focus { border-color: #b388ff; box-shadow: 0 0 0 3px rgba(167, 123, 255, .16); }
+.slc-text::placeholder { color: #8777aa; }
+.slc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.slc-count { font-size: .7rem; color: #9384b5; font-variant-numeric: tabular-nums; }
+.slc-submit {
+  min-height: 40px; padding: 0 22px; border: 0; border-radius: 999px;
+  background: linear-gradient(135deg, #7c4dff, #b85cff);
+  color: #fff; font-weight: 800; font-size: .86rem; cursor: pointer;
+  box-shadow: 0 10px 24px -12px rgba(139, 92, 246, .8);
+}
+.slc-submit:disabled { opacity: .6; cursor: default; }
+.slc-submit:active:not(:disabled) { transform: scale(.97); }
+.slc-msg { min-height: 1.2em; margin-top: 6px; font-size: .74rem; color: #a99bc9; }
+.slc-msg.is-err { color: #ff9db5; }
+.slc-msg.is-ok { color: #8ef0c0; }
+
+@media (min-width: 700px) {
+  .slc-mask { align-items: center; padding: 24px; }
+  .slc-panel { border-radius: 22px; border-bottom: 1px solid rgba(167, 123, 255, .34); max-height: min(84dvh, 900px); }
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-theme]) .slc-panel { background: #fbf8ff; color: #241a3d; border-color: #c9b6f5; }
+  html:not([data-theme]) .slc-head, html:not([data-theme]) .slc-form { background: #f3ecff; border-color: #d8c9f7; }
+  html:not([data-theme]) .slc-body { background: #fff; }
+  html:not([data-theme]) .slc-item { background: #faf6ff; border-color: #e1d4fa; }
+  html:not([data-theme]) .slc-title, html:not([data-theme]) .slc-name, html:not([data-theme]) .slc-content, html:not([data-theme]) .slc-empty-title { color: #241a3d; }
+  html:not([data-theme]) .slc-sub, html:not([data-theme]) .slc-time, html:not([data-theme]) .slc-count, html:not([data-theme]) .slc-empty { color: #6c5c90; }
+  html:not([data-theme]) .slc-text { background: #fff; color: #241a3d; }
+  html:not([data-theme]) .slc-close, html:not([data-theme]) .slc-retry, html:not([data-theme]) .slc-more { background: #efe6ff; color: #3b2768; border-color: #cbb6f5; }
+}
