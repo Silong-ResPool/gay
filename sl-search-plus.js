@@ -417,18 +417,18 @@
   }
   var AB = 'https://abacus.jasoncameron.dev';
   function abGet(key) {
-    return fetchT(AB + '/get/silong-respool/' + encodeURIComponent(key), { cache: 'no-store' }, 8000)
+    return fetchT(AB + '/get/haku-gen/' + encodeURIComponent(key), { cache: 'no-store' }, 8000)
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { return j && typeof j.value === 'number' ? j.value : 0; })
       .catch(function () { return null; });
   }
   function abStatus(key) {
-    return fetchT(AB + '/get/silong-respool/' + encodeURIComponent(key), { cache: 'no-store' }, 8000)
+    return fetchT(AB + '/get/haku-gen/' + encodeURIComponent(key), { cache: 'no-store' }, 8000)
       .then(function (r) { return r.status; })
       .catch(function () { return -1; });
   }
   function abHit(key) {
-    return fetchT(AB + '/hit/silong-respool/' + encodeURIComponent(key), {}, 8000)
+    return fetchT(AB + '/hit/haku-gen/' + encodeURIComponent(key), {}, 8000)
       .then(function (r) { return r.json(); })
       .catch(function () { return null; });
   }

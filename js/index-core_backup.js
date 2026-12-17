@@ -82,12 +82,12 @@
   w.SL = SL;
 
   /* ---------------- 仓库预览图基础路径（巳泷 v9.2.0：用户指定的根路径格式 xqy1.jpg…xqyN.jpg） ----------------
-     用户要求格式：https://silong-respool.github.io/xqy1.jpg（图片上传到仓库根或 xqy/ 目录均可，见 xqyUrlFor 兜底） */
-  var XQY_BASE = 'https://silong-respool.github.io/';
+     用户要求格式：https://haku-gen.github.io/xqy1.jpg（图片上传到仓库根或 xqy/ 目录均可，见 xqyUrlFor 兜底） */
+  var XQY_BASE = 'https://haku-gen.github.io/';
   var XQY_ALTS = [
-    'https://silong-respool.github.io/gay/xqy/',
-    'https://silong-respool.github.io/xqy/',
-    'https://silong-respool.github.io/gay/'
+    'https://haku-gen.github.io/gei/xqy/',
+    'https://haku-gen.github.io/xqy/',
+    'https://haku-gen.github.io/gei/'
   ];
 
   /* ---------------- CSS 门控 ----------------
@@ -728,7 +728,7 @@
   }
 
   // 最近更新板块：直接拉取仓库 zjgx.html 解析最新资源（不依赖页面其他区块，避免重复展示）
-  var RECENT_URL = 'https://silong-respool.github.io/gay/zjgx.html';
+  var RECENT_URL = 'https://haku-gen.github.io/gei/zjgx.html';
   function renderRecentContent() {
     var id = 'recent-update';
     var body = $('sl-body-' + id);

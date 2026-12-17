@@ -597,7 +597,7 @@ function modCardHtml(m){
 /* ===== 主页轮播 / 搜索 / 快捷直达 ===== */
 /* v9.9.0：链接全部来自 data/links-app.js / links-web.js 动态数据层 */
 var LBT=((window.SLLINKS&&SLLINKS.lbt)||[]).map(function(x){return [x[0],SL_D(x[1])]});
-/* v9.8.0：完全按原站 silong-respool.github.io/gay/ 的顺序复刻，分两行 */
+/* v9.8.0：完全按原站 haku-gen.github.io/gei/ 的顺序复刻，分两行 */
 var QUICK1=((window.SLLINKS&&SLLINKS.quick1)||[]).map(function(x){return [x[0],SL_D(x[1]),x[2]]});
 var QUICK2=((window.SLLINKS&&SLLINKS.quick2)||[]).map(function(x){return [x[0],SL_D(x[1]),x[2]]});
 var FAV=LS.get('sl_fav_sites',[]);

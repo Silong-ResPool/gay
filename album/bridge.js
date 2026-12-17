@@ -6,8 +6,8 @@
   if (window.__slAlbumBridge) return;
   window.__slAlbumBridge = true;
 
-  var MANIFEST = 'https://silong-respool.github.io/Image/albums.json';
-  var RAW_BASE = 'https://raw.githubusercontent.com/Silong-ResPool/Image/main/';
+  var MANIFEST = 'https://haku-gen.github.io/Image/albums.json';
+  var RAW_BASE = 'https://raw.githubusercontent.com/Haku-Gen/Image/main/';
   var ALBUM_PAGE = './album/';
   var PAGE_V = '20261203';
   var ROOT = 'mrxc';

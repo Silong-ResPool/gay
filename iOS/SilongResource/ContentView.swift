@@ -92,7 +92,7 @@ final class WebViewModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         error = nil
         isLoading = true
         var request = URLRequest(
-            url: URL(string: "https://silong-respool.github.io/gay/")!,
+            url: URL(string: "https://haku-gen.github.io/gei/")!,
             cachePolicy: .reloadRevalidatingCacheData,
             timeoutInterval: 45
         )

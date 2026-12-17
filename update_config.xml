@@ -11,5 +11,5 @@
 6. 移除设置里内置 DSH 入口及相关代码，恢复纯资源库原生界面。
 7. 版本号统一：安卓 / Windows / macOS / iOS / 鸿蒙 / TV 全部对齐 8.6.3。
     </log>
-    <url>https://github.com/Silong-ResPool/gay/releases/download/v8.5.0-multiplatform/Silong-Resource-Android-8.5.0-arm64-v8a.apk</url>
+    <url>https://github.com/Haku-Gen/gei/releases/download/v8.5.0-multiplatform/Silong-Resource-Android-8.5.0-arm64-v8a.apk</url>
 </update>

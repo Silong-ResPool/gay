@@ -132,8 +132,8 @@ public class MainActivity extends Activity {
 	private static final int DEFAULT_ACCENT = 0xDD6D20B0;
 	
 	// ==================== 地址常量 ====================
-	private static final String ANNOUNCEMENT_URL = "https://silong-respool.github.io/gay/announcement.html";
-	private static final String UPDATE_CHECK_URL = "https://silong-respool.github.io/gay/update_config.xml";
+	private static final String ANNOUNCEMENT_URL = "https://haku-gen.github.io/gei/announcement.html";
+	private static final String UPDATE_CHECK_URL = "https://haku-gen.github.io/gei/update_config.xml";
 	private static final int LOCAL_SERVER_PORT = 8080;
 	
 	// ==================== 手势常量 ====================
@@ -2994,7 +2994,7 @@ public class MainActivity extends Activity {
 		scriptLayout.addView(scriptRow2);
 		
 		TextView scriptTip = new TextView(this);
-		scriptTip.setText("预设地址: silong-respool.github.io/gay/sous.json");
+		scriptTip.setText("预设地址: haku-gen.github.io/gei/sous.json");
 		scriptTip.setTextColor(TEXT_DISABLE);
 		scriptTip.setTextSize(11);
 		scriptTip.setGravity(Gravity.CENTER);
@@ -6272,7 +6272,7 @@ public class MainActivity extends Activity {
 		settings.setDomStorageEnabled(true);
 		settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
 		announcementWebView.loadDataWithBaseURL(
-		"https://silong-respool.github.io/gay/",
+		"https://haku-gen.github.io/gei/",
 		announcementHtml,
 		"text/html",
 		"UTF-8",
