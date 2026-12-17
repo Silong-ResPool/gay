@@ -6,7 +6,7 @@
   if (window.SL_COMMENTS_READY) return;
   window.SL_COMMENTS_READY = true;
 
-  var BASE = 'https://silong-waline.xz35238345yun.workers.dev';
+  var BASE = "https://silong-waline-pro.pages.dev";
   var CACHE_KEY = 'slc_cache_v1';
   var MAX_LEN = 500;
   var state = { catId: '', catName: '', path: '', page: 1, pageSize: 20, list: [], total: 0, loading: false, sending: false };
