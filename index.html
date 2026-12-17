@@ -405,6 +405,7 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
 </style>
 <link rel="stylesheet" href="assets/ui/v10-polish.css">
 <link rel="stylesheet" href="js/sl-media.css?v=8.7.2">
+<link rel="stylesheet" href="js/sl-comments.css?v=1">
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -4216,6 +4217,12 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
                 SL.icon("brush", "ico--sm"),
                 "\u7BA1\u7406",
               ),
+              SL.h(
+                "button.btn.btn--ghost.btn--sm slc-head-btn",
+                { type: "button", "data-comments-cat": cat.id, "data-comments-name": cat.name },
+                SL.icon("chat", "ico--sm"),
+                "\u8BC4\u8BBA\u533A",
+              ),
             ),
             grid = SL.h("div.grid"),
             rows = items(cat.id);
@@ -6755,6 +6762,14 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
             "\u6536\u8D77",
           ),
         ),
+      buttons.push(
+        SL.h(
+          "button.btn.btn--ghost.sec__comments-btn",
+          { type: "button", "data-comments-cat": s.cat.id, "data-comments-name": s.cat.name },
+          SL.icon("chat", "ico--sm"),
+          "\u8BC4\u8BBA\u533A",
+        ),
+      ),
       SL.replace(s.foot, buttons));
   }
   function more(s, target) {
@@ -17664,6 +17679,7 @@ html[data-theme=sakura] .btn--primary,html[data-theme=sakura] .hsearch__go{color
 <script src="js/sl-media-data.js?v=8.7.2"></script>
 <script src="js/sl-media.js?v=8.7.2"></script>
 <script src="assets/js/v10-guard.js"></script>
+<script src="js/sl-comments.js?v=1"></script>
 <link rel="stylesheet" href="assets/ui/obsidian-violet.css?v=23">
 <link rel="stylesheet" href="assets/ui/obsidian-violet.css?v=23-late">
 <script src="assets/ui/obsidian-violet.js?v=23"></script>
