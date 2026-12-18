@@ -1886,3 +1886,4 @@
   else bootAll();
   if (SL.on) SL.on("view:change", function (v) { if (v === "home") checkInlineDebounced(); });
 })();
+/* 白玄驿站网页热更新通道 2026.12.18.1：站内搜索速览与预览刷剧稳定性优化 */

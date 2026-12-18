@@ -1,0 +1,16 @@
+{
+  "version": "2026.12.18.1",
+  "note": "站内搜索影视/小说速览保持稳定显示，优化预览刷剧换源重试体验",
+  "files": [
+    {
+      "path": "index.html",
+      "size": 1019445,
+      "sha256": "80c59f04ce3127d6bfbddd439931227be7bd579354f724095c0f309ece16d151"
+    },
+    {
+      "path": "js/sl-media.js",
+      "size": 101300,
+      "sha256": "45d7bc9554ba7308947735e0c990ad8f5f0a0efb9de549bb534acbe8b19be972"
+    }
+  ]
+}
