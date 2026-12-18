@@ -9896,11 +9896,11 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
             : null,
         ),
       );
-    }
       if (keepMedia) {
         const nb = box.querySelector(".inline__body");
         if (nb) { nb.classList.add("slmv-host"); nb.appendChild(keepMedia); }
       }
+    }
     const compact = (el) => (el.classList.add("state--compact"), el);
     async function paintWeb(q, fresh = !1) {
       controller = new AbortController();
