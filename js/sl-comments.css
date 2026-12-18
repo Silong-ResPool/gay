@@ -2,7 +2,7 @@
 html.slc-open, html.slc-open body { overflow: hidden !important; }
 
 .slc-mask {
-  position: fixed; inset: 0; z-index: 9996;
+  position: fixed; inset: 0; z-index: 100020;
   display: flex; align-items: flex-end; justify-content: center;
   background: rgba(5, 3, 12, .72);
   padding: 0;

@@ -90,7 +90,7 @@
     var head = el('div', 'slc-head');
     var tbox = el('div', 'slc-tbox');
     titleEl = el('div', 'slc-title'); titleEl.id = 'slcTitle';
-    subEl = el('div', 'slc-sub', '匿名评论区 · 无需登录 · 提交后需管理员审核');
+    subEl = el('div', 'slc-sub', '匿名评论区 · 无需登录 · 发布后即时显示');
     tbox.appendChild(titleEl); tbox.appendChild(subEl);
     closeBtn = el('button', 'slc-close', '✕'); closeBtn.type = 'button'; closeBtn.setAttribute('aria-label', '关闭评论区');
     head.appendChild(tbox); head.appendChild(closeBtn);
@@ -139,12 +139,17 @@
   }
 
   function open(catId, catName) {
+    var cid = String(catId || '');
+    openPath('/cat/' + cid, String(catName || catId || '分类') + ' · 评论区', cid, String(catName || catId || '分类'));
+  }
+  function openPath(path, heading, catId, catName) {
     ensureUi();
     state.catId = String(catId || '');
-    state.catName = String(catName || catId || '分类');
-    state.path = '/cat/' + state.catId;
+    state.catName = String(catName || heading || '');
+    state.path = String(path || '/cat/' + state.catId);
     state.page = 1; state.list = []; state.total = 0; state.loading = false; state.sending = false;
-    titleEl.textContent = state.catName + ' · 评论区';
+    if (mask.parentNode !== document.body) document.body.appendChild(mask);
+    titleEl.textContent = heading || (state.catName + ' · 评论区');
     textEl.value = ''; countEl.textContent = '0 / ' + MAX_LEN; setMsg('');
     listEl.innerHTML = '';
     mask.hidden = false;
@@ -193,7 +198,7 @@
     listEl.innerHTML = '';
     var box = el('div', 'slc-empty');
     box.appendChild(el('div', 'slc-empty-title', '还没有评论'));
-    box.appendChild(el('div', 'slc-empty-text', '来留下第一条匿名评论吧，管理员审核通过后会显示在这里。'));
+    box.appendChild(el('div', 'slc-empty-text', '来留下第一条匿名评论吧，发布后会直接显示在这里。'));
     listEl.appendChild(box);
     moreWrap.hidden = true;
   }
@@ -300,10 +305,17 @@
         return json || {};
       });
     }).then(function () {
+      var posted = textEl.value;
       textEl.value = '';
       countEl.textContent = '0 / ' + MAX_LEN;
-      setMsg('评论已提交，等待管理员审核通过后会显示在列表里。', false);
-      try { if (window.SL && SL.toast) SL.toast('评论已提交，等待管理员审核'); } catch (e) {}
+      setMsg('评论已发布。', false);
+      // 即刻显示（无需等待刷新/审核）
+      try {
+        state.list.unshift({ nick: '我', comment: posted, insertedAt: Date.now(), status: 'approved' });
+        state.total = Math.max(state.total + 1, state.list.length);
+        renderList(false);
+      } catch (e) {}
+      try { if (window.SL && SL.toast) SL.toast('评论已发布'); } catch (e) {}
     }).catch(function (err) {
       setMsg(err && err.message ? err.message : '提交失败，请稍后再试。', true);
     }).then(function () {
@@ -322,5 +334,5 @@
   });
 
   window.SL_openCatComments = open;
-  window.SL_COMMENTS = { open: open, close: close, base: BASE, pathFor: function (id) { return '/cat/' + escAttr(id); } };
+  window.SL_COMMENTS = { open: open, openPath: openPath, close: close, base: BASE, pathFor: function (id) { return '/cat/' + escAttr(id); } };
 })();

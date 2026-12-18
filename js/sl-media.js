@@ -8,8 +8,11 @@
   var SL = window.SL, D = window.SL_MEDIA_DATA;
   if (!SL || !D) return;
 
-  var PROXY = "https://proxy.cors.dev/";
-  var VERSION = "8.7.2";
+  var PROXY_MAIN = "https://haku-proxy.pages.dev/proxy?url=";
+  var PROXY_YX = "https://yx-proxy.pages.dev/?url=";
+  var PROXY_FALLBACK = "https://proxy.cors.dev/";
+  var HLS_PROXY = "https://haku-proxy.pages.dev/hls?url=";
+  var VERSION = "8.8.8";
 
   /* ============================ 基础工具 ============================ */
   function H(tag, attrs) {
@@ -92,34 +95,104 @@
       if (outerSignal) outerSignal.removeEventListener("abort", onAbort);
     });
   }
-  // 先直连再走公共 CORS 代理（用于开放 CORS 的 JSON API，如 Open Library）
-  function fetchSmart(url, timeout, signal) {
-    return fetchText(url, timeout, signal).catch(function (e) {
-      if (e && e.message === "cancel") throw e;
-      return fetchText(PROXY + url, timeout, signal);
-    });
+  // 页面级持久缓存：相同接口/关键词/书源页面再次访问时直接读缓存，不再发请求、不消耗额度
+  var PXC_KEY = "sl:pxcache:v2", PXC_TTL = 20 * 60 * 1000, PXC_MAX = 70, pxMem = {};
+  function loadPxCache() {
+    if (pxMem.__loaded) return;
+    pxMem.__loaded = true;
+    try { var o = JSON.parse(localStorage.getItem(PXC_KEY) || "{}"); if (o && typeof o === "object") Object.keys(o).forEach(function (k) { pxMem[k] = o[k]; }); } catch (e) {}
   }
-  // 直接经公共代理抓取（用于无 CORS 头的采集接口 / 书源 HTML）
+  function savePxCache() {
+    try {
+      var keys = Object.keys(pxMem).filter(function (k) { return k !== "__loaded"; });
+      keys.sort(function (a, b) { return (pxMem[b].t || 0) - (pxMem[a].t || 0); });
+      var out = {}, total = 0;
+      for (var i = 0; i < keys.length && i < PXC_MAX; i++) {
+        var k = keys[i], v = pxMem[k];
+        if (!v || !v.body || v.body.length > 260000) continue;
+        total += v.body.length;
+        if (total > 2600000) break;
+        out[k] = v;
+      }
+      localStorage.setItem(PXC_KEY, JSON.stringify(out));
+    } catch (e) {}
+  }
+  function pxCacheGet(url) {
+    loadPxCache();
+    var hit = pxMem[url];
+    if (!hit) return null;
+    if (Date.now() - (hit.t || 0) > PXC_TTL) { delete pxMem[url]; return null; }
+    return hit.body;
+  }
+  function pxCacheSet(url, body) {
+    if (!body || body.length > 260000) return;
+    loadPxCache(); pxMem[url] = { t: Date.now(), body: body }; savePxCache();
+  }
+  function proxyCandidates(url) {
+    return [
+      PROXY_MAIN + encodeURIComponent(url),
+      PROXY_YX + encodeURIComponent(url),
+      PROXY_FALLBACK + url,
+      url
+    ];
+  }
+  // 经自建跨域代理（Cloudflare Worker）抓取，失败依次回落 yx-proxy / cors.dev / 直连
   function fetchProxied(url, timeout, signal) {
-    return fetchText(PROXY + url, timeout, signal).catch(function (e) {
+    if (!/^https?:\/\//i.test(String(url || ""))) return Promise.reject(new Error("bad url"));
+    var hit = pxCacheGet(url);
+    if (hit != null) return Promise.resolve(hit);
+    var cands = proxyCandidates(url);
+    var per = Math.max(4500, Math.min(9000, Math.round((timeout || 8500) * 0.8)));
+    var i = 0;
+    function next() {
+      if (i >= cands.length) return Promise.reject(new Error("proxy failed"));
+      if (signal && signal.aborted) return Promise.reject(new Error("cancel"));
+      var u = cands[i++];
+      return fetchText(u, per, signal).then(function (txt) {
+        if (txt == null || !String(txt).trim()) throw new Error("empty");
+        pxCacheSet(url, txt);
+        return txt;
+      }).catch(function (e) {
+        if (e && e.message === "cancel") throw e;
+        return next();
+      });
+    }
+    return next();
+  }
+  // 先直连再走代理（用于开放 CORS 的 JSON API，如 Open Library）
+  function fetchSmart(url, timeout, signal) {
+    var hit = pxCacheGet(url);
+    if (hit != null) return Promise.resolve(hit);
+    return fetchText(url, timeout, signal).then(function (txt) { pxCacheSet(url, txt); return txt; }).catch(function (e) {
       if (e && e.message === "cancel") throw e;
-      return fetchText(url, timeout, signal);
+      return fetchProxied(url, timeout, signal);
     });
   }
+  function isM3u8Url(url) { return /\.m3u8(\?|#|$)/i.test(String(url || "")); }
+  function hlsProxiedUrl(url) { return /^https?:\/\//i.test(url) ? HLS_PROXY + encodeURIComponent(url) : url; }
+  function mediaUrl(url) { return isM3u8Url(url) ? hlsProxiedUrl(url) : url; }
 
   /* ============================ 影视：接口数据 ============================ */
-  var VIDEO_LIST = (D.videoSources || []).map(function (r, i) { return { i: i, name: r[0], api: r[1], cat: r[2] }; });
+  var VIDEO_LIST = (D.videoSources || []).map(function (r, i) { return { i: i, name: r[0], api: r[1], cat: r[2], type: r[3] || "maccms" }; });
   var VIDEO_CATS = ["all"].concat((D.videoCatOrder || []).filter(function (c) { return c !== "未分类" && D.videoCats && D.videoCats[c]; }));
   var CAT_LABEL = { "all": "全部", "其他源（待验证）": "待验证" };
   function catLabel(c) { return CAT_LABEL[c] || c; }
+  function isFamilyOn() { return document.documentElement.getAttribute("data-family") === "on"; }
+  function videoCatsNow() {
+    return VIDEO_CATS.filter(function (c) { return !(isFamilyOn() && c === "成人（18+）"); });
+  }
   function sourcesByCat(cat) {
+    // 只有苹果CMS采集接口可以直接按关键词查询；JSON列表/XPath规则源仍计入接口总数与展示
+    var pool = VIDEO_LIST.filter(function (s) { return s.type === "maccms" && /^https?:\/\//i.test(s.api); });
+    if (isFamilyOn()) pool = pool.filter(function (s) { return s.cat !== "成人（18+）"; });
     if (cat === "all") {
-      return VIDEO_LIST.slice().sort(function (a, b) {
+      return pool.slice().sort(function (a, b) {
         var ia = (D.videoCatOrder || []).indexOf(a.cat), ib = (D.videoCatOrder || []).indexOf(b.cat);
         return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.i - b.i;
       });
     }
-    return VIDEO_LIST.filter(function (s) { return s.cat === cat; });
+    if (isFamilyOn() && cat === "成人（18+）") return [];
+    return pool.filter(function (s) { return s.cat === cat; });
   }
   function quickVideoSources() {
     return sourcesByCat("综合影视").slice(0, 18).concat(sourcesByCat("动漫").slice(0, 3));
@@ -218,23 +291,30 @@
       if (!it || !it.title) return;
       var key = normText(it.title);
       if (!key) return;
-      var ex = bucket.byKey[key];
+      var ex = bucket.byKey[key], eps = it.episodes || [];
       if (!ex) {
         ex = {
-          key: key, title: it.title, pic: it.pic || "", remarks: it.remarks || "", typeName: it.typeName || "",
-          year: it.year || "", desc: it.desc || "", source: src.name, api: src.api, episodes: it.episodes || [], sources: [src.name],
+          key: key, id: String(it.id || ""), title: it.title, pic: it.pic || "", remarks: it.remarks || "", typeName: it.typeName || "",
+          year: it.year || "", desc: it.desc || "", source: src.name, api: src.api, episodes: eps, sources: [src.name], variants: [],
         };
         bucket.byKey[key] = ex; bucket.items.push(ex); added = true;
       } else {
         if (ex.sources.indexOf(src.name) < 0) ex.sources.push(src.name);
-        if ((it.episodes || []).length > (ex.episodes || []).length) {
-          ex.episodes = it.episodes; ex.api = src.api; ex.source = src.name;
+        if (eps.length > (ex.episodes || []).length) {
+          ex.episodes = eps; ex.api = src.api; ex.source = src.name; if (it.id) ex.id = String(it.id);
           if (it.remarks) ex.remarks = it.remarks;
           if (it.typeName) ex.typeName = it.typeName;
         }
         if (!ex.pic && it.pic) ex.pic = it.pic;
         if (!ex.desc && it.desc) ex.desc = it.desc;
         if (!ex.remarks && it.remarks) ex.remarks = it.remarks;
+      }
+      // 记录同一部剧在不同采集源的线路，预览/播放失败时可自动换源重试
+      if (eps.length) {
+        ex.variants = ex.variants || [];
+        var u0 = (eps[0] && eps[0].url) || "";
+        var dup = ex.variants.some(function (v) { return v && v.episodes && v.episodes[0] && v.episodes[0].url === u0; });
+        if (!dup) ex.variants.push({ source: src.name, api: src.api, episodes: eps });
       }
     });
     return added;
@@ -287,7 +367,7 @@
 
   function makeVideoChips(ctx, active, onPick) {
     var row = H("div", { class: "slmv-cats", role: "group", "aria-label": "影视接口分类" });
-    VIDEO_CATS.forEach(function (c) {
+    videoCatsNow().forEach(function (c) {
       var n = c === "all" ? D.videoCount : (D.videoCats[c] || 0);
       row.appendChild(H("button", {
         type: "button", class: "chip" + (c === active ? " is-active" : ""), "aria-pressed": c === active ? "true" : "false",
@@ -301,11 +381,11 @@
   function createVideoView(opts) {
     var view = {
       q: opts.q, mode: opts.mode || "full", compact: opts.mode === "quick",
-      cat: opts.cat || "综合影视", ctrl: null, bucket: createVideoBucket(opts.q),
+      cat: (isFamilyOn() && opts.cat === "成人（18+）") ? "综合影视" : (opts.cat || "综合影视"), ctrl: null, bucket: createVideoBucket(opts.q),
       done: 0, total: 0, scanning: false, list: [], els: {},
     };
     var sec = H("section", { class: "slmv-sec" + (view.compact ? " slmv-sec--inline" : ""), "data-slmv": "video" });
-    var badge = H("span", { class: "slmv-count" }, (view.compact ? "快速 · " : "") + "共 " + D.videoCount + " 个接口");
+    var badge = H("span", { class: "slmv-count" }, (view.compact ? "快速 · " : "") + "共 " + D.videoCount + " 个接口 · 可直搜 " + (D.videoSearchable || D.videoCount) + " 个");
     var status = H("p", { class: "slmv-status" }, view.compact ? "正在匹配影视接口…" : "准备检索影视接口…");
     var grid = H("div", { class: "slmv-grid" });
     var previewBtn = H("button", { type: "button", class: "btn btn--sm", disabled: true, title: "像刷短剧一样，上滑预览每部剧第一集" }, ico("phoneplay", "ico--sm"), "预览刷剧");
@@ -475,6 +555,7 @@
     if (src.type === "aiyue") return base + "/modules/article/search.php?searchkey=" + encodeURIComponent(q);
     if (src.type === "kujiang") return base + "/s?q=" + encodeURIComponent(q);
     if (src.type === "bl") return base + "/s?q=" + encodeURIComponent(q);
+    if (src.type === "legado") return String(src.searchTpl || (base + "/search.php?searchkey=__KEY__")).replace(/__KEY__/g, encodeURIComponent(q)).replace(/__PAGE__/g, "1");
     return base + "/s?q=" + encodeURIComponent(q);
   }
   var NAV_WORDS = /^(首页|登录|注册|书架|我的书架|分类|排行|排行榜|全本|完本|最近更新|最新更新|上一页|下一页|尾页|末页|更多|查看更多|作者专区|手机版|电脑版|返回|搜索|加入书架|投推荐票|开始阅读|章节列表|目录|直达底部|加入书签|推荐本书|作品目录|正文|设置|关灯|开灯)$/;
@@ -532,6 +613,80 @@
       source: src.name, sourceType: "custom",
     };
   }
+  function ljCss(token) {
+    var t = String(token || "").trim();
+    if (!t) return "";
+    var m = /^(class|tag|id)\.(.+)$/.exec(t);
+    if (m) return m[1] === "class" ? "." + m[2] : m[1] === "id" ? "#" + m[2] : m[2];
+    return t;
+  }
+  function ljStep(nodes, token) {
+    var t = String(token || "").trim();
+    if (!t) return nodes;
+    var idx = null, mm = /\.(-?\d+)$/.exec(t);
+    if (mm && !/^\.\d+$/.test(t)) { idx = parseInt(mm[1], 10); t = t.slice(0, mm.index); }
+    else if (/^\.-?\d+$/.test(t)) { idx = parseInt(t.slice(1), 10); t = ""; }
+    var css = ljCss(t);
+    var out = [];
+    if (css) {
+      nodes.forEach(function (n) {
+        try { if (n && n.querySelectorAll) out.push.apply(out, n.querySelectorAll(css)); } catch (e) {}
+      });
+    } else out = nodes.slice();
+    if (idx != null) { var pick = idx < 0 ? out[out.length + idx] : out[idx]; return pick ? [pick] : []; }
+    return out;
+  }
+  function ljGet(root, rule) {
+    var parts = String(rule || "").trim().split("@");
+    if (!parts.length) return "";
+    var nodes = [root];
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].trim();
+      if (!p) continue;
+      if (p === "text" || p === "text()" || p === "ownText") {
+        return nodes.length ? String((p === "ownText" ? nodes[0].textContent : nodes[0].textContent) || "").replace(/\s+/g, " ").trim() : "";
+      }
+      if (p === "href" || p === "src" || p === "abs:href" || p === "abs:src" || p === "_src") {
+        if (!nodes.length) return "";
+        var el = nodes[0], a = p === "_src" ? "data-src" : (p.indexOf("abs:") === 0 ? p.slice(4) : p);
+        var v = el.getAttribute ? (el.getAttribute(a) || el.getAttribute("data-" + a) || "") : "";
+        return String(v || "").trim();
+      }
+      nodes = ljStep(nodes, p);
+      if (!nodes.length) return "";
+    }
+    if (!nodes.length) return "";
+    var first = nodes[0];
+    if (!first) return "";
+    if (first.nodeType === 1 && (first.tagName === "A" || first.tagName === "IMG")) return String(first.getAttribute(first.tagName === "IMG" ? "src" : "href") || first.textContent || "").trim();
+    return String(first.textContent || "").replace(/\s+/g, " ").trim();
+  }
+  function parseNovelRuleHtml(html, baseUrl, srcName, src) {
+    var doc;
+    try { doc = new DOMParser().parseFromString(String(html || ""), "text/html"); } catch (e) { doc = null; }
+    if (!doc || !doc.body) return [];
+    var boxes = [];
+    if (src.bookList) { try { boxes = ljStep([doc], src.bookList); } catch (e) { boxes = []; } }
+    if (!boxes.length) return [];
+    var out = [], seen = {};
+    boxes.slice(0, 24).forEach(function (box) {
+      if (!box || box.nodeType !== 1) return;
+      var name = ljGet(box, src.nameRule || "tag.a@text");
+      if (!name) { var na = box.querySelector("h3, h2, .bookname a, a"); name = na ? String(na.textContent || "").replace(/\s+/g, " ").trim() : ""; }
+      if (!name || name.length < 2 || name.length > 60) return;
+      var href = ljGet(box, src.urlRule || "tag.a@href");
+      if (!href) { var aa = box.querySelector("a[href]"); href = aa ? aa.getAttribute("href") : ""; }
+      if (!href || /^(javascript:|#)/i.test(href)) return;
+      var abs = absUrl(href, baseUrl || location.href);
+      if (!abs || seen[abs]) return; seen[abs] = 1;
+      var cover = ljGet(box, src.coverRule || "");
+      var ctx = String(box.textContent || "").replace(/\s+/g, " ").trim();
+      var am = ctx.match(/作者[：:]\s*([^\s|/]{1,16})/);
+      var desc = ctx.replace(name, "").replace(/作者[：:][^\s|/]{1,16}/, "").slice(0, 100).trim();
+      out.push({ id: abs, name: name, sub: am ? am[1] : srcName, img: cover ? absUrl(cover, baseUrl) : "", desc: desc, url: abs, source: srcName, sourceType: "html" });
+    });
+    return out;
+  }
   function fetchNovelSource(src, q, signal, timeout) {
     timeout = timeout || 10000;
     if (src.type === "openlibrary") {
@@ -560,7 +715,8 @@
     var url = novelSearchUrl(src, q);
     if (!/^https?:\/\//.test(url)) return Promise.reject(new Error("无效书源地址"));
     return fetchProxied(url, timeout, signal).then(function (html) {
-      var items = parseNovelHtml(html, src.base || url, src.name);
+      var items = src.type === "legado" ? parseNovelRuleHtml(html, src.base || url, src.name, src) : [];
+      if (!items.length) items = parseNovelHtml(html, src.base || url, src.name);
       if (!items.length) throw new Error("页面没有解析到书籍");
       return items;
     });
@@ -681,39 +837,49 @@
       paintNovelView(view);
       return;
     }
-    var srcs = allNovelSources().filter(function (s) { return s && s.type !== "local"; });
+    var allSrcs = allNovelSources().filter(function (s) { return s && s.type !== "local"; });
+    // 快速模式先扫一半书源；完整模式按并发 6 扫描全部 73 个书源，避免一次性 70+ 请求把代理打堵
+    var srcs = view.quick && allSrcs.length > 24 ? allSrcs.slice(0, 24) : allSrcs;
     view.total = srcs.length; view.done = 0;
     srcs.forEach(function (s) { view.bucket.sources[s.name] = { status: "loading", count: 0 }; });
     paintNovelView(view);
-    var pending = srcs.length;
-    if (!pending) { view.running = false; paintNovelView(view); return; }
-    srcs.forEach(function (src) {
-      fetchNovelSource(src, query, ctrl.signal, view.quick ? 7000 : 11000).then(function (items) {
-        if (ctrl.signal.aborted) return;
-        var filtered = cat === "all" ? items : items.filter(function (it) { return novelMatchesCat(it, cat); });
-        addNovelItems(view.bucket, filtered);
-        view.bucket.sources[src.name] = { status: filtered.length ? "ok" : "empty", count: filtered.length };
-        view.done++; pending--;
-        if (!pending) view.running = false;
-        paintNovelView(view);
-      }, function (err) {
-        if (ctrl.signal.aborted) return;
-        view.bucket.sources[src.name] = { status: "error", count: 0 };
-        view.done++; pending--;
-        if (!pending) view.running = false;
-        paintNovelView(view);
-      });
-    });
+    if (!srcs.length) { view.running = false; paintNovelView(view); return; }
+    var nIdx = 0, nActive = 0, nDone = 0, N_CONC = view.quick ? 8 : 6;
+    function nPump() {
+      if (ctrl.signal.aborted) return;
+      while (nActive < N_CONC && nIdx < srcs.length) {
+        (function (src) {
+          nActive++;
+          fetchNovelSource(src, query, ctrl.signal, view.quick ? 6000 : 9500).then(function (items) {
+            if (ctrl.signal.aborted) return;
+            var filtered = cat === "all" ? items : items.filter(function (it) { return novelMatchesCat(it, cat); });
+            addNovelItems(view.bucket, filtered);
+            view.bucket.sources[src.name] = { status: filtered.length ? "ok" : "empty", count: filtered.length };
+            nActive--; nDone++; view.done = nDone;
+            if (nDone >= srcs.length) view.running = false;
+            paintNovelView(view); nPump();
+          }, function (err) {
+            if (ctrl.signal.aborted) return;
+            view.bucket.sources[src.name] = { status: "error", count: 0 };
+            nActive--; nDone++; view.done = nDone;
+            if (nDone >= srcs.length) view.running = false;
+            paintNovelView(view); nPump();
+          });
+        })(srcs[nIdx++]);
+      }
+    }
+    nPump();
   }
 
   /* ============================ 播放器（HLS） ============================ */
   function useHls(video, url) {
     var isM3u8 = /\.m3u8(\?|#|$)/i.test(url);
     if (!isM3u8) return null;
-    var native = video.canPlayType && video.canPlayType("application/vnd.apple.mpegurl");
-    if (native) return null;
-    if (!window.Hls || !window.Hls.isSupported || !window.Hls.isSupported()) return null;
-    return new window.Hls({ maxBufferLength: 26, manifestLoadingTimeOut: 10000, levelLoadingTimeOut: 10000, fragLoadingTimeOut: 15000 });
+    // 优先 HLS.js（桌面 Chrome / 安卓 WebView 的 MSE 更可靠），仅在 Hls 不可用时回退原生 HLS（iOS Safari）
+    if (window.Hls && window.Hls.isSupported && window.Hls.isSupported()) {
+      return new window.Hls({ maxBufferLength: 26, manifestLoadingTimeOut: 10000, levelLoadingTimeOut: 10000, fragLoadingTimeOut: 15000 });
+    }
+    return null;
   }
 
   /* ============================ 播放器（正常/竖屏短剧） ============================ */
@@ -726,9 +892,11 @@
     var P = {
       item: item, list: list, listIndex: listIndex, eps: item.episodes.slice(), idx: 0,
       hls: null, vertical: !!opts.vertical, speedIdx: 0, speeds: [1, 1.25, 1.5, 2], closed: false,
+      variants: (item.variants || []).slice(), preferredVariant: -1, activeVariant: -1,
       overlay: null, video: null, endedEl: null, hintEl: null, spinner: null, big: null,
     };
     var autoPlay = opts.autoplay !== false;
+    try { pvHistory(item); } catch (e) {}
 
     var titleEl = H("b", null, item.title);
     var subEl = H("small", null, [item.typeName, item.year, item.source].filter(Boolean).join(" · "));
@@ -744,10 +912,7 @@
     var hint = H("div", { class: "slp__hint", "aria-live": "polite" });
     var epnum = H("span", { class: "slp__epnum" });
     var endedBox = H("div", { class: "slp__ended" });
-    var upBtn = H("i", { role: "button", title: "下一集" }, "↑");
-    var dnBtn = H("i", { role: "button", title: "上一集" }, "↓");
-    var swipe = H("div", { class: "slp__swipe" }, upBtn, H("span", null, "上滑下一集"), H("span", null, "下滑上一集"), dnBtn);
-    var stage = H("div", { class: "slp__stage" }, video, spinner, H("div", { class: "slp__mask" }, big), epnum, swipe, hint, endedBox);
+    var stage = H("div", { class: "slp__stage" }, video, spinner, H("div", { class: "slp__mask" }, big), epnum, hint, endedBox);
 
     var epsBar = H("div", { class: "slp__eps", role: "tablist", "aria-label": "选集" });
     var seek = H("input", { class: "slp__seek", type: "range", min: "0", max: "1000", step: "1", value: "0", "aria-label": "进度条" });
@@ -817,7 +982,30 @@
         setHint("已静音自动播放，可在右侧/控制栏恢复声音", false);
       });
     }
-    function attachEpisode(url, autoplay) {
+    function episodeRouteCandidates(epIdx) {
+      var out = [], seen = {}, primary = P.eps[epIdx] || {}, epName = primary.name || "";
+      function add(url, vi, source) {
+        url = String(url || "").trim();
+        if (!/^https?:\/\//i.test(url) || seen[url]) return;
+        seen[url] = 1; out.push({ url: url, vi: vi, source: source || "" });
+      }
+      add(primary.url, -1, P.item.source || "");
+      var order = [];
+      P.variants.forEach(function (v, vi) {
+        if (!v || !v.episodes || !v.episodes.length) return;
+        order.push(vi);
+      });
+      if (P.preferredVariant >= 0) order.sort(function (a, b) { return (b === P.preferredVariant) - (a === P.preferredVariant); });
+      order.forEach(function (vi) {
+        var v = P.variants[vi], eps = v.episodes || [], hit = null;
+        if (eps[epIdx]) hit = eps[epIdx];
+        if (!hit && epName) hit = eps.filter(function (e) { return e && e.name === epName; })[0] || null;
+        if (!hit) hit = eps[0] || null;
+        if (hit && hit.url) add(hit.url, vi, v.source || "");
+      });
+      return out;
+    }
+    function attachEpisodeAt(epIdx, autoplay) {
       var tok = P.attTok = (P.attTok || 0) + 1;
       destroyHls();
       endedBox.classList.remove("is-on");
@@ -825,33 +1013,67 @@
       video.removeAttribute("src");
       try { video.load(); } catch (e) {}
       spin(true); setHint("正在加载线路…", true);
-      var hls = useHls(video, url);
-      if (hls) {
-        P.hls = hls;
-        hls.on(window.Hls.Events.MANIFEST_PARSED, function () { if (P.attTok !== tok) return; spin(false); setHint(""); if (autoplay) startPlay(); });
-        hls.on(window.Hls.Events.ERROR, function (ev, data) {
-          if (P.attTok !== tok || !data || !data.fatal) return;
-          if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) { try { hls.startLoad(); } catch (e) {} return; }
-          if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) { try { hls.recoverMediaError(); } catch (e) {} return; }
-          spin(false); setHint("该线路播放失败（源可能失效或限制跨域），可换一部或换源", true);
-        });
-        hls.loadSource(url);
-        hls.attachMedia(video);
-      } else {
-        video.src = url;
-        video.load();
-        var onMeta = function () { if (P.attTok !== tok) return; spin(false); if (autoplay) startPlay(); };
-        var onErr = function () { if (P.attTok !== tok) return; spin(false); setHint("该线路播放失败（源可能失效或限制跨域）", true); };
-        video.addEventListener("loadedmetadata", onMeta, { once: true });
-        video.addEventListener("error", onErr, { once: true });
+      var cands = episodeRouteCandidates(epIdx), ci = 0, pending = null;
+      function tryCand() {
+        if (P.closed || P.attTok !== tok) return;
+        var cand = null, attemptUrl = "", usedProxy = false;
+        while (true) {
+          if (!pending) {
+            if (ci >= cands.length) break;
+            pending = { cand: cands[ci++], stage: 0 };
+          }
+          if (pending.stage === 0) {
+            pending.stage = 1; cand = pending.cand; attemptUrl = cand.url; usedProxy = false; break;
+          } else if (pending.stage === 1) {
+            pending.stage = 2;
+            if (isM3u8Url(pending.cand.url)) { cand = pending.cand; attemptUrl = hlsProxiedUrl(pending.cand.url); usedProxy = true; break; }
+            pending = null;
+          } else { pending = null; }
+        }
+        if (!cand) {
+          spin(false);
+          setHint("该线路播放失败（源可能失效或限制跨域），可换一部或换源", true);
+          paintPlay();
+          return;
+        }
+        if (P.hls) { try { P.hls.destroy(); } catch (e) {} P.hls = null; }
+        try { video.removeAttribute("src"); video.load(); } catch (e) {}
+        var ready = function () {
+          if (P.closed || P.attTok !== tok) return;
+          P.activeVariant = cand.vi;
+          if (cand.vi >= 0) P.preferredVariant = cand.vi;
+          spin(false); setHint("");
+          if (autoplay) startPlay();
+        };
+        var hls = useHls(video, cand.url);
+        if (hls) {
+          P.hls = hls;
+          hls.on(window.Hls.Events.MANIFEST_PARSED, ready);
+          hls.on(window.Hls.Events.ERROR, function (ev, data) {
+            if (P.attTok !== tok || !data || !data.fatal) return;
+            try { hls.destroy(); } catch (e) {}
+            if (P.hls === hls) P.hls = null;
+            tryCand();
+          });
+          hls.attachMedia(video);
+          hls.loadSource(attemptUrl);
+        } else {
+          var onMeta = function () { ready(); };
+          var onErr = function () { if (P.attTok === tok) tryCand(); };
+          video.addEventListener("loadedmetadata", onMeta, { once: true });
+          video.addEventListener("error", onErr, { once: true });
+          video.src = attemptUrl;
+          video.load();
+        }
       }
+      tryCand();
       paintPlay(); paintTime();
     }
     function playEpisode(i, autoplay) {
       if (i < 0 || i >= P.eps.length) return;
       P.idx = i;
       paintEps();
-      attachEpisode(P.eps[i].url, autoplay !== false);
+      attachEpisodeAt(i, autoplay !== false);
       setHint("已切换到 " + (P.eps[i].name || ("第" + (i + 1) + "集")), false);
     }
     function togglePlay() {
@@ -968,8 +1190,6 @@
       speedBtn.addEventListener("click", toggleSpeed);
       muteBtn.addEventListener("click", toggleMute);
       video.addEventListener("volumechange", paintMute);
-      upBtn.addEventListener("click", function () { nextEpisode(true); });
-      dnBtn.addEventListener("click", function () { prevEpisode(); });
       // 竖屏滑动切换
       var sy = 0, sx = 0, st = 0;
       stage.addEventListener("touchstart", function (e) {
@@ -1035,6 +1255,66 @@
   }
 
   /* ============================ 预览模式（红果式短剧 feed） ============================ */
+  var PV_STORE = { likes: "sl:pv:likes:v1", favs: "sl:pv:favs:v1", hist: "sl:pv:history:v1" };
+  function pvKey(it) { return String(it && (it.api || it.source || "")) + "|" + String(it && (it.id || it.title || "")); }
+  function pvSlim(it) {
+    return { id: it.id, title: it.title, source: it.source, api: it.api, typeName: it.typeName, year: it.year, remarks: it.remarks,
+      pic: it.pic, desc: it.desc, episodes: (it.episodes || []).slice(0, 2), sources: it.sources };
+  }
+  function pvRead(kind) { try { var a = JSON.parse(localStorage.getItem(PV_STORE[kind]) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function pvWrite(kind, arr) { try { localStorage.setItem(PV_STORE[kind], JSON.stringify(arr.slice(0, kind === "hist" ? 80 : 120))); } catch (e) {} }
+  function pvHas(kind, it) { var k = pvKey(it); return pvRead(kind).some(function (x) { return pvKey(x) === k; }); }
+  function pvToggle(kind, it) {
+    var k = pvKey(it), arr = pvRead(kind), idx = -1;
+    arr.forEach(function (x, i) { if (pvKey(x) === k) idx = i; });
+    if (idx >= 0) { arr.splice(idx, 1); pvWrite(kind, arr); return false; }
+    arr.unshift(pvSlim(it)); pvWrite(kind, arr); return true;
+  }
+  function pvHistory(it) {
+    if (!it || !it.title) return;
+    var k = pvKey(it), arr = pvRead("hist").filter(function (x) { return pvKey(x) !== k; });
+    arr.unshift(pvSlim(it)); pvWrite("hist", arr);
+  }
+  function pvShareUrl(it) {
+    var q = "slvideo=1&api=" + encodeURIComponent(it.api || "") + "&id=" + encodeURIComponent(it.id || "") + "&title=" + encodeURIComponent(it.title || "");
+    return "https://haku-gen.github.io/gei/index.html?" + q;
+  }
+  function pvCopy(text) {
+    function fallback() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        var ok = document.execCommand("copy"); ta.remove(); return ok;
+      } catch (e) { return false; }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallback(); });
+      }
+    } catch (e) {}
+    return Promise.resolve(fallback());
+  }
+  function pvComment(it) {
+    var path = "/video/" + encodeURIComponent(it.source || "v") + "/" + encodeURIComponent(String(it.id || it.title || "v"));
+    try {
+      if (window.SL_COMMENTS && typeof window.SL_COMMENTS.openPath === "function") {
+        window.SL_COMMENTS.openPath(path, it.title || "视频评论");
+        return;
+      }
+    } catch (e) {}
+    toast("评论功能暂时不可用");
+  }
+  function firstEpisodeUrls(it) {
+    var out = [], seen = {};
+    function add(u) { u = String(u || "").trim(); if (/^https?:\/\//i.test(u) && !seen[u]) { seen[u] = 1; out.push(u); } }
+    if (it && it.episodes && it.episodes[0]) add(it.episodes[0].url);
+    if (it && it.variants && it.variants.length) {
+      it.variants.slice().sort(function (a, b) { return (b.source === it.source) - (a.source === it.source); })
+        .forEach(function (v) { if (v && v.episodes && v.episodes[0]) add(v.episodes[0].url); });
+    }
+    return out;
+  }
   function openPreview(list, startIndex) {
     var items = (list || []).filter(function (x) { return x && x.episodes && x.episodes.length; });
     if (!items.length) { toast("暂无可预览的视频结果"); return; }
@@ -1043,16 +1323,21 @@
     var overlay = H("div", { class: "slpv", role: "dialog", "aria-modal": "true", "aria-label": "短剧预览" });
     var feed = H("div", { class: "slpv__feed" });
     var titleSmall = H("small", null, "共 " + items.length + " 部 · 上滑切换下一部 · 第一集看完自动进入正片");
+    var mineBtn = H("button", { type: "button", class: "slpv__topbtn", "aria-label": "我的收藏与历史", onclick: function (e) { e.stopPropagation(); openMine(); } }, "我的");
     var top = H("div", { class: "slpv__top" },
       H("button", { type: "button", class: "slp__back", "aria-label": "返回", onclick: function () { close(); } }, ico("arrow-left")),
+      mineBtn,
       H("div", { class: "slpv__title" }, H("b", null, "预览刷剧"), titleSmall));
-    var nav = H("div", { class: "slpv__nav" },
-      H("button", { type: "button", title: "上一部", onclick: function () { go(current - 1); } }, "↑"),
-      H("button", { type: "button", title: "下一部", onclick: function () { go(current + 1); } }, "↓"));
-    overlay.appendChild(feed); overlay.appendChild(top); overlay.appendChild(nav);
+    overlay.appendChild(feed); overlay.appendChild(top);
 
     var entries = [];
     var current = -1, closed = false;
+    function actionBtn(cls, glyph, label, onClick) {
+      var lab = H("span", { class: "slpv__actlabel" }, label);
+      var b = H("button", { type: "button", class: "slpv__act " + cls, onclick: function (e) { e.stopPropagation(); e.preventDefault(); onClick(b, lab); } },
+        H("i", { class: "slpv__actico", "aria-hidden": "true" }, glyph), lab);
+      return b;
+    }
     items.forEach(function (it, i) {
       var video = H("video", { class: "slpv__video", playsinline: "", "webkit-playsinline": "", preload: "none" });
       video.muted = true; video.playsInline = true;
@@ -1061,11 +1346,25 @@
       var info = H("div", { class: "slpv__info" },
         H("b", null, it.title),
         H("small", null, [it.typeName, it.remarks, (it.episodes.length + " 集"), it.source].filter(Boolean).join(" · ")),
-        H("div", { class: "slpv__tags" }, it.sources.slice(0, 3).map(function (s) { return H("span", null, s); }), H("span", null, "第 1 集预览")),
+        H("div", { class: "slpv__tags" }, (it.sources || [it.source]).slice(0, 3).map(function (s) { return H("span", null, s); }), H("span", null, "第 1 集预览")),
         goBtn);
+      var likeBtn = actionBtn("is-like", "♥", "点赞", function (b, lab) {
+        var on = pvToggle("likes", it); b.classList.toggle("is-on", on); lab.textContent = on ? "已赞" : "点赞"; toast(on ? "已点赞，可在「我的 → 点赞」查看" : "已取消点赞");
+      });
+      var favBtn = actionBtn("is-fav", "★", "收藏", function (b, lab) {
+        var on = pvToggle("favs", it); b.classList.toggle("is-on", on); lab.textContent = on ? "已藏" : "收藏"; toast(on ? "已收藏，可在「我的 → 收藏」查看" : "已取消收藏");
+      });
+      if (pvHas("likes", it)) { likeBtn.classList.add("is-on"); likeBtn.querySelector(".slpv__actlabel").textContent = "已赞"; }
+      if (pvHas("favs", it)) { favBtn.classList.add("is-on"); favBtn.querySelector(".slpv__actlabel").textContent = "已藏"; }
+      var commentBtn = actionBtn("is-cmt", "💬", "评论", function () { pvComment(it); });
+      var shareBtn = actionBtn("is-share", "↗", "转发", function () {
+        var url = pvShareUrl(it);
+        pvCopy(url).then(function (ok) { toast(ok ? "观看链接已复制，发给好友即可打开" : "复制失败：" + url, 2600); });
+      });
+      var actions = H("div", { class: "slpv__actions", "aria-label": "视频操作" }, likeBtn, favBtn, commentBtn, shareBtn);
       var hint = H("div", { class: "slpv__endhint" }, "第一集看完了，正在进入正片…");
       var item = H("section", { class: "slpv__item", dataset: { i: String(i) } },
-        H("div", { class: "slpv__box" }, video, H("div", { class: "slpv__badge" }, "第 " + (i + 1) + " / " + items.length + " 部 · 预览"), H("div", { class: "slpv__shade" }), info, bar, hint),
+        H("div", { class: "slpv__box" }, video, H("div", { class: "slpv__badge" }, "第 " + (i + 1) + " / " + items.length + " 部 · 预览"), H("div", { class: "slpv__shade" }), actions, info, bar, hint),
         H("div", { class: "slpv__bar" }, H("i", null)));
       item.addEventListener("click", function (e) { if (e.target.closest("button")) return; enter(i); });
       entries.push({ item: item, video: video, hls: null, progress: bar, hint: hint, data: items[i], started: false, ended: false });
@@ -1076,25 +1375,74 @@
       try { e.video.pause(); e.video.removeAttribute("src"); e.video.load(); } catch (x) {}
       e.started = false; e.ended = false;
       e.video.onended = null;
+      e.video.onerror = null;
+      e.tryNext = null;
+      e.pending = null;
       e.progress.style.width = "0%";
       e.hint.classList.remove("is-on");
     }
     function startEntry(e) {
       if (e.started || closed) return;
       e.started = true; e.ended = false;
-      var url = e.data.episodes[0].url;
-      var hls = useHls(e.video, url);
+      e.urls = firstEpisodeUrls(e.data);
+      e.uIdx = 0;
       e.video.muted = true;
-      var onReady = function () { if (current !== entries.indexOf(e)) return; var pr = e.video.play(); if (pr && pr.catch) pr.catch(function () {}); };
-      if (hls) {
-        e.hls = hls;
-        hls.on(window.Hls.Events.MANIFEST_PARSED, onReady);
-        hls.on(window.Hls.Events.ERROR, function (ev, d) { if (d && d.fatal && current === entries.indexOf(e)) { e.hint.textContent = "该线路无法预览，上滑看下一部"; e.hint.classList.add("is-on"); } });
-        hls.loadSource(url); hls.attachMedia(e.video);
-      } else {
-        e.video.src = url; e.video.load();
-        e.video.addEventListener("loadedmetadata", onReady, { once: true });
+      if (!e.urls.length) {
+        e.hint.textContent = "该剧暂无可预览线路，上滑看下一部";
+        e.hint.classList.add("is-on");
+        return;
       }
+      e.pending = null;
+      function tryNext() {
+        if (closed || current !== entries.indexOf(e) || e.ended) return;
+        if (e.hls) { try { e.hls.destroy(); } catch (x) {} e.hls = null; }
+        var upstream = "", attemptUrl = "", usedProxy = false;
+        while (true) {
+          if (!e.pending) {
+            if (e.uIdx >= e.urls.length) break;
+            e.pending = { url: e.urls[e.uIdx++], stage: 0 };
+          }
+          if (e.pending.stage === 0) {
+            e.pending.stage = 1; upstream = e.pending.url; attemptUrl = upstream; usedProxy = false; break;
+          } else if (e.pending.stage === 1) {
+            e.pending.stage = 2;
+            if (isM3u8Url(e.pending.url)) { upstream = e.pending.url; attemptUrl = hlsProxiedUrl(upstream); usedProxy = true; break; }
+            e.pending = null;
+          } else { e.pending = null; }
+        }
+        if (!upstream) {
+          try { e.video.pause(); } catch (x) {}
+          e.hint.textContent = "该剧线路暂时无法预览，上滑看下一部";
+          e.hint.classList.add("is-on");
+          return;
+        }
+        e.hint.classList.remove("is-on");
+        var onReady = function () {
+          if (closed || current !== entries.indexOf(e)) return;
+          e.hint.classList.remove("is-on");
+          var pr = e.video.play(); if (pr && pr.catch) pr.catch(function () {});
+        };
+        var hls = useHls(e.video, upstream);
+        if (hls) {
+          e.hls = hls;
+          hls.on(window.Hls.Events.MANIFEST_PARSED, onReady);
+          hls.on(window.Hls.Events.ERROR, function (ev, d) {
+            if (!d || !d.fatal || closed || current !== entries.indexOf(e)) return;
+            if (e.hls === hls) e.hls = null;
+            try { hls.destroy(); } catch (x) {}
+            tryNext();
+          });
+          hls.attachMedia(e.video);
+          hls.loadSource(attemptUrl);
+        } else {
+          e.video.onerror = function () { if (current === entries.indexOf(e)) tryNext(); };
+          e.video.addEventListener("loadedmetadata", onReady, { once: true });
+          e.video.src = attemptUrl;
+          e.video.load();
+        }
+      }
+      e.tryNext = tryNext;
+      tryNext();
       e.video.addEventListener("timeupdate", function () {
         if (current !== entries.indexOf(e) || !isFinite(e.video.duration) || !e.video.duration) return;
         e.progress.style.width = Math.min(100, (e.video.currentTime / e.video.duration) * 100) + "%";
@@ -1102,6 +1450,7 @@
       e.video.addEventListener("ended", function () {
         if (closed || current !== entries.indexOf(e) || e.ended) return;
         e.ended = true;
+        e.hint.textContent = "第一集看完了，正在进入正片…";
         e.hint.classList.add("is-on");
         setTimeout(function () { if (!closed && current === entries.indexOf(e)) enter(entries.indexOf(e)); }, 500);
       });
@@ -1109,6 +1458,7 @@
     function activate(i) {
       if (closed || i === current) return;
       current = i;
+      try { pvHistory(items[i]); } catch (e) {}
       entries.forEach(function (e, j) {
         if (j === i) startEntry(e);
         else {
@@ -1127,6 +1477,34 @@
       var it = items[i] || items[0];
       close(true);
       openPlayer(it, { list: items, listIndex: i, autoplay: true });
+    }
+    function openMine() {
+      var prev = overlay.querySelector(".slpv__mine"); if (prev) { prev.remove(); return; }
+      var box = H("div", { class: "slpv__mine" });
+      var tabs = H("div", { class: "slpv__minetabs" });
+      var listBox = H("div", { class: "slpv__minelist" });
+      var kinds = [["favs", "收藏"], ["likes", "点赞"], ["hist", "历史观看"]];
+      var activeKind = "favs";
+      function paint() {
+        clear(tabs); clear(listBox);
+        kinds.forEach(function (k) {
+          var n = pvRead(k[0]).length;
+          tabs.appendChild(H("button", { type: "button", class: "slpv__minetab" + (activeKind === k[0] ? " is-on" : ""), onclick: function () { activeKind = k[0]; paint(); } }, k[1] + " " + n));
+        });
+        tabs.appendChild(H("button", { type: "button", class: "slpv__mineclose", onclick: function () { box.remove(); } }, "关闭"));
+        var arr = pvRead(activeKind);
+        if (!arr.length) { listBox.appendChild(H("div", { class: "slpv__mineempty" }, activeKind === "hist" ? "还没有观看记录" : "还没有" + (activeKind === "favs" ? "收藏" : "点赞") + "的视频")); return; }
+        arr.forEach(function (it) {
+          listBox.appendChild(H("button", { type: "button", class: "slpv__mineitem", onclick: function () {
+            var found = -1; items.forEach(function (x, i) { if (pvKey(x) === pvKey(it)) found = i; });
+            box.remove(); close(true);
+            openPlayer(it, { list: found >= 0 ? items : [it], listIndex: found >= 0 ? found : 0, autoplay: true });
+          } }, H("b", null, it.title || "未命名"), H("small", null, [it.source, (it.episodes && it.episodes.length ? "可播放" : "需重新搜索")].filter(Boolean).join(" · "))));
+        });
+      }
+      box.appendChild(H("div", { class: "slpv__minehead" }, H("b", null, "我的剧集")));
+      box.appendChild(tabs); box.appendChild(listBox);
+      paint(); overlay.appendChild(box);
     }
     function close(silent) {
       if (closed) return;
@@ -1423,25 +1801,41 @@
     if (!SL.router || SL.router.view !== "home") return;
     if (SL.searchView && SL.searchView.isOpen && SL.searchView.isOpen()) return;
     var box = document.querySelector("#viewHome .inline");
-    if (!box || box.hidden) { if (inlineState.wrapper) stopInlineMedia(); return; }
+    if (!box || box.hidden) { if (inlineState.wrapper) { try { inlineState.wrapper.remove(); } catch (e) {} stopInlineMedia(); inlineState.q = ""; } return; }
     var body = box.querySelector(".inline__body");
-    if (!body || !body.querySelector(".inline__groups")) return;
-    var b = box.querySelector(".inline__title b");
-    var q = b ? String(b.textContent || "").trim() : "";
+    if (!body) return;
+    // 图片搜索不注入影视/小说；站内搜索与全站搜索都要有影视/小说速览
+    var scopeBtn = document.querySelector('.hsearch__scope button[aria-checked="true"]');
+    if (scopeBtn && scopeBtn.dataset.value === "album") {
+      var oldAlbum = box.querySelector(".slmv-inline-wrap"); if (oldAlbum) oldAlbum.remove();
+      stopInlineMedia(); inlineState.q = ""; return;
+    }
+    var inp = document.querySelector("input.hsearch__input");
+    var q = String((inp && inp.value) || "").trim();
+    if (!q) {
+      var bEl = box.querySelector(".inline__title b");
+      q = bEl ? String(bEl.textContent || "").trim() : "";
+    }
     if (!q) return;
     if (inlineState.q === q && inlineState.wrapper && document.contains(inlineState.wrapper)) return;
-    var old = body.querySelector(".slmv-inline-wrap");
+    var old = box.querySelector(".slmv-inline-wrap");
     if (old) old.remove();
     stopInlineMedia();
+    body.classList.add("slmv-host");
     inlineState.q = q;
     var wrap = H("div", { class: "slmv-inline-wrap" });
     inlineState.wrapper = wrap;
-    var section = body.querySelector(".inline__foot") || null;
-    body.insertBefore(wrap, section);
     var vv = createVideoView({ q: q, mode: "quick" });
     inlineState.video = vv; wrap.appendChild(vv.node); runVideoView(vv);
     var nv = createNovelView({ q: q, mode: "quick", quick: true });
     inlineState.novel = nv; wrap.appendChild(nv.node); runNovelView(nv);
+    var groups = body.querySelector(".inline__groups");
+    if (groups) {
+      var foot = body.querySelector(".inline__foot") || null;
+      body.insertBefore(wrap, foot);
+    } else {
+      body.appendChild(wrap);
+    }
   }
   var checkInlineDebounced = debounce(checkInline, 140);
   function bootInlineObserver() {
@@ -1458,8 +1852,25 @@
     adultSkipped: D.videoAdultSkipped || 0, listFilesSkipped: D.videoListFilesSkipped || 0,
     videoCats: D.videoCats || {}, novelCatCount: NOVEL_CATS.length - 1,
   };
+  function openSharedFromUrl() {
+    try {
+      var p = new URLSearchParams(location.search || "");
+      if (p.get("slvideo") !== "1") return;
+      var api = p.get("api") || "", id = p.get("id") || "", title = p.get("title") || "";
+      if (!/^https?:\/\//i.test(api)) return;
+      toast("正在打开分享的视频…", 1800);
+      fetchVideoSource({ api: api, name: "分享链接" }, title, null, 10000).then(function (items) {
+        if (!items || !items.length) throw new Error("empty");
+        var hit = null;
+        items.forEach(function (x) { if (String(x.id) === String(id) || normText(x.title) === normText(title)) hit = hit || x; });
+        hit = hit || items[0];
+        openPlayer(hit, { list: items, listIndex: Math.max(0, items.indexOf(hit)), autoplay: true });
+      }, function () { toast("分享的视频暂时无法打开，可能源站已失效", 3200); });
+    } catch (e) {}
+  }
   window.SL_MEDIA = {
     version: VERSION,
+    openSharedFromUrl: openSharedFromUrl,
     counts: counts,
     videoSources: VIDEO_LIST,
     novelSources: allNovelSources(),
@@ -1470,7 +1881,8 @@
     startNovel: function (q) { SL.searchView.show({ q: q, type: "novel" }); },
   };
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootInlineObserver);
-  else bootInlineObserver();
+  function bootAll() { bootInlineObserver(); setTimeout(openSharedFromUrl, 350); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootAll);
+  else bootAll();
   if (SL.on) SL.on("view:change", function (v) { if (v === "home") checkInlineDebounced(); });
 })();
