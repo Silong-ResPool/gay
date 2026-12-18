@@ -71,7 +71,7 @@
 .slp__hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:calc(100% - 24px);padding:.28rem .7rem;border-radius:999px;background:rgba(6,3,16,.72);color:#fff;font-size:.72rem;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slp__hint.is-on{opacity:1}
 .slp__swipe{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:center;gap:6px;pointer-events:none;color:#fff;font-size:.62rem;text-align:center;text-shadow:0 1px 6px #000;opacity:.82}
-.slp--vertical .slp__swipe{display:flex}
+.slp--vertical .slp__swipe{display:none!important}
 .slp__swipe i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.14);font-style:normal;font-size:1rem;pointer-events:auto;cursor:pointer}
 .slp__ended{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;background:rgba(5,3,11,.82);text-align:center;z-index:4}
 .slp__ended.is-on{display:flex}
@@ -99,7 +99,7 @@
 .slp--vertical .slp__top{position:absolute;left:0;right:0;top:0;background:linear-gradient(180deg,rgba(0,0,0,.7),transparent)}
 .slp--vertical .slp__title{display:none}
 .slp--vertical .slp__stage{width:min(100vw,calc(100dvh * 9 / 16));height:100dvh;flex:none;margin:0 auto;border-radius:0}
-.slp--vertical .slp__video{object-fit:cover}
+.slp--vertical .slp__video{object-fit:contain}
 .slp--vertical .slp__eps{display:none}
 .slp--vertical .slp__ctrl{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100vw,calc(100dvh * 9 / 16));background:linear-gradient(0deg,rgba(0,0,0,.82),transparent);z-index:5}
 .slp--vertical .slp__btns{gap:4px}
@@ -121,7 +121,7 @@
 .slpv__feed::-webkit-scrollbar{display:none}
 .slpv__item{position:relative;height:100%;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;background:#000;overflow:hidden}
 .slpv__box{position:relative;width:min(100vw,calc(100dvh * 9 / 16));height:100%;max-height:100dvh;background:#000;overflow:hidden}
-.slpv__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.slpv__video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 .slpv__shade{position:absolute;inset:auto 0 0 0;height:46%;background:linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,.38) 55%,transparent);pointer-events:none}
 .slpv__info{position:absolute;left:12px;right:12px;bottom:18px;display:grid;gap:6px;z-index:2}
 .slpv__info b{font-size:1.06rem;font-weight:800;line-height:1.3;text-shadow:0 2px 10px rgba(0,0,0,.6);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -171,3 +171,37 @@ body.sl-no-scroll{overflow:hidden!important}
 
 .slmv-sec--inline .slmv-cats{margin:0 0 6px}
 .slmv-sec--inline .slmv-cats .chip{min-height:26px;font-size:.7rem;padding:0 .5rem}
+
+/* 预览刷剧：右侧互动按钮与「我的」面板 */
+.slpv__topbtn{flex:none;height:34px;padding:0 .7rem;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(0,0,0,.38);color:#fff;font-size:.76rem;font-weight:700}
+.slpv__topbtn:active{transform:scale(.95)}
+.slpv__info{padding-right:64px}
+.slpv__actions{position:absolute;right:8px;bottom:92px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:13px}
+.slpv__act{display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:0;color:#fff;padding:0;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.slpv__actico{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(15,10,26,.52);border:1px solid rgba(255,255,255,.18);font-style:normal;font-size:1.1rem;line-height:1;backdrop-filter:none}
+.slpv__actlabel{font-size:.64rem;line-height:1.2;color:#f1ecff}
+.slpv__act:active .slpv__actico{transform:scale(.9)}
+.slpv__act.is-like.is-on .slpv__actico{background:#ff4d7d;border-color:transparent;color:#fff}
+.slpv__act.is-fav.is-on .slpv__actico{background:#ffb020;border-color:transparent;color:#2a1600}
+.slpv__mine{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;background:rgba(8,5,15,.96);color:#fff;padding:16px 14px 24px;overflow:hidden}
+.slpv__minehead{padding:4px 2px 10px}
+.slpv__minehead b{font-size:1.02rem}
+.slpv__minetabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.12)}
+.slpv__minetab{height:34px;padding:0 .8rem;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#e6dfff;font-size:.78rem}
+.slpv__minetab.is-on{background:linear-gradient(120deg,#7c5cff,#c04ab0);border-color:transparent;color:#fff;font-weight:700}
+.slpv__mineclose{margin-left:auto;height:34px;padding:0 .8rem;border-radius:999px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:.76rem}
+.slpv__minelist{flex:1;min-height:0;overflow-y:auto;padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.slpv__mineitem{display:grid;gap:3px;text-align:left;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:#fff}
+.slpv__mineitem b{font-size:.88rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slpv__mineitem small{font-size:.68rem;color:#bfb5dc}
+.slpv__mineempty{padding:36px 0;text-align:center;color:#a79cc4;font-size:.82rem}
+/* 评论浮层压在刷剧层之上 */
+.slc,.sl-comment-overlay,.slcm,[data-sl-comments],#slComments{ }
+
+/* 家庭模式：搜索范围只保留站内 / 全站，隐藏图片入口 */
+html[data-family="on"] .hsearch__scope button[data-value="album"],
+html[data-family="on"] .navsearch__scope [data-scope="album"],
+html[data-family="on"] [data-mode="image"]{display:none!important}
+
+/* 站内无匹配时，影视/小说速览直接占据结果区，避免大块“无结果”占位 */
+.inline__body.slmv-host > .state.state--compact{display:none!important}

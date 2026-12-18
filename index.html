@@ -404,8 +404,8 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
 @media(max-width:640px){.fstack .orbbox{display:block!important}.fstack .orb{width:46px;height:46px}.fstack__butler{width:46px;height:46px}}
 </style>
 <link rel="stylesheet" href="assets/ui/v10-polish.css">
-<link rel="stylesheet" href="js/sl-media.css?v=8.7.2">
-<link rel="stylesheet" href="js/sl-comments.css?v=1">
+<link rel="stylesheet" href="js/sl-media.css?v=8.8.8">
+<link rel="stylesheet" href="js/sl-comments.css?v=8.8.8">
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -6158,7 +6158,7 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
                   .concat(
                     window.SL_MEDIA
                       ? [`影视 ${SL_MEDIA.counts.video} 接口 · 小说 ${SL_MEDIA.counts.novel} 书源`]
-                      : ["影视 111 接口 · 小说 6 书源"],
+                      : ["影视 357 接口 · 小说 73 书源"],
                   )
                   .map((t) => SL.h("li", null, t)),
               )
@@ -6172,8 +6172,8 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
           countTo(statEls.cats.value, SL.data.categories.length),
           countTo(statEls.engines.value, (SL.data.search.engines || []).length),
           countTo(statEls.themes.value, SL.theme.list().length),
-          countTo(statEls.videoApis && statEls.videoApis.value, (window.SL_MEDIA && SL_MEDIA.counts.video) || 111),
-          countTo(statEls.novelApis && statEls.novelApis.value, (window.SL_MEDIA && SL_MEDIA.counts.novel) || 6),
+          countTo(statEls.videoApis && statEls.videoApis.value, (window.SL_MEDIA && SL_MEDIA.counts.video) || 357),
+          countTo(statEls.novelApis && statEls.novelApis.value, (window.SL_MEDIA && SL_MEDIA.counts.novel) || 73),
           updateStats());
       }),
       node
@@ -6229,6 +6229,7 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
         (v) => {
           const DEF = "男同 成人 色情 gay",
             family = document.documentElement.dataset.family === "on";
+          if (family && v === "album") return;
           if (input.value === DEF && v !== "web") input.value = "";
           if (v === "web" && !input.value.trim() && !family) input.value = DEF;
           clear.hidden = !input.value;
@@ -8219,30 +8220,76 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
         document.head.appendChild(script));
     });
   }
-  async function getJson(url, signal) {
-    const proxy = settings().proxy.trim(),
-      target = proxy
-        ? proxy.includes("{url}")
-          ? proxy.replace("{url}", encodeURIComponent(url))
-          : proxy + encodeURIComponent(url)
-        : url,
-      ctrl = new AbortController(),
-      timer = setTimeout(() => ctrl.abort("timeout"), TIMEOUT),
-      relay = () => ctrl.abort("cancel");
-    signal && signal.addEventListener("abort", relay, { once: !0 });
+  const WEB_CACHE_KEY = "sl:websearch_cache:v2", WEB_CACHE_TTL = 15 * 60 * 1000, WEB_CACHE_MAX = 60;
+  function webCacheRead(key) {
     try {
-      const res = await fetch(target, {
-        signal: ctrl.signal,
-        headers: { Accept: "application/json" },
-        credentials: "omit",
-      });
-      if (!res.ok) throw new Error(`http ${res.status}`);
-      return await res.json();
-    } catch (e) {
-      throw signal && signal.aborted ? new Error("cancel") : ctrl.signal.aborted ? new Error("timeout") : e;
-    } finally {
-      (clearTimeout(timer), signal && signal.removeEventListener("abort", relay));
+      const raw = localStorage.getItem(WEB_CACHE_KEY);
+      if (!raw) return null;
+      const o = JSON.parse(raw), hit = o && o[key];
+      if (!hit || Date.now() - (hit.t || 0) > WEB_CACHE_TTL || !hit.v) return null;
+      return hit.v;
+    } catch (e) { return null; }
+  }
+  function webCacheWrite(key, value) {
+    try {
+      if (!value || value.length > 320000) return;
+      let o = {};
+      try { o = JSON.parse(localStorage.getItem(WEB_CACHE_KEY) || "{}") || {}; } catch (e) { o = {}; }
+      o[key] = { t: Date.now(), v: value };
+      const keys = Object.keys(o).filter((k) => o[k] && Date.now() - (o[k].t || 0) <= WEB_CACHE_TTL)
+        .sort((x, y) => (o[y].t || 0) - (o[x].t || 0));
+      const out = {};
+      let total = 0;
+      for (const k of keys.slice(0, WEB_CACHE_MAX)) {
+        const v = o[k] && o[k].v;
+        if (!v || v.length > 320000) continue;
+        total += v.length;
+        if (total > 2600000) break;
+        out[k] = o[k];
+      }
+      localStorage.setItem(WEB_CACHE_KEY, JSON.stringify(out));
+    } catch (e) {}
+  }
+  const CORS_TRUSTED_HOSTS = ["zh.wikipedia.org", "commons.wikimedia.org", "api.github.com", "api.stackexchange.com", "hn.algolia.com", "openlibrary.org", "api.crossref.org", "api.openverse.org", "api.dailymotion.com", "archive.org"];
+  function proxyTarget(base, url) {
+    return base.includes("{url}") ? base.replace("{url}", encodeURIComponent(url)) : base + encodeURIComponent(url);
+  }
+  function webCandidates(url) {
+    const custom = settings().proxy.trim();
+    if (custom) return [proxyTarget(custom, url), url];
+    const host = (() => { try { return new URL(url).hostname; } catch (e) { return ""; } })();
+    const proxied = [
+      "https://haku-proxy.pages.dev/proxy?url=" + encodeURIComponent(url),
+      "https://yx-proxy.pages.dev/?url=" + encodeURIComponent(url),
+      "https://proxy.cors.dev/" + url,
+    ];
+    return CORS_TRUSTED_HOSTS.includes(host) ? [url].concat(proxied) : proxied.concat([url]);
+  }
+  async function getJson(url, signal) {
+    const cacheKey = "json:" + url, cached = webCacheRead(cacheKey);
+    if (cached != null) { try { return JSON.parse(cached); } catch (e) {} }
+    const list = webCandidates(url);
+    let lastErr = null;
+    for (const target of list) {
+      if (signal && signal.aborted) throw new Error("cancel");
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort("timeout"), 9000);
+      const relay = () => ctrl.abort("cancel");
+      signal && signal.addEventListener("abort", relay, { once: !0 });
+      try {
+        const res = await fetch(target, { signal: ctrl.signal, headers: { Accept: "application/json" }, credentials: "omit" });
+        if (!res.ok) throw new Error(`http ${res.status}`);
+        const data = await res.json();
+        webCacheWrite(cacheKey, JSON.stringify(data));
+        return data;
+      } catch (e) {
+        lastErr = signal && signal.aborted ? new Error("cancel") : ctrl.signal.aborted ? new Error("timeout") : e;
+        if (lastErr.message === "cancel") throw lastErr;
+      } finally {
+        clearTimeout(timer);
+        signal && signal.removeEventListener("abort", relay);
+      }
     }
+    throw lastErr || new Error("network");
   }
   function explain(error) {
     const m = String((error && error.message) || error);
@@ -8377,9 +8424,11 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
     return { results, total: results.length, hasMore: results.length > 0 };
   }
   async function searxFetch(url, signal) {
+    const cacheKey = "searx:" + url, cached = webCacheRead(cacheKey);
+    if (cached != null) { try { return JSON.parse(cached); } catch (e) {} }
     const parse = async (target) => {
       const ctrl = new AbortController(),
-        timer = setTimeout(() => ctrl.abort("timeout"), TIMEOUT),
+        timer = setTimeout(() => ctrl.abort("timeout"), 9000),
         relay = () => ctrl.abort("cancel");
       signal && signal.addEventListener("abort", relay, { once: !0 });
       try {
@@ -8391,39 +8440,38 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
         }
         const txt = await res.text();
         let data;
-        try {
-          data = JSON.parse(txt);
-        } catch (x) {
-          throw new Error("searx-json");
-        }
+        try { data = JSON.parse(txt); } catch (x) { throw new Error("searx-json"); }
         if (data && data.error) throw new Error("searx-json");
         return data;
       } catch (e) {
         throw signal && signal.aborted ? new Error("cancel") : ctrl.signal.aborted ? new Error("timeout") : e;
       } finally {
-        (clearTimeout(timer), signal && signal.removeEventListener("abort", relay));
+        clearTimeout(timer);
+        signal && signal.removeEventListener("abort", relay);
       }
     };
-    const mapErr = (e) => {
-      const m = String((e && e.message) || e);
-      if (m === "searx-json" || m === "cancel") return e;
-      if (/^http (400|401|403|404|429|502|503)$/.test(m)) return new Error("searx-json");
-      return e;
-    };
-    try {
-      return await parse(url);
-    } catch (e) {
-      e = mapErr(e);
-      if (e.message === "searx-json" || e.message === "cancel" || e.message === "timeout") throw e;
-      if (!settings().proxy.trim()) {
-        try {
-          return await parse("https://proxy.cors.dev/" + url);
-        } catch (e2) {
-          throw mapErr(e2);
-        }
+    const custom = settings().proxy.trim();
+    const targets = custom
+      ? [proxyTarget(custom, url), url]
+      : [
+          "https://haku-proxy.pages.dev/proxy?url=" + encodeURIComponent(url),
+          "https://yx-proxy.pages.dev/?url=" + encodeURIComponent(url),
+          "https://proxy.cors.dev/" + url,
+          url,
+        ];
+    let lastErr = null;
+    for (const target of targets) {
+      if (signal && signal.aborted) throw new Error("cancel");
+      try {
+        const data = await parse(target);
+        webCacheWrite(cacheKey, JSON.stringify(data));
+        return data;
+      } catch (e) {
+        lastErr = e;
+        if (e && e.message === "cancel") throw e;
       }
-      throw e;
     }
+    throw lastErr || new Error("searx-json");
   }
   async function channelSource(kind, { q, type, page, match }, signal) {
     const base = settings().endpoint.trim();
@@ -17676,9 +17724,9 @@ html[data-theme=sakura] .btn--primary,html[data-theme=sakura] .hsearch__go{color
 })();
 </script>
 <script src="js/hls.min.js"></script>
-<script src="js/sl-media-data.js?v=8.7.2"></script>
-<script src="js/sl-media.js?v=8.7.2"></script>
+<script src="js/sl-media-data.js?v=8.8.8"></script>
+<script src="js/sl-media.js?v=8.8.8"></script>
 <script src="assets/js/v10-guard.js"></script>
-<script src="js/sl-comments.js?v=1"></script>
+<script src="js/sl-comments.js?v=8.8.8"></script>
 </body>
 </html>
