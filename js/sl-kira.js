@@ -3,7 +3,7 @@
   "use strict";
   var SL = window.SL;
   if (!SL || !SL.h) return;
-  var VERSION = "8.9.0";
+  var VERSION = "8.9.2";
   var COPY = "https://api.copy202601.com";
   var HOT_HOSTS = [
     "mapi.elfgjfghkk.club",
@@ -1851,6 +1851,16 @@
       SL.actions.run = function (action, options) {
         if (action === "kira:open") { openKiraApp("home"); return; }
         if (action === "kira:search") { openKiraApp("home"); setTimeout(function () { if (appState.searchInput) appState.searchInput.focus(); }, 120); return; }
+        if (action === "dshgo:open") {
+          try { if (window.Android && window.Android.openDshGo) { window.Android.openDshGo(); return; } } catch (e) {}
+          if (SL.toast) SL.toast("DSH-GO 原生界面请在巳泷资源库 App 内打开");
+          return;
+        }
+        if (action === "reader:open") {
+          try { if (window.Android && window.Android.openReaderMode) { window.Android.openReaderMode(); return; } } catch (e) {}
+          if (SL.toast) SL.toast("阅读模式请在巳泷资源库 App 内使用");
+          return;
+        }
         return orig.call(SL.actions, action, options);
       };
     } catch (e) {}

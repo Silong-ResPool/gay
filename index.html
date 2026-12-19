@@ -407,6 +407,7 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
 <link rel="stylesheet" href="js/sl-media.css?v=8.8.8">
 <link rel="stylesheet" href="js/sl-kira.css?v=8.9.0">
 <link rel="stylesheet" href="js/sl-comments.css?v=8.8.8">
+<link rel="stylesheet" href="css/sl-ios.css?v=8.9.2">
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -498,7 +499,6 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
           <div class="hero__visual"><i class="sk sk--block"></i></div>
         </div>
       </section>
-      <section id="kiraHub" class="slk-home" aria-label="追番书城"></section>
       
 <div class="sections" id="sections"></div>
       <footer class="about" id="about"></footer>
@@ -1613,7 +1613,7 @@ html[data-eco=on] .hero canvas,html[data-eco=on] .bg canvas{display:none!importa
 
 
 
-<script data-home-data="1" data-inlined-from="data/categories/feature.js">SL_DATA.category("feature",[{title:"\u6700\u8FD1\u8BBF\u95EE",url:"",desc:"\u672C\u673A\u8BB0\u5F55\u6700\u8FD1\u6253\u5F00\u8FC7\u7684\u7AD9\u70B9\uFF0C\u70B9\u5F00\u5C31\u80FD\u7EE7\u7EED\u901B",icon:"history",tags:["\u6700\u8FD1","\u8BB0\u5F55","\u5FEB\u6377"],action:"panel:recent"},{title:"\u56FE\u50CF\u5904\u7406",url:"apps/imagepro/index.html",desc:"PS \u7EA7\u5F00\u6E90\u7F16\u8F91\u5668 miniPaint\uFF1A\u56FE\u5C42\u3001\u8499\u7248\u3001\u6EE4\u955C\u3001\u8C03\u8272\u3001\u6587\u5B57\u3001\u52A8\u753B\uFF0C\u5168\u90E8\u672C\u5730\u5B8C\u6210",icon:"brush",tags:["\u4FEE\u56FE","\u672C\u5730","\u56FE\u5C42"]},{title:"L2D与动图制作",url:"apps/live2d/index.html",desc:"Live2D \u4E0E\u52A8\u56FE\u5DE5\u574A\u4E8C\u5408\u4E00\uFF1A\u5708\u9009\u533A\u57DF\u3001\u62A0\u50CF\u3001\u9AA8\u9ABC\u4E0E\u9884\u8BBE\u52A8\u6548\uFF0C\u5BFC\u51FA GIF / WebP / PNG\uFF0C\u5168\u7A0B\u672C\u5730\u5904\u7406",icon:"cube",tags:["L2D","\u52A8\u56FE","GIF"]},{title:"\u6E38\u620F\u673A",url:"apps/games/index.html",desc:"\u5168\u7C7B\u578B\u6E38\u620F\u5408\u5E76\u4E3A\u4E00\u4E2A SWF / \u6A21\u62DF\u5668\u821E\u53F0\uFF1A\u6E38\u620F\u83DC\u5355\u5185\u5207\u6362\uFF0C\u4E0D\u518D\u5206\u6807\u7B7E",icon:"gamepad",tags:["\u6A21\u62DF\u5668","SWF","\u6000\u65E7"]},{title:"\u97F3\u5F8B",url:"apps/music/index.html",desc:"Mineradio \u7C92\u5B50\u821E\u53F0 \xD7 Folia \u6B4C\u8BCD\u52A8\u753B + \u591A\u6E90\u5728\u7EBF\u97F3\u4E50",icon:"music",tags:["\u97F3\u4E50","\u6B4C\u8BCD","\u591A\u6E90"]},{title:"\u5F71\u89C6\u4E50\u56ED",url:"apps/video/index.html",desc:"TVBox \u5168\u63A5\u53E3\u878D\u5408\uFF1A\u7EFC\u5408 / \u6210\u4EBA / \u52A8\u6F2B / \u81EA\u5B9A\u4E49\uFF0C\u5355\u9875\u6700\u591A 100 \u6761\u61D2\u52A0\u8F7D",icon:"film",tags:["\u5F71\u89C6","TVBox","\u61D2\u52A0\u8F7D"]},{title:"\u6211\u7684\u6536\u85CF",url:"apps/favorites/index.html",desc:"\u72EC\u7ACB\u6536\u85CF\u754C\u9762\uFF1A\u6536\u85CF\u7684\u7F51\u5740\u7EDF\u4E00\u7BA1\u7406\uFF0C\u53EF\u76F4\u63A5\u8DF3\u8F6C\u6216\u5220\u9664",icon:"star",tags:["\u6536\u85CF","\u7BA1\u7406","\u672C\u673A"]},{title:"AI \u6587\u6E38",url:"apps/story/index.html",desc:"\u4E0A\u4F20\u5C0F\u8BF4 TXT \u6216\u7C98\u8D34\u8BBE\u5B9A\uFF0CAI \u6784\u5EFA\u4E16\u754C\uFF0C\u9009\u62E9\u63A8\u8FDB\u5267\u60C5\uFF0C\u5B58\u6863\u5168\u5728\u672C\u673A",icon:"book",tags:["AI","\u6587\u5B57\u5192\u9669","\u5B58\u6863"]}]);
+<script data-home-data="1" data-inlined-from="data/categories/feature.js">SL_DATA.category("feature",[{title:"追番书城",url:"",desc:"Kira 漫画 · 轻小说 · 影视聚合，独立全屏书城界面",icon:"book",tags:["追番","漫画","轻小说"],action:"kira:open"},{title:"DSH-GO",url:"",desc:"原生 AI 对话、可插拔插件与聊天找资源中心",icon:"bolt",tags:["AI","插件","找资源"],action:"dshgo:open"},{title:"\u6700\u8FD1\u8BBF\u95EE",url:"",desc:"\u672C\u673A\u8BB0\u5F55\u6700\u8FD1\u6253\u5F00\u8FC7\u7684\u7AD9\u70B9\uFF0C\u70B9\u5F00\u5C31\u80FD\u7EE7\u7EED\u901B",icon:"history",tags:["\u6700\u8FD1","\u8BB0\u5F55","\u5FEB\u6377"],action:"panel:recent"},{title:"\u56FE\u50CF\u5904\u7406",url:"apps/imagepro/index.html",desc:"PS \u7EA7\u5F00\u6E90\u7F16\u8F91\u5668 miniPaint\uFF1A\u56FE\u5C42\u3001\u8499\u7248\u3001\u6EE4\u955C\u3001\u8C03\u8272\u3001\u6587\u5B57\u3001\u52A8\u753B\uFF0C\u5168\u90E8\u672C\u5730\u5B8C\u6210",icon:"brush",tags:["\u4FEE\u56FE","\u672C\u5730","\u56FE\u5C42"]},{title:"L2D与动图制作",url:"apps/live2d/index.html",desc:"Live2D \u4E0E\u52A8\u56FE\u5DE5\u574A\u4E8C\u5408\u4E00\uFF1A\u5708\u9009\u533A\u57DF\u3001\u62A0\u50CF\u3001\u9AA8\u9ABC\u4E0E\u9884\u8BBE\u52A8\u6548\uFF0C\u5BFC\u51FA GIF / WebP / PNG\uFF0C\u5168\u7A0B\u672C\u5730\u5904\u7406",icon:"cube",tags:["L2D","\u52A8\u56FE","GIF"]},{title:"\u6E38\u620F\u673A",url:"apps/games/index.html",desc:"\u5168\u7C7B\u578B\u6E38\u620F\u5408\u5E76\u4E3A\u4E00\u4E2A SWF / \u6A21\u62DF\u5668\u821E\u53F0\uFF1A\u6E38\u620F\u83DC\u5355\u5185\u5207\u6362\uFF0C\u4E0D\u518D\u5206\u6807\u7B7E",icon:"gamepad",tags:["\u6A21\u62DF\u5668","SWF","\u6000\u65E7"]},{title:"\u97F3\u5F8B",url:"apps/music/index.html",desc:"Mineradio \u7C92\u5B50\u821E\u53F0 \xD7 Folia \u6B4C\u8BCD\u52A8\u753B + \u591A\u6E90\u5728\u7EBF\u97F3\u4E50",icon:"music",tags:["\u97F3\u4E50","\u6B4C\u8BCD","\u591A\u6E90"]},{title:"\u5F71\u89C6\u4E50\u56ED",url:"apps/video/index.html",desc:"TVBox \u5168\u63A5\u53E3\u878D\u5408\uFF1A\u7EFC\u5408 / \u6210\u4EBA / \u52A8\u6F2B / \u81EA\u5B9A\u4E49\uFF0C\u5355\u9875\u6700\u591A 100 \u6761\u61D2\u52A0\u8F7D",icon:"film",tags:["\u5F71\u89C6","TVBox","\u61D2\u52A0\u8F7D"]},{title:"\u6211\u7684\u6536\u85CF",url:"apps/favorites/index.html",desc:"\u72EC\u7ACB\u6536\u85CF\u754C\u9762\uFF1A\u6536\u85CF\u7684\u7F51\u5740\u7EDF\u4E00\u7BA1\u7406\uFF0C\u53EF\u76F4\u63A5\u8DF3\u8F6C\u6216\u5220\u9664",icon:"star",tags:["\u6536\u85CF","\u7BA1\u7406","\u672C\u673A"]},{title:"AI \u6587\u6E38",url:"apps/story/index.html",desc:"\u4E0A\u4F20\u5C0F\u8BF4 TXT \u6216\u7C98\u8D34\u8BBE\u5B9A\uFF0CAI \u6784\u5EFA\u4E16\u754C\uFF0C\u9009\u62E9\u63A8\u8FDB\u5267\u60C5\uFF0C\u5B58\u6863\u5168\u5728\u672C\u673A",icon:"book",tags:["AI","\u6587\u5B57\u5192\u9669","\u5B58\u6863"]}]);
 </script>
 
 <script>window.SL_TOTAL=5201;window.SL_TOTAL_INDEX=3201;(function () {
@@ -17733,7 +17733,7 @@ html[data-theme=sakura] .btn--primary,html[data-theme=sakura] .hsearch__go{color
 <script src="js/hls.min.js"></script>
 <script src="js/sl-media-data.js?v=8.8.8"></script>
 <script src="js/sl-media.js?v=8.8.8.1"></script>
-<script src="js/sl-kira.js?v=8.9.0"></script>
+<script src="js/sl-kira.js?v=8.9.2"></script>
 <script src="assets/js/v10-guard.js"></script>
 <script src="js/sl-comments.js?v=8.8.8"></script>
 </body>
