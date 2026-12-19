@@ -1,16 +1,16 @@
 {
-  "version": "2026.12.20.2",
-  "note": "布局回滚到原版样式并适配新增入口（追番书城、DSH-GO、阅读模式）；媒体嗅探改为设置开关 + 页面图片/视频右上角紫罗兰下载按钮",
+  "version": "2026.12.20.3",
+  "note": "v8.9.4：阅读模式支持文字/图片/视频自由筛选与仅文字牛皮卷护眼模式，强化广告屏蔽；下载页更新为 v8.9.4 通用版",
   "files": [
     {
       "path": "announcement.html",
       "size": 4158,
-      "sha256": "8942d9f11d7dc58803e1ea9cde92025056b61d7a69970328ff9ab86d76e612ef"
+      "sha256": "2ae1b1d8358f07837b38aa9c1dbf07583d1060223814076476ce9a69d4d2f3d1"
     },
     {
       "path": "download.html",
-      "size": 2148,
-      "sha256": "44546c4cdbf34f0717c366fb45b192abb5cc4ff0150f52fb08ed1dde26df31bf"
+      "size": 2199,
+      "sha256": "fe8f29a65d730f2bf84a45b584341949346daaa987e8fb5fd522f9feabb8a4fa"
     },
     {
       "path": "index.html",
