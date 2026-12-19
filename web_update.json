@@ -1,6 +1,6 @@
 {
   "version": "2026.12.19.1",
-  "note": "v8.9.2 通用版：iOS 极简全局样式、追番书城迁入功能板块、DSH-GO 原生入口、阅读模式与长按下载修复",
+  "note": "v8.9.2 通用版：iOS 极简全局样式、追番书城并入功能板块、DSH-GO 原生入口、阅读模式、长按下载修复、Android/HarmonyOS 通用包",
   "files": [
     {
       "path": "aitsci.html",
@@ -14,8 +14,8 @@
     },
     {
       "path": "announcement.html",
-      "size": 4199,
-      "sha256": "8ced0ca5b43c922b4cab6da44f7bed732a5fdf39f485236e27b294b62c3164d0"
+      "size": 4214,
+      "sha256": "bd9551516f836a1b173db0f517689d3a7629f62d4987cf46228ef51621e41560"
     },
     {
       "path": "apps/favorites/index.html",
@@ -289,8 +289,8 @@
     },
     {
       "path": "download.html",
-      "size": 2536,
-      "sha256": "5d1f3f3315efa14da52d5e543489db704b8d79c5c8a2dc634751b87111e4a7e9"
+      "size": 2229,
+      "sha256": "5f511b58307d007d41e3369bf4c7c5aaf61605af131cad7da36095cd6b120335"
     },
     {
       "path": "dysj.html",
@@ -300,7 +300,7 @@
     {
       "path": "index.html",
       "size": 1020232,
-      "sha256": "98ea22ec9bf191cd2b8c1102944b286c78c5ef55b00283d1210cad85907a0659"
+      "sha256": "8f37bfe734ba080093fbcd370f0382ead0d732711769f1965effc9e5099d44d0"
     },
     {
       "path": "js/sl-kira.js",
