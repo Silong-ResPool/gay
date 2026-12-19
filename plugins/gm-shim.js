@@ -1,4 +1,4 @@
-/* 白玄驿站 · 油猴兼容层（GM_* API）
+/* 巳泷资源库 · 油猴兼容层（GM_* API）
    在内置插件与用户脚本执行前注入，让 GreasyFork / SleazyFork 的脚本可以直接运行。 */
 (function () {
   if (window.__slGMReady) return;
@@ -59,7 +59,7 @@
     return null;
   };
   window.GM_info = {
-    script: { name: '白玄插件', version: '1.0', handler: 'silong' },
+    script: { name: '巳泷插件', version: '1.0', handler: 'silong' },
     scriptHandler: 'silong-webview',
     version: '1.0'
   };

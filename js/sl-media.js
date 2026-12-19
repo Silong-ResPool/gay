@@ -1,5 +1,5 @@
 /*!
- * 白玄驿站 · 主页影视/小说接口聚合搜索 + 页内播放器 / 竖屏短剧 / 预览刷剧 / 小说阅读器
+ * 巳泷资源库 · 主页影视/小说接口聚合搜索 + 页内播放器 / 竖屏短剧 / 预览刷剧 / 小说阅读器
  * 数据来源：影视乐园(video 10.0.0) 苹果CMS采集接口 + novel.html 内置书源 + Open Library
  * 依赖：window.SL（主页内核）、window.SL_MEDIA_DATA、js/hls.min.js（可选，HLS 播放）
  */
@@ -1886,4 +1886,4 @@
   else bootAll();
   if (SL.on) SL.on("view:change", function (v) { if (v === "home") checkInlineDebounced(); });
 })();
-/* 白玄驿站网页热更新通道 2026.12.18.1：站内搜索速览与预览刷剧稳定性优化 */
+/* 巳泷资源库网页热更新通道 2026.12.18.1：站内搜索速览与预览刷剧稳定性优化 */

@@ -45,7 +45,7 @@ window.VIDEO_SOURCES = [
     chapterRoads: "//div[2]/div[2]/div[2]/div/div[2]/div[1]//div", chapterResult: "//a",
     muliSources: true, useWebview: true
   } },
-  /* ---------- 白玄 v9.3.0：男同专区（成人分类默认首页） ----------
+  /* ---------- 巳泷 v9.3.0：男同专区（成人分类默认首页） ----------
      gayagg: 前缀 = 自动爬取聚合源：进入成人分类第一个就是它，
      自动遍历全部成人接口，按 男同/男同性恋/gay/BL/yaoi/耽美 关键词
      从源名、分类标签、视频片名与自带标签聚合（排除"男同学"）。 */
@@ -79,7 +79,7 @@ window.VIDEO_SOURCES = [
   { n: "色南国", a: "http://api.sexnguon.com/api.php/provide/vod", c: "成人（18+）" },
   { n: "优异", a: "https://a.uezy.pw/api.php/provide/vod/at/json", c: "成人（18+）" },
   { n: "月色影视", a: "http://69ty.cc/mogai_api.php/v1.vod", c: "成人（18+）" },
-  /* ---------- 白玄 v9.3.0：男同专区（成人分类首页） ----------
+  /* ---------- 巳泷 v9.3.0：男同专区（成人分类首页） ----------
      来源：Silong-TVBox / TVBox2 / TVBox3 / TVBox4 四仓库成人接口整合
      男同内容优先展示，作为成人分类默认首页；点击「成人」Tab 直接进入。 */
   { n: "花魁", a: "https://caiji.huakuiapi.com/inc/apijson_vod.php", c: "成人（18+）", v: 1 },
@@ -286,7 +286,7 @@ window.VIDEO_SOURCES = [
   { n: "猪猪影院", a: "http://app.2zdyy.com/api.php/v1.vod", c: "其他源（待验证）" },
   { n: "追剧吧", a: "http://zhuiju8.vip/api.php/v1.vod", c: "其他源（待验证）" },
   { n: "追剧猫", a: "http://tv.kmtvb.com/api.php/v1.vod", c: "其他源（待验证）" },
-  /* ---------- 白玄 v9.3.0：Silong-TVBox 四仓库接口合集（纯远程调用，共 68 个） ----------
+  /* ---------- 巳泷 v9.3.0：Silong-TVBox 四仓库接口合集（纯远程调用，共 68 个） ----------
      t: "m" = 仓库入口，在源管理里点击展开导入子接口；本地不内置，避免包体过大。
      已按类型分类：成人仓库 / 综合仓库 */
   /* --- 成人仓库 --- */

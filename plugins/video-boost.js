@@ -1,4 +1,4 @@
-/* 白玄内置插件 · 视频增强
+/* 巳泷内置插件 · 视频增强
    记忆音量 / 倍速，双击视频全屏，不改动网站播放器本身。 */
 (function () {
   if (window.__slPluginVideoBoost) return;

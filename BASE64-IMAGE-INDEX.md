@@ -1,4 +1,4 @@
-# Base64 图片位置索引 · 白玄驿站 v8.5.0
+# Base64 图片位置索引 · 巳泷资源库 v8.5.0
 
 本文件用于后续替换 Base64 图片。自有素材已在源码位置用 `BASE64-IMAGE:` 注释标注；第三方库（bootstrap、pixi、mermaid、vs editor、ruffle）内嵌的 Base64 属于库文件，不建议改动。
 

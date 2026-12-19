@@ -1,5 +1,5 @@
 /* ==========================================================================
-   白玄 · 成人站点配对文件（分类：photo）
+   巳泷 · 成人站点配对文件（分类：photo）
    必须与 index.html 和 data/categories/photo-adult.js 成套保留。
    内容已由 tools/qa/inline_html_assets.py 写进 index.html 的 HTML 结构里，
    本文件是源头与再生成依据；改这里后重跑内联器即可同步到页面。

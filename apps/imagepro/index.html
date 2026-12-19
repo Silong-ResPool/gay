@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>白玄图像工坊 · 影盾版</title>
+<title>巳泷图像工坊 · 影盾版</title>
 <meta name="description" content="单文件在线图像工坊：图层绘画、修图调色、滤镜、PSD 导入导出、幻影坦克、隐写与批量处理。">
 <!-- BASE64-IMAGE: 图像工坊 favicon（浏览器标签图标，替换时只改下一行 data:image） -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='6' fill='%230b0716'/%3E%3Cpath d='M5 16.5 12 5l7 11.5H5z' fill='none' stroke='url(%23g)' stroke-width='1.6'/%3E%3C/svg%3E">
@@ -584,7 +584,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
   <header class="menubar">
     <div class="brand">
       <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" style="color:#cbb8ff"><path d="M12 3 21 20H3L12 3z" opacity=".9"/><path d="M7.5 14.5h9" opacity=".7"/></svg></div>
-      <span class="brand-text">白玄图像工坊</span>
+      <span class="brand-text">巳泷图像工坊</span>
       <span class="brand-tag">影盾版 v12</span>
     </div>
     <button class="icon-btn" id="btnMenuSheet" title="全部菜单" aria-label="全部菜单" style="display:none;margin-left:2px">
@@ -687,7 +687,7 @@ window.__silongErrors=[];
 window.onerror=function(m,src,l,c,e){window.__silongErrors.push(String(m)+' @'+l+':'+c);return false};
 </script>
 <script>
-/* ============ 白玄图像工坊 · 引擎 ============ */
+/* ============ 巳泷图像工坊 · 引擎 ============ */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const uid=(()=>{let i=0;return()=>'L'+(++i)})();
@@ -2990,7 +2990,7 @@ function dlgExport(){
   const hasSel=!!S.sel;
   openModal({title:'导出图片',icon:'download',sub:'本地渲染，不上传任何服务器',okText:'导出',
     body:`<div class="form">
-      <div class="frow"><label>文件名</label><div class="ctl"><input class="txt" id="exName" value="${S.doc.name.replace(/\.(png|jpg|psd|slproj)$/i,'')||'白玄作品'}"></div></div>
+      <div class="frow"><label>文件名</label><div class="ctl"><input class="txt" id="exName" value="${S.doc.name.replace(/\.(png|jpg|psd|slproj)$/i,'')||'巳泷作品'}"></div></div>
       <div class="frow"><label>格式</label><div class="ctl"><select class="dropdown-sel" id="exFmt">
         <option value="image/png">PNG（无损 / 透明）</option><option value="image/jpeg">JPG（高压缩）</option>
         <option value="image/webp">WEBP（高压缩 / 透明）</option><option value="image/bmp">BMP</option></select></div></div>
@@ -3018,7 +3018,7 @@ function dlgExport(){
       if(fmt==='image/jpeg'||panel.querySelector('#exWhite').checked){t.fillStyle='#ffffff';t.fillRect(0,0,tmp.width,tmp.height)}
       t.drawImage(compositeCanvas(),b.x,b.y,b.w,b.h,0,0,tmp.width,tmp.height);
       const ext=fmt==='image/png'?'png':fmt==='image/webp'?'webp':fmt==='image/bmp'?'bmp':'jpg';
-      const name=(panel.querySelector('#exName').value||'白玄作品').replace(/[\\/:*?"<>|]/g,'_')+'.'+ext;
+      const name=(panel.querySelector('#exName').value||'巳泷作品').replace(/[\\/:*?"<>|]/g,'_')+'.'+ext;
       const finish=url=>{download(url,name);toast('已导出 '+name,'ok')};
       if(fmt==='image/bmp'){const url=canvasToBMP(tmp);finish(url)}
       else tmp.toBlob(blob=>{if(!blob){toast('导出失败','err');return}finish(URL.createObjectURL(blob))},fmt,q);
@@ -3059,7 +3059,7 @@ function saveProject(){
     layers:S.doc.layers.map(L=>({name:L.name,visible:L.visible,opacity:L.opacity,blend:L.blend,ox:L.ox,oy:L.oy,lock:L.lock,
       data:L.canvas.toDataURL('image/png')}))};
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
-  download(URL.createObjectURL(blob),(S.doc.name||'白玄工程').replace(/\.(png|jpg|slproj|json)$/i,'')+'.slproj');
+  download(URL.createObjectURL(blob),(S.doc.name||'巳泷工程').replace(/\.(png|jpg|slproj|json)$/i,'')+'.slproj');
   toast('工程已保存（.slproj）','ok');
 }
 function loadProject(p){
@@ -3095,7 +3095,7 @@ function dlgShortcuts(){
     </div>`});
 }
 function dlgAbout(){
-  openModal({title:'关于 · 白玄图像工坊',icon:'logo',wide:false,footer:'<button class="btn primary" data-x="cancel">关闭</button>',
+  openModal({title:'关于 · 巳泷图像工坊',icon:'logo',wide:false,footer:'<button class="btn primary" data-x="cancel">关闭</button>',
     body:`<div style="font-size:12px;line-height:1.9;color:var(--text2)">
       <p style="margin-bottom:8px">单文件图像工作台，零依赖、离线可用。整合图层绘画、修图调色、滤镜、<b style="color:#d8b4fe">PSD 导入导出</b>、幻影坦克、隐写与批量处理。</p>
       <div class="note" style="margin:10px 0">全部图标为内联矢量代码绘制，不含任何外部图片引用；所有运算均在浏览器本地完成，文件不会上传。</div>
@@ -3288,7 +3288,7 @@ function exportPSD(){
   u16(0); // compression raw
   for(let c=0;c<3;c++)for(let i=0;i<w*h;i++)v.setUint8(p++,id[i*4+c]);
   const blob=new Blob([out],{type:'image/vnd.adobe.photoshop'});
-  download(URL.createObjectURL(blob),(S.doc.name||'白玄作品').replace(/\.(png|jpg|psd|slproj)$/i,'')+'.psd');
+  download(URL.createObjectURL(blob),(S.doc.name||'巳泷作品').replace(/\.(png|jpg|psd|slproj)$/i,'')+'.psd');
   toast('已导出拼合 PSD（'+fmtBytes(size)+'）','ok');
 }
 </script>
@@ -5660,7 +5660,7 @@ function shPaneHTML(k){
   if(k==='wmText')return `
     <div class="pane-title">${ic('watermark')}文字水印（平铺）</div>
     <p class="pane-desc">批量给图片铺满半透明斜向文字水印，可调字号、角度、间距与颜色。</p>
-    <div class="frow"><label>水印内容</label><div class="ctl"><textarea class="txt" data-c="text" rows="2">© 白玄 · 严禁盗用</textarea></div></div>
+    <div class="frow"><label>水印内容</label><div class="ctl"><textarea class="txt" data-c="text" rows="2">© 巳泷 · 严禁盗用</textarea></div></div>
     <div class="split">
       <div class="frow" style="display:block"><label style="width:auto;display:block;margin-bottom:5px">字体</label>
         <select class="dropdown-sel" data-c="font"><option value="PingFang SC">苹方/黑体</option><option value="Microsoft YaHei">微软雅黑</option><option value="SimSun">宋体</option><option value="KaiTi">楷体</option></select></div>
@@ -5695,7 +5695,7 @@ function shPaneHTML(k){
     <div class="pane-title">${ic('shield')}DCT 频域盲水印</div>
     <p class="pane-desc">把文字写入 8×8 分块的 DCT 系数里，肉眼几乎不可见；重新打开文件后可在本工作台提取。</p>
     <div class="seg" data-seg="dctMode"><button data-v="enc" class="${(C.mode||'enc')==='enc'?'on':''}">嵌入</button><button data-v="dec" class="${C.mode==='dec'?'on':''}">提取</button></div>
-    <div class="frow"><label>水印文本</label><div class="ctl"><input class="txt" data-c="text" value="${C.text||'白玄'}" placeholder="建议 20 字以内"></div></div>
+    <div class="frow"><label>水印文本</label><div class="ctl"><input class="txt" data-c="text" value="${C.text||'巳泷'}" placeholder="建议 20 字以内"></div></div>
     <div class="frow"><label>嵌入强度</label><div class="ctl"><input class="rng" type="range" data-c="strength" min="4" max="60" value="${C.strength||16}"><span class="rng-val" data-v="strength">${C.strength||16}</span></div></div>
     <div class="frow"><label>密钥</label><div class="ctl"><input class="txt" data-c="key" value="${C.key||'silong'}"></div></div>
     <div class="dropzone" data-drop="1">${ic('upload')}<p>点击或拖入图片（取第一张处理）</p></div>
@@ -5869,7 +5869,7 @@ function showOut(pane,items){
 
 /* 面板事件绑定 */
 function wirePane(k){
-  const C=shCfg(k,{key:'silong',mode:'enc',text:'白玄 · 严禁盗用',size:32,opacity:16,rotate:-30,gap:60,color:'#ffffff',
+  const C=shCfg(k,{key:'silong',mode:'enc',text:'巳泷 · 严禁盗用',size:32,opacity:16,rotate:-30,gap:60,color:'#ffffff',
     font:'PingFang SC',pos:'br',scale:18,strength:16,depth:1,level:'M',px:520,fg:'#160a2a',bg:'#ffffff',i2q:64,i2qq:40,
     maxW:1600,q:82,fmt:'image/jpeg',bri:0,con:0,sat:0,hue:0,sharp:0,blur:0,gray:false,invert:false});
   const pane=$('#drawerBody');
@@ -6583,9 +6583,9 @@ function makeDemoDoc(){
   t.font='800 92px "PingFang SC","Microsoft YaHei",sans-serif';
   const tg=t.createLinearGradient(140,0,900,0);
   tg.addColorStop(0,'#f5eaff');tg.addColorStop(.45,'#c4b5fd');tg.addColorStop(1,'#f0abfc');
-  t.fillStyle=tg;t.fillText('白玄图像工坊',140,470);
+  t.fillStyle=tg;t.fillText('巳泷图像工坊',140,470);
   t.font='400 25px "PingFang SC",sans-serif';t.fillStyle='rgb(214,196,255,.78)';
-  t.fillText('白玄视觉工作室  ·  影盾版 v12',146,522);
+  t.fillText('巳泷视觉工作室  ·  影盾版 v12',146,522);
   t.font='400 17px "PingFang SC",sans-serif';t.fillStyle='rgb(190,170,225,.55)';
   t.fillText('图层绘画 · 修图调色 · 滤镜库 · PSD 导入导出 · 隐写与批量处理',146,566);
   // 标签
@@ -6601,12 +6601,12 @@ function makeDemoDoc(){
     px+=w+12;
   });
   t.font='300 13px "PingFang SC",sans-serif';t.fillStyle='rgb(180,160,215,.45)';
-  t.fillText('白玄工作室 · 2026',146,700);
+  t.fillText('巳泷工作室 · 2026',146,700);
   t.textAlign='right';t.font='300 12px "PingFang SC",sans-serif';t.fillStyle='rgb(196,181,253,.5)';
   t.fillText('本地运行 · 无需联网 · 单文件',W-130,H-108);t.textAlign='left';
 
   S.doc.active=S.doc.layers.length-1;
-  S.doc.name='白玄主视觉 · 示例';
+  S.doc.name='巳泷主视觉 · 示例';
   render();renderLayers();fitView();syncAll();pushHistory('示例文档');
   $('#stageHint').style.display='none';
 }

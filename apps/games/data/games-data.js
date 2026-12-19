@@ -1,4 +1,4 @@
-/* 白玄游戏机 · 免费开源/homebrew ROM 目录（来源：github.com/retrobrews，freeware） */
+/* 巳泷游戏机 · 免费开源/homebrew ROM 目录（来源：github.com/retrobrews，freeware） */
 /* v9.9.0：ROM 源来自 data/links-app.js / links-web.js */
 window.SL_ROM_BASE = (window.SLLINKS ? SL_D(SLLINKS.romBase) : 'https://raw.githubusercontent.com/retrobrews/');
 window.SL_ZONES = [

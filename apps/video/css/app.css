@@ -3,7 +3,7 @@
    ========================================================================== */
 
 :root {
-  /* ===== 白玄梦幻紫（v9.3.0：与主页面 index 统一的梦幻紫系列）===== */
+  /* ===== 巳泷梦幻紫（v9.3.0：与主页面 index 统一的梦幻紫系列）===== */
   --main: #9b4de8;      /* 主色：梦幻紫 */
   --main2: #a78bfa;     /* 辅色：梦幻青 */
   --gold: #f472b6;      /* 点缀色：梦幻粉 */
@@ -526,7 +526,7 @@ html, body {
 }
 .pl-stage video { width: 100%; height: 100%; display: block; background: #000000; }
 
-/* 白玄 v9.2.2：嗅探不到直链时用网页播放器 iframe 内嵌播放（AdultEmbed 签名播放器页 / Doodstream 等） */
+/* 巳泷 v9.2.2：嗅探不到直链时用网页播放器 iframe 内嵌播放（AdultEmbed 签名播放器页 / Doodstream 等） */
 .pl-iframe-fallback {
   position: absolute; inset: 0; width: 100%; height: 100%;
   border: 0; z-index: 6; background: #000000;
@@ -657,9 +657,9 @@ body.pl-full .sec-title,
 body.pl-full .row-chips,
 body.pl-full .eps,
 body.pl-full .dm-panel { display: none; }
-/* 白玄 v9.2.2：发弹幕输入区 / 播放信息在全屏左侧边栏内保留显示 */
+/* 巳泷 v9.2.2：发弹幕输入区 / 播放信息在全屏左侧边栏内保留显示 */
 
-/* 全屏内嵌控制条（白玄 v9.2.0 重构：进度条固定底部与视频同宽；其余参数全部收进左侧边栏垂直排列，互不重叠） */
+/* 全屏内嵌控制条（巳泷 v9.2.0 重构：进度条固定底部与视频同宽；其余参数全部收进左侧边栏垂直排列，互不重叠） */
 body.pl-full .pl-bar {
   position: fixed; left: 50%; transform: translateX(-50%);
   bottom: calc(10px + env(safe-area-inset-bottom, 0px));
@@ -669,7 +669,7 @@ body.pl-full .pl-bar {
   border: 1px solid rgb(155,77,232, .4);
   box-shadow: 0 0 16px rgb(155,77,232, .4);
 }
-/* 白玄 v9.3.0：左侧边栏垂直滚动容器 —— 全屏时固定左侧，所有参数面板垂直滑动可见
+/* 巳泷 v9.3.0：左侧边栏垂直滚动容器 —— 全屏时固定左侧，所有参数面板垂直滑动可见
    按钮缩小、可换行、不裁剪不溢出；16:9 横屏等宽，9:16 竖屏等长且只占左侧一部分 */
 .pl-leftpanel { display: flex; flex-direction: column; gap: 10px; }
 body.pl-full .pl-leftpanel {
@@ -709,7 +709,7 @@ body.pl-full .pl-leftpanel .pl-crop {
   overflow-x: hidden;
   min-height: 0;
 }
-/* 白玄 v9.3.0：左侧边栏内按钮缩小、可换行、防溢出，确保不裁剪不重叠 */
+/* 巳泷 v9.3.0：左侧边栏内按钮缩小、可换行、防溢出，确保不裁剪不重叠 */
 body.pl-full .pl-leftpanel .mini {
   padding: 6px 8px;
   font-size: 10px;
@@ -729,7 +729,7 @@ body.pl-full .pl-leftpanel .pl-frames {
   flex-wrap: wrap;
   gap: 6px;
 }
-/* 白玄 v9.3.0：弹幕输入区在窄边栏内可换行，杜绝按钮文字/输入框溢出框外 */
+/* 巳泷 v9.3.0：弹幕输入区在窄边栏内可换行，杜绝按钮文字/输入框溢出框外 */
 body.pl-full .pl-leftpanel .dm-send {
   flex-wrap: wrap;
   gap: 6px;
@@ -740,7 +740,7 @@ body.pl-full .pl-leftpanel .dm-send input {
   padding: 9px 10px;
   font-size: 12px;
 }
-/* 白玄 v9.3.0：音量/明暗/自动快进面板独立成块，行高加高不被压缩 */
+/* 巳泷 v9.3.0：音量/明暗/自动快进面板独立成块，行高加高不被压缩 */
 body.pl-full .pl-tune {
   position: static; left: auto; right: auto; top: auto; bottom: auto;
   width: auto; max-height: none; transform: none;
@@ -772,7 +772,7 @@ body.pl-frames-on .pl-frames { display: flex; }
 .pl-tune { display: none; }
 body:not(.pl-full) .pl-tune { display: none; }
 body.pl-full.ctl-show .pl-tune { display: flex; }
-/* 白玄 v9.1.0：全屏锁定提示层（音量/亮度手势反馈 + 长按锁定提示） */
+/* 巳泷 v9.1.0：全屏锁定提示层（音量/亮度手势反馈 + 长按锁定提示） */
 .pl-gesture-tip {
   position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%);
   z-index: 3999; pointer-events: none; color: rgb(255,255,255,.96);
@@ -794,7 +794,7 @@ body.pl-locked #plCtl, body.pl-locked .pl-panel { visibility: hidden !important;
   color: #ffffff; font-size: 12.5px; outline: none;
 }
 .tune-tip { font-size: 10px; color: var(--sub); line-height: 1.45; }
-/* 白玄 v9.2.0：尺寸/裁剪等参数条在全屏时也收进左侧边栏（不再隐藏、不占底部） */
+/* 巳泷 v9.2.0：尺寸/裁剪等参数条在全屏时也收进左侧边栏（不再隐藏、不占底部） */
 body.pl-full .pl-fit,
 body.pl-full .pl-crop { display: flex; }
 
@@ -1029,7 +1029,7 @@ body.pl-full.pl-playing .fs-opts { opacity: 0 !important; pointer-events: none !
 .pl-crop::-webkit-scrollbar { display: none; }
 .pl-crop .mini.on { background: linear-gradient(90deg, var(--main), var(--main2)); border-color: #ffffff; }
 
-/* ===================== 全局搜索结果源选择浮层（白玄 v9.0.8：改为屏幕居中弹窗，不再贴底偏下） ===================== */
+/* ===================== 全局搜索结果源选择浮层（巳泷 v9.0.8：改为屏幕居中弹窗，不再贴底偏下） ===================== */
 .gs-sheet {
   position: fixed;
   left: 50%; right: auto; top: 50%;
@@ -1140,9 +1140,9 @@ body.pl-full.pl-playing .fs-opts { opacity: 0 !important; pointer-events: none !
 
 
 /* ===================== 顶部导航（仓库/综合资源/源管理/追番/设置） ===================== */
-/* 白玄 v9.2.0：底部已交给主页 Java 导航栏，页面不再预留底部 padding */
+/* 巳泷 v9.2.0：底部已交给主页 Java 导航栏，页面不再预留底部 padding */
 .v-app { padding-bottom: 0; }
-/* 白玄 v9.2.0：vTabs 移至顶部（紧贴顶栏下方），底部留给主页 Java 导航栏 */
+/* 巳泷 v9.2.0：vTabs 移至顶部（紧贴顶栏下方），底部留给主页 Java 导航栏 */
 .v-tabs {
   position: relative;
   left: auto; right: auto; bottom: auto;
