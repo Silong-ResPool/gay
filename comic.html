@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
 <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>白玄驿站·漫画</title>
+  <title>巳泷资源库·漫画</title>
   <style>/*!
  * Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com
  * License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License)
@@ -166,7 +166,7 @@
   <div class="header-left">
     <div class="menu-btn" id="menuBtn"><i class="fa-solid fa-bars"></i></div>
     <div class="home-btn hidden" id="homeBtn"><i class="fa-solid fa-house"></i></div>
-    <h1>白玄驿站·漫画</h1>
+    <h1>巳泷资源库·漫画</h1>
   </div>
   <div class="stats"><i class="fa-regular fa-bookmark"></i> <span id="count">0</span></div>
 </div>
@@ -228,7 +228,7 @@
 </div>
 
 <script>
-/* 白玄 v9.0.9：源自动分类路由器
+/* 巳泷 v9.0.9：源自动分类路由器
    当用户在 漫画/小说/音乐 任一界面粘贴 JSON 源时，自动识别该源属于哪一类：
    - 小说（novel）→ 存到小说区
    - 漫画（comic）→ 存到漫画区
@@ -313,7 +313,7 @@ window.SLROUTER = (function () {
   var coverFallback = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
   var TAG_NAMES = ['吾爱漫画','站酷漫游','MangaDex','nhentai','动漫之家','腾讯动漫'];
   var FAV_CATS = ['耽美','纯爱','治愈','悬疑','热血','校园'];
-  // 白玄 v9.0.9：内置本地漫画精选（离线可见，封面经 picsum 占位图服务，接口失败时可浏览）
+  // 巳泷 v9.0.9：内置本地漫画精选（离线可见，封面经 picsum 占位图服务，接口失败时可浏览）
   var LOCAL_COMICS = [
     { name: '银翼饭团', sub: '治愈系 · 日常', img: 'https://picsum.photos/seed/c1/300/420', desc: '都市青年与银发少年的温暖日常。', cat: '治愈' },
     { name: '深海心跳', sub: '冒险 · 悬疑', img: 'https://picsum.photos/seed/c2/300/420', desc: '深海探险队的神秘调查之旅。', cat: '悬疑' },
@@ -355,7 +355,7 @@ window.SLROUTER = (function () {
     var c = cacheGet(LS_SRC);
     if (c && Array.isArray(c) && c.length) sources = c;
     else { sources = DEFAULT_SOURCES.slice(); saveSources(); }
-    // 白玄 v9.0.9：并入路由器分到的共享漫画源
+    // 巳泷 v9.0.9：并入路由器分到的共享漫画源
     try {
       var shared = (window.SLROUTER && SLROUTER.get('comic')) || [];
       shared.forEach(function (s) {
@@ -468,7 +468,7 @@ window.SLROUTER = (function () {
     if (!curSrc) { curSrc = sources[0]; renderSrcTags(); }
     dom.loader.classList.remove('hidden');
     try {
-      // 白玄 v9.0.9：本地内置精选源（离线立即可见，有封面）
+      // 巳泷 v9.0.9：本地内置精选源（离线立即可见，有封面）
       if (curSrc.type === 'local') {
         var nrm = LOCAL_COMICS.map(function (c) {
           return { id: 'lc_' + c.name, name: c.name, img: c.img, sub: c.sub, desc: c.desc, pages: 0, raw: { local: true } };
@@ -616,7 +616,7 @@ window.SLROUTER = (function () {
     $('parseSourceBtn').onclick = parseAndAdd;
     $('clearCache').onclick = function () { var c = ['sl_comic_']; try { Object.keys(localStorage).forEach(function(k){ if(k.indexOf('sl_comic_')===0) localStorage.removeItem(k); }); loadSources(); } catch(e){} showToast('已清除'); dom.sideMenu.classList.remove('show'); dom.menuMask.classList.remove('show'); };
     $('openAddToList').onclick = function () { dom.sideMenu.classList.remove('show'); dom.menuMask.classList.remove('show'); showToast('收藏功能直接点漫画卡片右下角 ♥ 即可'); };
-    $('aboutBtn').onclick = function () { showToast('白玄漫画 · 支持自定义 JSON 源'); dom.sideMenu.classList.remove('show'); dom.menuMask.classList.remove('show'); };
+    $('aboutBtn').onclick = function () { showToast('巳泷漫画 · 支持自定义 JSON 源'); dom.sideMenu.classList.remove('show'); dom.menuMask.classList.remove('show'); };
     $('readerClose').onclick = closeReader;
     $('readerPrev').onclick = function () { readerNav(-1); };
     $('readerNext').onclick = function () { readerNav(1); };
@@ -634,7 +634,7 @@ window.SLROUTER = (function () {
     var url = dom.srcUrlInput.value.trim();
     var json = dom.srcJsonInput.value.trim();
     if (!url && !json) { showToast('请输入 JSON 或 URL'); return; }
-    // 白玄 v9.0.9：自动分类重分配——若识别为 小说/广播剧/音乐 源，重定位到对应区域
+    // 巳泷 v9.0.9：自动分类重分配——若识别为 小说/广播剧/音乐 源，重定位到对应区域
     var routeText = json || url;
     try {
       if (window.SLROUTER) {
@@ -683,7 +683,7 @@ window.SLROUTER = (function () {
 </script>
 <style id="sl-skeleton">
 /* ============================================================
-   白玄驿站 · 前端骨架 Token 体系（v9.9 商业级统一皮肤）
+   巳泷资源库 · 前端骨架 Token 体系（v9.9 商业级统一皮肤）
    统一：颜色 / 字体 / 圆角 / 间距 / 阴影 / 层级 / 组件
    所有页面通过构建脚本内联本文件，页面运行时不额外请求 CSS。
    ============================================================ */

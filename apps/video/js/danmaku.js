@@ -151,7 +151,7 @@
   };
 
   /* ==========================================================================
-     白玄 v9.1.0：内置弹幕池 —— 不填任何 API 也有浏览弹幕可选（按片名做简单 hash 使同一片同一批弹幕）；
+     巳泷 v9.1.0：内置弹幕池 —— 不填任何 API 也有浏览弹幕可选（按片名做简单 hash 使同一片同一批弹幕）；
      若用户配置了自定义弹幕 API（视频弹幕中转服务 / 弹弹play），则自动用 API 的弹幕替换内置弹幕
      ========================================================================== */
   var DM_BUILTIN_POOL = [
@@ -174,7 +174,7 @@
   DM.builtinList = function (name, ep, duration) {
     try {
       var seed = dmHash(String(name || '') + '|' + String(ep || ''));
-      var count = 30 + (seed % 21);                      // 30~50 条（白玄 v9.3.0：弹幕量提升）
+      var count = 30 + (seed % 21);                      // 30~50 条（巳泷 v9.3.0：弹幕量提升）
       var span = Math.max(120, Number(duration) || 600); // 有真实时长用真实时长，否则按 10 分钟
       var out = [];
       for (var i = 0; i < count; i++) {
@@ -415,7 +415,7 @@
       }
     },
 
-    // 由播放器 timeupdate 驱动 —— 白玄 v9.3.0：收紧时间窗口，确保弹幕与画面对应
+    // 由播放器 timeupdate 驱动 —— 巳泷 v9.3.0：收紧时间窗口，确保弹幕与画面对应
     onTime: function (pos) {
       if (!DM.cfg.on) return;
       var list = this.list;

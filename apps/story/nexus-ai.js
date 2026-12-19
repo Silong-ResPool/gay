@@ -1,4 +1,4 @@
-/* 白玄中枢 · 通用 AI 生成 / 润词层
+/* 巳泷中枢 · 通用 AI 生成 / 润词层
    规则：空字段→生成；已有内容→保留原意润词补全。结果本地永久缓存。 */
 (function () {
   'use strict';
@@ -52,7 +52,7 @@
       var q = SL_AI_LIMIT.take();
       if (!q.ok) return Promise.reject(new Error('内置 API 额度已用完（5 分钟最多 20 次/设备）。可更换 API，或到资源管家注册免费 API；自填 Key 不受限制。冷却约 ' + Math.ceil((q.resetIn || 0) / 1000) + ' 秒。'));
     }
-    var sys = String(window.SL_INJECTION || '').trim() || '你是白玄世界观中枢的设定编辑，严格服从已有世界规则，不写露骨内容。';
+    var sys = String(window.SL_INJECTION || '').trim() || '你是巳泷世界观中枢的设定编辑，严格服从已有世界规则，不写露骨内容。';
     return fetch(apiUrl(c.base), {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + c.key },
       body: JSON.stringify({ model: c.model || 'agnes-3.0-flash', messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], temperature: c.temp || .85, max_tokens: max || 1200, stream: false })

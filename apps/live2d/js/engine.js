@@ -1,5 +1,5 @@
 /* ==========================================================================
- * 白玄 Live2D · 渲染内核调度（经典脚本，兼容 file://）
+ * 巳泷 Live2D · 渲染内核调度（经典脚本，兼容 file://）
  * --------------------------------------------------------------------------
  * 三种模式：
  *   recommend  推荐：pixi-live2d-display 全量内核（Cubism 2/3/4/5）
@@ -358,14 +358,14 @@
       script.type = 'module';
       script.src = src;
       script.onerror = function () {
-        console.warn('[白玄] 模块加载失败（file:// 可能禁用 ES Module）：' + src);
+        console.warn('[巳泷] 模块加载失败（file:// 可能禁用 ES Module）：' + src);
       };
       document.head.appendChild(script);
     } catch (e) {}
   }
 
   function kernelLoadFailed(error) {
-    console.error('[白玄] 渲染内核加载失败：', error);
+    console.error('[巳泷] 渲染内核加载失败：', error);
     var already = false;
     try { already = sessionStorage.getItem(FALLBACK_KEY) === '1'; } catch (e) {}
     if (engine === 'starred' && !already) {

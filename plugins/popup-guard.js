@@ -1,4 +1,4 @@
-/* 白玄内置插件 · 弹窗与跳转拦截
+/* 巳泷内置插件 · 弹窗与跳转拦截
    拦截无用户手势的 window.open、自动弹层、伪装遮罩、强制跳转。 */
 (function () {
   if (window.__slPluginPopupGuard) return;
@@ -18,7 +18,7 @@
       var isAdUrl = /doubleclick|googlesyndication|adservice|popads|propellerads|exoclick|juicyads|trafficjunky|adsterra|hilltopads|clickadu|popcash|bit\.ly|t\.me\/|telegram/.test(u);
       var noGesture = Date.now() - lastGesture > 900;
       if (noGesture || isAdUrl) {
-        try { console.log('[白玄插件] 已拦截弹窗：', url); } catch (e) {}
+        try { console.log('[巳泷插件] 已拦截弹窗：', url); } catch (e) {}
         return null;
       }
     } catch (e) {}

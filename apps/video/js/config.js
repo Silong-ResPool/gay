@@ -13,9 +13,9 @@ const PASSWORD_CONFIG = {
 
 // 网站信息配置
 const SITE_CONFIG = {
-    name: '白玄影视',
+    name: '巳泷影视',
     url: '',
-    description: '白玄影视 · 多源聚合影视乐园',
+    description: '巳泷影视 · 多源聚合影视乐园',
     logo: 'image/logo-purple.png',
     version: '10.0.0'
 };

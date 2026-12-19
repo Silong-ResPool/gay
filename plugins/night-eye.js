@@ -1,4 +1,4 @@
-/* 白玄内置插件 · 夜间护眼
+/* 巳泷内置插件 · 夜间护眼
    叠加柔和暖色滤镜，不影响图片与视频本身的色彩。 */
 (function () {
   if (window.__slPluginNightEye) return;

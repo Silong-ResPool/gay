@@ -1,4 +1,4 @@
-/* 白玄内置插件 · 阅读模式
+/* 巳泷内置插件 · 阅读模式
    右下角「阅读」按钮：一键提取正文，去除侧栏、广告与杂乱排版。 */
 (function () {
   if (window.__slPluginReader) return;

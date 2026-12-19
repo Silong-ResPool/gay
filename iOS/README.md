@@ -1,4 +1,4 @@
-# 白玄驿站 iOS 壳
+# 巳泷资源库 iOS 壳
 
 这是与 Web / Android / PC / Harmony 共用同一套线上界面的 iOS WKWebView 壳。
 

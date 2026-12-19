@@ -29,7 +29,7 @@ var MODULES=[
   {t:'图像处理',d:'PS 级开源编辑器 miniPaint：图层、蒙版、滤镜、调色、文字、动画，全部本地完成',u:'imagepro/index.html',i:'fa-solid fa-wand-magic-sparkles'},
   {t:'L2D',d:'Live2DViewerEX 官方 Web：页面内直接打开，模型切换与设置齐全，不再安装独立包',u:'level2d',i:'fa-solid fa-cube'},
   {t:'游戏机',d:'全类型游戏合并为一个 SWF/模拟器舞台：游戏菜单内切换，不再分标签',u:'games/index.html',i:'fa-solid fa-gamepad'},
-  {t:'白玄音乐',d:'Mineradio 粒子舞台 × Folia 歌词动画 + 多源在线音乐',u:'music/index.html',i:'fa-solid fa-music'},
+  {t:'巳泷音乐',d:'Mineradio 粒子舞台 × Folia 歌词动画 + 多源在线音乐',u:'music/index.html',i:'fa-solid fa-music'},
   {t:'影视乐园',d:'TVBox 全接口融合：综合/成人/动漫/自定义，单页最多 100 条懒加载',u:'video/index.html',i:'fa-solid fa-film'},
   {t:'我的收藏',d:'独立收藏界面：收藏的网址统一管理，可直接跳转或删除',u:'favorites/index.html',i:'fa-solid fa-star'},
   {t:'编辑器',d:'Monaco 内核 · HTML 实时预览 · 点击控件调参数 · 内置代码助手',u:'codeeditor/index.html',i:'fa-solid fa-code'}
@@ -321,7 +321,7 @@ function aiPop(opts){dockSay(opts)}
 })();
 function aiGenerate(template,context){
   if(!GREET_KEY||!GREET_BASE)return Promise.resolve('');
-  var prompt='你是白玄驿站的全能管家玉珩，说话温柔、自然、不重复套话。请把下面这句兜底提示改写成一句更自然的中文提示，意思必须保持一致，不要加引号，不要解释。\n兜底：'+template+'\n场景：'+(context||'主页资源检索');
+  var prompt='你是巳泷资源库的全能管家玉珩，说话温柔、自然、不重复套话。请把下面这句兜底提示改写成一句更自然的中文提示，意思必须保持一致，不要加引号，不要解释。\n兜底：'+template+'\n场景：'+(context||'主页资源检索');
   var ctrl=new AbortController();var to=setTimeout(function(){ctrl.abort()},6500);
   return fetch(GREET_BASE.replace(/\/+$/,'')+'/chat/completions',{method:'POST',
     headers:{'Content-Type':'application/json','Authorization':'Bearer '+GREET_KEY},
@@ -332,7 +332,7 @@ function aiGenerate(template,context){
 }
 
 /* ================= v8.4.0 主页智能检索：AI 识别意图 + 模糊匹配 ================= */
-var MODULE_MAP={music:'白玄音乐',games:'游戏机',video:'影视乐园',imagepro:'图像处理',codeeditor:'编辑器',favorites:'我的收藏',level2d:'L2D',tip:'打赏♡'};
+var MODULE_MAP={music:'巳泷音乐',games:'游戏机',video:'影视乐园',imagepro:'图像处理',codeeditor:'编辑器',favorites:'我的收藏',level2d:'L2D',tip:'打赏♡'};
 function coreOf(q){
   var s=String(q||'').toLowerCase().replace(/[，。！？、,.!?~～…:：;；\s]+/g,' ');
   s=s.replace(/(请|麻烦|帮我|帮忙|给我|我想|我要|想要|想|找找|找|搜索|搜|查询|查|看看|看一下|打开|进入|启动|去|逛|有没有|推荐|一些|一下|网站|网页|资源|平台|网址|入口|界面|功能|吗|呢|吧|啊|呀|哦|啦|的|了)/g,' ').replace(/\s+/g,' ').trim();
@@ -409,7 +409,7 @@ function aiIntent(q){
   var remote=new Promise(function(resolve){
     if(!GREET_KEY||!GREET_BASE){resolve(fallback);return}
     var ctrl=new AbortController();var to=setTimeout(function(){ctrl.abort()},5000);
-    var prompt='你是白玄驿站的管家玉珩。请判断用户这句话的意图，只输出一个 JSON，不要解释、不要代码块。\n'+
+    var prompt='你是巳泷资源库的管家玉珩。请判断用户这句话的意图，只输出一个 JSON，不要解释、不要代码块。\n'+
       '格式：{"intent":"search|chat|open","keyword":"检索关键词","module":"music|games|video|imagepro|codeeditor|favorites|level2d|tip"}\n'+
       '规则：想找网站/资源/内容→search，keyword 只保留核心名词（如“漫画”“小说”“免费影视”）；想聊天/说心情/与资源无关→chat；明确要打开某个站内板块→open 并填 module。\n'+
       '用户：'+String(q||'');
@@ -958,7 +958,7 @@ function render(){
   var QQURL=SL_D(SLLINKS.qq);
   var MPURL=SL_D(SLLINKS.mp);
   about.innerHTML='<h2><i class="fa-solid fa-circle-info" style="color:#c084fc"></i> 关于网站</h2>'+
-    '<div class="meta">白玄驿站 · 已运行 <b id="runDays" style="color:#e9d5ff">--</b> 天 <b id="runH" style="color:#e9d5ff">--</b> 小时 <b id="runM" style="color:#e9d5ff">--</b> 分 <b id="runS" style="color:#e9d5ff">--</b> 秒<br><span id="copyYear">© 2020-'+new Date().getFullYear()+'</span> 白玄驿站 · 所有资源永久免费，不设会员墙、不强制收费。</div>'+
+    '<div class="meta">巳泷资源库 · 已运行 <b id="runDays" style="color:#e9d5ff">--</b> 天 <b id="runH" style="color:#e9d5ff">--</b> 小时 <b id="runM" style="color:#e9d5ff">--</b> 分 <b id="runS" style="color:#e9d5ff">--</b> 秒<br><span id="copyYear">© 2020-'+new Date().getFullYear()+'</span> 巳泷资源库 · 所有资源永久免费，不设会员墙、不强制收费。</div>'+
     '<div class="disc">免责声明：本站仅收录公开网络资源入口，不存储、不制作、不传播任何违法内容。资源版权归原作者所有，请于 24 小时内删除并支持正版。若权利人认为内容侵权，请通过下方联系方式告知，我们会在收到通知后第一时间处理。未成年人请勿访问成人内容。</div>'+
     '<div class="contact-row">'+
       '<a class="pill" href="'+QQURL+'" target="_blank" rel="noopener"><i class="fa-brands fa-qq"></i> QQ群</a>'+
